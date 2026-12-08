@@ -126,6 +126,13 @@ const Som = (() => {
     ultimate: () => { tom({ f: 110, fFim: 880, dur: 0.5, tipo: "sawtooth", vol: 0.15, ataque: 0.05 }); ruido({ dur: 0.5, filtro: "bandpass", f: 400, fFim: 4000, q: 1, vol: 0.25, ataque: 0.3 }); },
     gigante: () => { [110, 165, 220].forEach(f => tom({ f, dur: 1.2, tipo: "sawtooth", vol: 0.09, ataque: 0.15 })); ruido({ dur: 1, filtro: "lowpass", f: 300, fFim: 900, vol: 0.3, ataque: 0.3 }); },
     // miado: sobe e desce com um vibrato leve (dois gatos: um mais grave)
+    // elenco novo
+    eletrico: () => { vezes(5, i => ruido({ dur: 0.05, filtro: "highpass", f: 3000, vol: 0.3, atraso: i * 0.045 + sorte(0, 0.02) })); tom({ f: 120, dur: 0.3, tipo: "sawtooth", vol: 0.08, vibrato: 40 }); },
+    gelo: () => { vezes(5, () => tom({ f: sorte(2800, 5200), dur: 0.3, tipo: "sine", vol: 0.07, atraso: sorte(0, 0.15) })); ruido({ dur: 0.25, filtro: "highpass", f: 5000, vol: 0.15 }); },
+    laser: () => { tom({ f: 1800, fFim: 300, dur: 0.35, tipo: "square", vol: 0.07 }); tom({ f: 2400, fFim: 600, dur: 0.3, tipo: "sawtooth", vol: 0.04, atraso: 0.02 }); },
+    agua: () => { ruido({ dur: 0.5, filtro: "lowpass", f: 1400, fFim: 400, vol: 0.4, ataque: 0.03 }); vezes(5, i => tom({ f: sorte(500, 900), fFim: sorte(1200, 1800), dur: 0.08, vol: 0.08, atraso: 0.05 + i * 0.05 })); },
+    mordida: () => { tom({ f: 220, fFim: 60, dur: 0.12, vol: 0.5 }); ruido({ dur: 0.07, filtro: "bandpass", f: 2000, q: 2, vol: 0.4 }); ruido({ dur: 0.07, filtro: "bandpass", f: 1500, q: 2, vol: 0.3, atraso: 0.09 }); },
+    ninar: () => [659, 784, 659, 523].forEach((f, i) => tom({ f, dur: 0.35, tipo: "triangle", vol: 0.1, atraso: i * 0.16, ataque: 0.03 })),
     miau: () => {
       tom({ f: 620, fFim: 1050, dur: 0.18, tipo: "sawtooth", vol: 0.07, ataque: 0.03 });
       tom({ f: 1050, fFim: 520, dur: 0.32, tipo: "sawtooth", vol: 0.07, atraso: 0.17, vibrato: 11 });
@@ -200,11 +207,21 @@ const Som = (() => {
     sementes: ["graos", "bolhas"], seiva: ["respingo"], tropical: ["explosao", "respingo"],
     presa: ["chiado"], grito: ["vento"],
     sopro: ["fogo"], hipnose: ["hipnose"], gigante: ["corte", "explosao"],
+    raiocerto: ["eletrico"], maochoque: ["eletrico", "soco"], corrente: ["eletrico"], tempestade: ["eletrico", "explosao"],
+    estaca: ["gelo", "vidro"], nevasca: ["gelo", "vento"], eragelo: ["gelo", "vidro", "explosao"],
+    punhobrasa: ["socoForte", "fogo"], bolafogo: ["fogo", "explosao"], erupcao: ["fogo", "terra", "explosao"],
+    agulhas: ["corte"], abraco: ["corte", "socoForte"], areia: ["vento", "graos"],
+    bicada: ["jab", "corte"],
+    hidraulico: ["socoForte", "vidro"], laser: ["explosao"], sobrecarga: ["eletrico", "explosao"],
+    esporos: ["bolhas"], nuvemtoxica: ["gas"], pulochapeu: ["socoForte", "bolhas"], floresta: ["gas", "bolhas"],
+    mordida: ["mordida"], investidamar: ["agua", "socoForte"], ondagigante: ["agua"], frenesi: ["mordida", "agua"],
+    luar: ["magia"], ninar: ["hipnose"], eclipse: ["magia", "explosao"],
+    socopedra: ["socoForte", "terra"], terremoto: ["terra"], avalanche: ["terra", "explosao"],
   };
   // som ao arremessar (golpes à distância)
-  const LANCAR = { presa: "miau", grito: "grito", espirro: "spray", graos: "graos", nevoa: "gas", sopro: "sopro", hipnose: "hipnose", gigante: "gigante", sementes: "graos", molho: "spray" };
+  const LANCAR = { raiocerto: "eletrico", corrente: "eletrico", tempestade: "eletrico", estaca: "gelo", nevasca: "vento", eragelo: "gelo", bolafogo: "sopro", erupcao: "sopro", agulhas: "graos", areia: "vento", laser: "laser", sobrecarga: "eletrico", esporos: "bolhas", nuvemtoxica: "gas", floresta: "gas", ondagigante: "agua", luar: "magia", ninar: "ninar", eclipse: "magia", terremoto: "terra", avalanche: "terra", presa: "miau", grito: "grito", espirro: "spray", graos: "graos", nevoa: "gas", sopro: "sopro", hipnose: "hipnose", gigante: "gigante", sementes: "graos", molho: "spray" };
   // som de golpes de suporte
-  const SUPORTE = { casca: "escudo", cascagrossa: "escudo", pele: "escudo", espectral: "espectral", aceleracao: "acelerar" };
+  const SUPORTE = { couraca: "gelo", aquecer: "acelerar", couro: "escudo", asas: "escudo", blindagem: "espectral", veu: "magia", pelerocha: "terra", casca: "escudo", cascagrossa: "escudo", pele: "escudo", espectral: "espectral", aceleracao: "acelerar" };
   // movimento de cada pancada do corpo a corpo
   const MOV = { soco: "soco", jab: "jab", direto: "soco", gancho: "socoForte", chute: "chute", giro: "chute", queda: "socoForte" };
 

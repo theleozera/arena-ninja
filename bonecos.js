@@ -1,6 +1,7 @@
 "use strict";
 
-// As 10 frutas lutadoras, desenhadas como bonecos articulados (braços e pernas se mexem).
+// Elenco atual: 10 lutadores elementais com acabamento realista (luz, sombra e textura).
+// O elenco antigo (frutas, Rubro, Julia, Comando) está guardado em frutas/ e na tag git "frutas".
 // A aparência segue as imagens de referência do usuário.
 //  cabeca: pimentao | tomate | mamao | limao | tangerina | milho | abacate | laranja | mirtilo | morango
 //  manga: curta | longa | nenhuma      sapato: { cor, sola, bota }
@@ -8,19 +9,16 @@
 //          coleteTatico, shorts, tatuagem, sementes, mascara, oculos (sol|aviador|redondo), gorro, barba,
 //          musculoso, grande, olhos (bravo|sorriso), boca (brava|sorriso|risada)
 const LUTADORES = [
-  { nome: "Pimentão",   titulo: "O Policial",          simbolo: "🫑", cor: "#22c55e", cabeca: "pimentao",  pele: "#3fa535", camisa: "#1f2b4d", manga: "curta",   calca: "#1f2b4d", sapato: { cor: "#111", bota: true }, distintivo: true, cinto: true, relogio: true, olhos: "bravo", boca: "brava" },
-  { nome: "Tomate",     titulo: "Surfista Bravo",      simbolo: "🍅", cor: "#ef4444", cabeca: "tomate",    pele: "#c8361d", camisa: "#d4d4d8", manga: "curta",   calca: "#141414", sapato: { cor: "#1a1a1a", sola: "#e5e7eb" }, estampa: true, corrente: "prata", olhos: "bravo", boca: "brava" },
-  { nome: "Mamão 69",   titulo: "O Presidiário",       simbolo: "🥭", cor: "#f97316", cabeca: "mamao",     pele: "#ee8a3a", camisa: "#e8732a", manga: "longa",   calca: "#e8732a", sapato: { cor: "#6b3f1f", bota: true }, numero: "69", barba: true, musculoso: true, grande: true, olhos: "bravo", boca: "risada" },
-  { nome: "Limão",      titulo: "Cara Fechada",        simbolo: "🍋", cor: "#eab308", cabeca: "limao",     pele: "#e6c619", camisa: "#4a3a2a", manga: "longa",   calca: "#2f4466", sapato: { cor: "#141414" }, jaqueta: "#4b4638", olhos: "bravo", boca: "brava" },
-  { nome: "Tangerina",  titulo: "Tatuado da Quebrada", simbolo: "🍊", cor: "#ea580c", cabeca: "tangerina", pele: "#e0451f", camisa: "#5b1a2a", manga: "nenhuma", calca: "#3a3a3a", sapato: { cor: "#b91c1c", sola: "#f5f5f5" }, colete: "#151515", tatuagem: "#7a2410", corrente: "prata", oculos: "sol", musculoso: true, boca: "brava" },
-  { nome: "Milho",      titulo: "O Estiloso",          simbolo: "🌽", cor: "#facc15", cabeca: "milho",     pele: "#6b9a3a", camisa: "#121212", manga: "curta",   calca: "#121212", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, corrente: "ouro", olhos: "sorriso", boca: "sorriso" },
-  { nome: "Abacate",    titulo: "Gangster Marombeiro", simbolo: "🥑", cor: "#84cc16", cabeca: "abacate",   pele: "#4a6a22", camisa: "#6b5560", manga: "nenhuma", calca: "#111111", sapato: { cor: "#1f1f1f" }, texto: "GANGSTER", shorts: true, musculoso: true, grande: true, olhos: "sorriso", boca: "sorriso" },
-  { nome: "Laranja",    titulo: "Boa Pinta",           simbolo: "🍊", cor: "#fb923c", cabeca: "laranja",   pele: "#f59a10", camisa: "#f5f5f5", manga: "longa",   calca: "#1c1c1c", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, jaqueta: "#121212", corrente: "prata", oculos: "aviador", boca: "sorriso" },
-  { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
-  { nome: "Morango",    titulo: "Morango Fighter",     simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#d0262b", manga: "nenhuma", calca: "#1a1414", sapato: { cor: "#141010", bota: true }, peitoNu: true, cachecol: "#121212", luvas: "#d61f2b", fivela: "#d4a72c", sementes: true, musculoso: true, olhos: "bravo", boca: "brava" },
-  { nome: "Rubro",      titulo: "Guerreiro Carmesim", olhosCor: "#3b2314", simbolo: "🔥", cor: "#8b1018", cabeca: "humano", pele: "#e8b48a", cabelo: "#101014", camisa: "#171923", manga: "longa", calca: "#171923", sapato: { cor: "#171923", bota: false, fivela: "#777777" }, armadura: "#8b1720", ouro: "#b58a42", capa: null, maos: "#171923", contorno: true, musculoso: true, olhos: "bravo", boca: "brava" },
-  { nome: "Julia",      titulo: "A Dona dos Gatos", sprite: "julia", olhosCor: "#3f9a55", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "raboTranca", pele: "#fde8dc", cabelo: "#8a5230", ouro: "#e7559b", camisa: "#e75a9c", manga: "curta", mangaBufante: true, calca: "#fde8dc", sapato: { cor: "#b8235f", laco: true }, vestido: "#e75a9c", brinco: true, pulseira: true, maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
-  { nome: "Comando",    titulo: "Soldado de Elite", olhosCor: "#5a3b22", simbolo: "🎖️", cor: "#526b36", cabeca: "humano", penteado: "raboAlto", oculosCabeca: true, pele: "#e8b48a", cabelo: "#65452f", camisa: "#536b3c", manga: "nenhuma", regata: true, alcas: "#2f2a24", plaquinhas: true, cintoTatico: true, calca: "#806b4d", camuflado: true, joelheiras: "#596744", sapato: { cor: "#493b2d", bota: true, fivela: "#77715c" }, ouro: "#a58b50", maos: "#302b25", luvasSemDedo: true, faixaBraco: "#8a7a5c", capa: null, cicatriz: false, cilios: true, contorno: true, musculoso: true, olhos: "bravo", boca: "neutra" },
+  { nome: "Faísca",       titulo: "Mago do Trovão",       simbolo: "⚡", cor: "#facc15", cabeca: "nuvem",    real: true, contorno: true, pele: "#a3b1c6", cabelo: "#334155", olhosCor: "#facc15", camisa: "#1e293b", manga: "longa", jaqueta: "#3730a3", calca: "#1e1b4b", sapato: { cor: "#facc15", sola: "#1e1b4b" }, capa: "#312e81", olhos: "bravo", boca: "sorriso" },
+  { nome: "Geleira",      titulo: "Guardiã do Gelo",      simbolo: "❄️", cor: "#38bdf8", cabeca: "gelo",     real: true, contorno: true, pele: "#cfeefe", cabelo: "#0369a1", olhosCor: "#0284c7", camisa: "#38bdf8", manga: "curta", mangaBufante: true, vestido: "#0ea5e9", calca: "#cfeefe", sapato: { cor: "#e0f2fe", laco: true }, capa: "#e0f2fe", cilios: true, brinco: false, olhos: "sorriso", boca: "sorriso" },
+  { nome: "Brasa",        titulo: "Chama Viva",           simbolo: "🔥", cor: "#f97316", cabeca: "fogo",     real: true, contorno: true, pele: "#f59e0b", cabelo: "#7c2d12", olhosCor: "#fde047", camisa: "#292524", manga: "nenhuma", regata: true, calca: "#1c1917", sapato: { cor: "#44403c", bota: true, fivela: "#f97316" }, maos: "#292524", luvasSemDedo: true, musculoso: true, olhos: "bravo", boca: "risada" },
+  { nome: "Espinho",      titulo: "Cacto do Deserto",     simbolo: "🌵", cor: "#65a30d", cabeca: "cacto",    real: true, contorno: true, pele: "#5b9a2c", cabelo: "#1a3d0c", olhosCor: "#365314", camisa: "#f5e6c8", manga: "longa", colete: "#92400e", calca: "#78350f", sapato: { cor: "#57341b", bota: true, fivela: "#d6a35c" }, cachecol: "#b45309", olhos: "bravo", boca: "neutra" },
+  { nome: "Doutora Pena", titulo: "Coruja Curandeira",    simbolo: "🦉", cor: "#a78bfa", cabeca: "coruja",   real: true, contorno: true, pele: "#a0703c", cabelo: "#4a2c14", olhosCor: "#f59e0b", camisa: "#7dd3fc", manga: "longa", jaqueta: "#f1f5f9", calca: "#334155", sapato: { cor: "#1e293b" }, bico: true, oculos: "redondo", cilios: true, olhos: "sorriso" },
+  { nome: "Bigorna",      titulo: "Robô Blindado",        simbolo: "🤖", cor: "#94a3b8", cabeca: "robo",     real: true, contorno: true, pele: "#9ca3af", camisa: "#475569", manga: "longa", armadura: "#64748b", ouro: "#f59e0b", calca: "#334155", sapato: { cor: "#1f2937", bota: true }, maos: "#4b5563", olhosRobo: true, bocaRobo: true, musculoso: true, grande: true },
+  { nome: "Fungo",        titulo: "Cogumelo Venenoso",    simbolo: "🍄", cor: "#dc2626", cabeca: "cogumelo", real: true, contorno: true, pele: "#f1dfbd", cabelo: "#7f1d1d", olhosCor: "#7c3aed", camisa: "#4d7c0f", manga: "curta", colete: "#3f6212", calca: "#57534e", sapato: { cor: "#78350f" }, olhos: "sorriso", boca: "risada" },
+  { nome: "Barbatana",    titulo: "Tubarão de Rua",       simbolo: "🦈", cor: "#3b82f6", cabeca: "tubarao",  real: true, contorno: true, pele: "#6b8196", cabelo: "#1e293b", olhosCor: "#0f172a", camisa: "#f8fafc", manga: "nenhuma", regata: true, calca: "#1d4ed8", shorts: true, sapato: { cor: "#f8fafc", sola: "#1d4ed8" }, corrente: "prata", dentes: true, musculoso: true, olhos: "bravo" },
+  { nome: "Lunar",        titulo: "Sonhadora da Lua",     simbolo: "🌙", cor: "#818cf8", cabeca: "lua",      real: true, contorno: true, pele: "#fdf1c7", cabelo: "#a16207", olhosCor: "#6366f1", camisa: "#312e81", manga: "longa", vestido: "#312e81", calca: "#fdf1c7", sapato: { cor: "#a5b4fc", laco: true }, capa: "#1e1b4b", cilios: true, olhos: "sorriso", boca: "sorriso" },
+  { nome: "Rochedo",      titulo: "Gigante de Pedra",     simbolo: "🪨", cor: "#a8a29e", cabeca: "pedra",    real: true, contorno: true, pele: "#8a817c", cabelo: "#292524", olhosCor: "#f97316", camisa: "#44403c", manga: "nenhuma", calca: "#292524", fivela: "#a8a29e", sapato: { cor: "#1c1917", bota: true }, musculoso: true, grande: true, olhos: "bravo", boca: "brava" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -57,7 +55,32 @@ const DEFS_VOLUME = `
   <linearGradient id="g-vol-cabelo" x1="0" y1="0" x2=".35" y2="1">
     <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity=".24"/>
     <stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/>
-  </linearGradient>`;
+  </linearGradient>
+  <radialGradient id="gh-esfera" cx=".66" cy=".28" r=".85">
+    <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".72" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+  </radialGradient>
+  <linearGradient id="gh-gelo" x1="0" y1="0" x2=".55" y2="1">
+    <stop offset="0" stop-color="#f0f9ff"/><stop offset=".45" stop-color="#93d8fb"/><stop offset="1" stop-color="#0284c7"/>
+  </linearGradient>
+  <radialGradient id="gh-brasa" cx=".55" cy=".55" r=".6">
+    <stop offset="0" stop-color="#fef3c7"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/>
+  </radialGradient>
+  <linearGradient id="gh-chama" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#fde047"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#b91c1c" stop-opacity=".9"/>
+  </linearGradient>
+  <linearGradient id="gh-metal" x1="0" y1="0" x2=".4" y2="1">
+    <stop offset="0" stop-color="#f1f5f9"/><stop offset=".35" stop-color="#cbd5e1"/><stop offset=".7" stop-color="#94a3b8"/><stop offset="1" stop-color="#475569"/>
+  </linearGradient>
+  <radialGradient id="gh-chapeu" cx=".6" cy=".3" r=".8">
+    <stop offset="0" stop-color="#fca5a5"/><stop offset=".4" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/>
+  </radialGradient>
+  <radialGradient id="gh-lua" cx=".7" cy=".4" r=".75">
+    <stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/>
+  </radialGradient>
+  <radialGradient id="gh-pedra" cx=".6" cy=".3" r=".9">
+    <stop offset="0" stop-color="#d6d3d1"/><stop offset=".5" stop-color="#8a817c"/><stop offset="1" stop-color="#44403c"/>
+  </radialGradient>`;
 if (typeof document !== "undefined" && document.body) {
   document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS_VOLUME}</defs></svg>`);
 }
@@ -67,7 +90,124 @@ const volume = (forma, grad = "g-vol-h") => forma.replace(/ fill="[^"]*"/, ` fil
 const TEXTURA = [[40, 27], [45, 23], [57, 22], [62, 28], [38, 35], [66, 36], [41, 45], [47, 50], [56, 52], [63, 46], [52, 25], [36, 41]];
 
 // ---------- Cabeças de fruta ----------
+// luz e sombra por cima de uma forma qualquer (recortada na própria forma)
+const luzCabeca = (id, forma) => `<clipPath id="ch-${id}">${forma}</clipPath><rect x="22" y="0" width="56" height="66" fill="url(#gh-esfera)" clip-path="url(#ch-${id})" stroke="none"/>`;
+// estrelinha de 4 pontas (brilho)
+const brilhoEstrela = (x, y, r, cor = "#fff") => `<path d="M${x} ${y - r} Q${x + r * 0.2} ${y - r * 0.2} ${x + r} ${y} Q${x + r * 0.2} ${y + r * 0.2} ${x} ${y + r} Q${x - r * 0.2} ${y + r * 0.2} ${x - r} ${y} Q${x - r * 0.2} ${y - r * 0.2} ${x} ${y - r} Z" fill="${cor}" stroke="none"/>`;
+
 const CABECAS = {
+  // nuvem de tempestade com um raio
+  nuvem: () => {
+    const f = `<circle cx="37" cy="31" r="10"/><circle cx="50" cy="23" r="12"/><circle cx="63" cy="29" r="10"/><circle cx="39" cy="44" r="12.5"/><circle cx="61" cy="43" r="12"/><circle cx="50" cy="47" r="12"/><rect x="34" y="28" width="32" height="20"/>`;
+    return `<g fill="#1f2937" stroke="#141019" stroke-width="2.4">${f}</g><g fill="#a9b6ca" stroke="none">${f}</g>
+    ${luzCabeca("nuvem", f)}
+    <g fill="none" stroke="#7b8aa3" stroke-width="1" stroke-linecap="round" opacity=".8"><path d="M30 38 Q35 35 40 37"/><path d="M44 31 Q49 28 54 30"/><path d="M35 52 Q41 55 47 52"/></g>
+    <g fill="#fff" opacity=".55" stroke="none"><ellipse cx="54" cy="17" rx="6" ry="2.4"/><ellipse cx="66" cy="25" rx="3.6" ry="1.6"/></g>
+    <g class="raio-pisca"><path d="M33 4 L41 17 L36.5 18 L43 30 L29.5 16 L34 15 Z" fill="#fde047" stroke="#a16207" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M34.5 8 L38.6 15.4" stroke="#fffbeb" stroke-width=".8" stroke-linecap="round"/></g>`;
+  },
+  // cubo de gelo translúcido, com face de cima clara, rachaduras e brilho
+  gelo: () => {
+    const f = `<rect x="32" y="16" width="37" height="42" rx="7"/>`;
+    return `<rect x="32" y="16" width="37" height="42" rx="7" fill="url(#gh-gelo)"/>
+    <rect x="37" y="23" width="27" height="30" rx="5" fill="#e0f2fe" opacity=".28" stroke="none"/>
+    <path d="M35 21 Q36 18 40 18 L62 18 Q67 18 66.5 21.5 L61 25 L40 25 Z" fill="#fff" opacity=".55" stroke="none"/>
+    ${luzCabeca("gelo", f)}
+    <path d="M37 29 L41 34 L39.5 39 M41 34 L45 35.5 M64 49 L60 45 L61 41" stroke="#f0f9ff" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M34 30 L34 46" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+    <path d="M33 54 Q38 58 46 56.5 Q52 59 58 56.5 Q64 58 68 54" fill="#fff" opacity=".7" stroke="none"/>
+    ${brilhoEstrela(66, 19, 3)}${brilhoEstrela(36, 50, 1.8)}`;
+  },
+  // cabeça de brasa com chamas que tremulam
+  fogo: () => {
+    const f = `<ellipse cx="50" cy="42" rx="17" ry="17"/>`;
+    return `<g class="chama-viva"><path d="M33 42 Q27 25 35 14 Q36 24 41 26 Q39 11 49 1 Q50 15 55 18 Q57 7 65 5 Q61 17 66 24 Q73 31 67 42 Z" fill="url(#gh-chama)"/>
+    <path d="M38 34 Q36 24 40 19 Q42 26 45 27 Q45 17 50 11 Q52 20 55 22 Q57 15 61 13 Q59 22 62 27 Q64 31 62 36 Z" fill="#fde047" opacity=".85" stroke="none"/></g>
+    <ellipse cx="50" cy="42" rx="17" ry="17" fill="url(#gh-brasa)"/>
+    ${luzCabeca("fogo", f)}
+    <path d="M37 33 Q41 27 45 30 Q48 24 52 29 Q56 23 59 30 Q63 27 64 33" fill="#fef3c7" opacity=".55" stroke="none"/>
+    <g fill="#fde047" stroke="none"><circle cx="30" cy="20" r=".9"/><circle cx="70" cy="16" r="1.1"/><circle cx="66" cy="8" r=".7"/></g>`;
+  },
+  // cacto com gomos, espinhos e uma flor
+  cacto: () => {
+    const f = `<path d="M36 58 L35 25 Q35 12 50 12 Q65 12 65 25 L64 58 Z"/>`;
+    let espinhos = "";
+    for (const x of [38, 45.5, 54.5, 62]) for (let y = 20; y < 56; y += 7) espinhos += `<path d="M${x} ${y} l-1.6 -1.4 M${x} ${y} l1.6 -1.4 M${x} ${y} l0 -1.9" stroke="#fef9c3" stroke-width=".55" stroke-linecap="round"/>`;
+    return `<path d="M36 58 L35 25 Q35 12 50 12 Q65 12 65 25 L64 58 Z" fill="#4f8f27"/>
+    <g fill="none" stroke="#2f5f17" stroke-width="1.1" opacity=".85"><path d="M41.5 14 Q40 35 41.5 58"/><path d="M50 12 L50 58"/><path d="M58.5 14 Q60 35 58.5 58"/></g>
+    <g fill="none" stroke="#8fd052" stroke-width="1" opacity=".55"><path d="M44 15 Q43 35 44 57"/><path d="M61 17 Q62 35 61 56"/></g>
+    ${luzCabeca("cacto", f)}
+    <g opacity=".9">${espinhos}</g>
+    <g stroke="#9d174d" stroke-width=".7"><path d="M50 11 Q44 3 47.5 1 Q50 5 50 9 Q50 4 53 1.5 Q56 4 50 11 Z" fill="#f472b6"/>
+    <path d="M50 10.5 Q43 8 42 4.5 Q47 5 50 9.5 M50 10.5 Q57 8 58 4.5 Q53 5 50 9.5" fill="#ec4899"/></g><circle cx="50" cy="9.5" r="1.3" fill="#fde047" stroke="none"/>`;
+  },
+  // coruja: penas marrons, tufos nas orelhas e disco claro no rosto
+  coruja: () => {
+    const f = `<ellipse cx="50" cy="37" rx="20" ry="20.5"/>`;
+    let penas = "";
+    for (let y = 22; y < 56; y += 5) for (let x = 34 + (y % 2) * 2.5; x < 50; x += 5) penas += `<path d="M${x} ${y} q2 2.2 4 0" stroke="#5b3a1a" stroke-width=".6" fill="none" opacity=".7"/>`;
+    return `<path d="M33 27 L29 8 L42 20 Z M67 27 L71 8 L58 20 Z" fill="#6b4421"/>
+    <ellipse cx="50" cy="37" rx="20" ry="20.5" fill="#8b5a2b"/>
+    ${penas}
+    <path d="M47 29 Q58 22 70 30 Q73 44 66 52 Q58 57 50 51 Q44 42 47 29 Z" fill="#f3e5c8"/>
+    <path d="M49 32 Q58 27 67 32" stroke="#d6bf94" stroke-width=".8" fill="none"/>
+    ${luzCabeca("coruja", f)}
+    <path d="M38 17 Q46 13 54 15" stroke="#c08a52" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  },
+  // robô de metal com antena, parafusos e visor
+  robo: () => {
+    const f = `<rect x="33" y="16" width="35" height="38" rx="5"/>`;
+    return `<path d="M50 16 L50 7" stroke="#64748b" stroke-width="2"/><circle class="luz-pisca" cx="50" cy="5.5" r="2.6" fill="#ef4444"/>
+    <rect x="29" y="30" width="5" height="12" rx="2" fill="#64748b"/><rect x="67" y="30" width="5" height="12" rx="2" fill="#64748b"/>
+    <rect x="33" y="16" width="35" height="38" rx="5" fill="url(#gh-metal)"/>
+    ${luzCabeca("robo", f)}
+    <path d="M33.5 27 H67.5 M33.5 47 H67.5" stroke="#64748b" stroke-width=".7" opacity=".8"/>
+    <g fill="#475569" stroke="none"><circle cx="36" cy="19.5" r="1"/><circle cx="65" cy="19.5" r="1"/><circle cx="36" cy="51" r="1"/><circle cx="65" cy="51" r="1"/></g>
+    <rect x="49" y="33.5" width="20.5" height="10.5" rx="3" fill="#0f172a"/>
+    <path d="M37 22 H45" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
+  },
+  // cogumelo: chapéu vermelho de bolinhas e rosto no pé
+  cogumelo: () => {
+    const pe = `<path d="M37 30 L36 52 Q38 60 50 60 Q62 60 64 52 L63 30 Z"/>`, chapeu = `<path d="M23 32 Q23 5 50 5 Q77 5 77 32 Q66 36.5 50 35.5 Q34 36.5 23 32 Z"/>`;
+    return `<path d="M37 30 L36 52 Q38 60 50 60 Q62 60 64 52 L63 30 Z" fill="#f1dfbd"/>
+    ${luzCabeca("cogumelo-pe", pe)}
+    <path d="M23 32 Q23 5 50 5 Q77 5 77 32 Q66 36.5 50 35.5 Q34 36.5 23 32 Z" fill="url(#gh-chapeu)"/>
+    <path d="M27 32 Q50 39 73 32 Q50 35.5 27 32 Z" fill="#e7d3a8" stroke="none"/>
+    <g fill="#fff7ed" stroke="none"><ellipse cx="38" cy="16" rx="4.6" ry="3.4"/><ellipse cx="55" cy="11" rx="3.6" ry="2.6"/><ellipse cx="67" cy="22" rx="3.8" ry="3"/><ellipse cx="47" cy="26" rx="3" ry="2.2"/><ellipse cx="30" cy="27" rx="2.4" ry="1.8"/></g>
+    ${luzCabeca("cogumelo-chapeu", chapeu)}
+    <ellipse cx="60" cy="12" rx="7" ry="2.6" fill="#fff" opacity=".35" stroke="none"/>`;
+  },
+  // tubarão: focinho para a frente, barriga clara, nadadeira e guelras
+  tubarao: () => {
+    const f = `<path d="M30 44 Q28 26 42 19 Q56 13 66 22 Q75 30 75 38 Q74 46 67 50 Q56 58 42 57 Q31 54 30 44 Z"/>`;
+    return `<path d="M40 21 Q41 4 53 1 Q48 10 51 18 Z" fill="#4a5f73"/>
+    <path d="M30 44 Q28 26 42 19 Q56 13 66 22 Q75 30 75 38 Q74 46 67 50 Q56 58 42 57 Q31 54 30 44 Z" fill="#6b8196"/>
+    <path d="M32 47 Q48 52 74 40 Q72 49 64 53 Q53 59 41 56.5 Q33 53 32 47 Z" fill="#e8eef4" stroke="none"/>
+    ${luzCabeca("tubarao", f)}
+    <path d="M37 33 Q35 38 37 43 M40.5 32 Q38.5 38 40.5 44 M44 32 Q42 38 44 44" stroke="#3b4d5f" stroke-width=".9" fill="none" stroke-linecap="round"/>
+    <path d="M46 21 Q58 17 67 24" stroke="#a9bccd" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  },
+  // lua crescente brilhante com crateras
+  lua: () => {
+    const f = `<circle cx="50" cy="37" r="20"/>`;
+    return `<circle cx="50" cy="37" r="24" fill="#fef9c3" opacity=".16" stroke="none"/>
+    <mask id="mk-lua"><circle cx="50" cy="37" r="20" fill="#fff"/><circle cx="34" cy="28" r="16" fill="#000"/></mask>
+    <clipPath id="ch-lua-fora"><circle cx="50" cy="37" r="20"/></clipPath>
+    <g mask="url(#mk-lua)"><circle cx="50" cy="37" r="20" fill="url(#gh-lua)"/>
+      <g fill="#d97706" opacity=".25" stroke="none"><circle cx="64" cy="27" r="2.6"/><circle cx="60" cy="52" r="2"/><circle cx="68" cy="45" r="1.5"/><circle cx="48" cy="52" r="1.6"/></g></g>
+    <circle cx="34" cy="28" r="16" fill="none" stroke="#141019" stroke-width="1.1" clip-path="url(#ch-lua-fora)"/>
+    ${brilhoEstrela(30, 46, 2.6, "#fef08a")}${brilhoEstrela(24, 34, 1.6, "#fef9c3")}${brilhoEstrela(36, 12, 1.9, "#fef08a")}`;
+  },
+  // pedra com faces de luz e sombra, rachaduras e musgo
+  pedra: () => {
+    const f = `<path d="M31 31 L35 17 L47 10 L61 12 L69 22 L70 41 L64 55 L50 60 L36 56 L30 44 Z"/>`;
+    return `<path d="M31 31 L35 17 L47 10 L61 12 L69 22 L70 41 L64 55 L50 60 L36 56 L30 44 Z" fill="url(#gh-pedra)"/>
+    <g stroke="none"><path d="M35 17 L47 10 L61 12 L55 21 L41 22 Z" fill="#d6d3d1" opacity=".55"/>
+    <path d="M30 44 L36 56 L50 60 L45 50 Z" fill="#292524" opacity=".4"/><path d="M69 22 L70 41 L63 33 Z" fill="#57534e" opacity=".45"/></g>
+    ${luzCabeca("pedra", f)}
+    <path d="M44 22 L47 28 L45 33 M64 46 L60 50 L61 55 M38 36 L35 40" stroke="#292524" stroke-width=".9" fill="none" stroke-linecap="round"/>
+    <path d="M36 18 Q41 13 48 12 Q45 17 40 18 Q38 21 35 22 Z" fill="#4d7c0f" opacity=".85" stroke="none"/>`;
+  },
   pimentao: () => `
     <path d="M31 30 Q29 17 40 16 Q45 13 50 17 Q55 13 60 16 Q71 17 69 30 L69 47 Q68 57 59 57 Q54 59 50 56 Q46 59 41 57 Q32 57 31 47 Z" fill="#3fa535"/>
     <path d="M50 18 Q49 32 50 55" stroke="#2d7d25" stroke-width="1.3" fill="none" opacity=".6"/>
@@ -190,7 +330,10 @@ const CABECAS = {
 function rosto(n) {
   const sob = n.cabelo || tom(n.pele, -0.6);
   let olhos = "";
-  if (n.oculos === "sol") {
+  if (n.olhosRobo) {
+    olhos = [53, 62].map(x => `<rect x="${x - 2.6}" y="35.6" width="6.4" height="4.6" rx="1.6" fill="#22d3ee" opacity=".35"/>
+      <rect class="olho-robo" x="${x - 1.8}" y="36.4" width="4.8" height="3" rx="1.2" fill="#67e8f9"/><rect x="${x - 0.8}" y="36.9" width="1.6" height="1" rx=".4" fill="#ecfeff"/>`).join("");
+  } else if (n.oculos === "sol") {
     olhos = `<rect x="50" y="34" width="8.5" height="7" rx="2.5" fill="#1b1410" stroke="#a87b3f" stroke-width="1.1"/>
              <rect x="60" y="34" width="8.5" height="7" rx="2.5" fill="#1b1410" stroke="#a87b3f" stroke-width="1.1"/>
              <path d="M58.5 36 L60 36 M50 36 L33 33" stroke="#a87b3f" stroke-width="1.1"/>`;
@@ -199,7 +342,7 @@ function rosto(n) {
              <path d="M58.5 35.5 L60 35.5 M50 35.5 L33 32" stroke="#cbd5e1" stroke-width=".9"/>
              <path d="M52 37 L55 36.5" stroke="#64748b" stroke-width="1" stroke-linecap="round"/>`;
   } else {
-    const humano = n.cabeca === "humano";
+    const humano = n.cabeca === "humano" || n.real;
     const iris = n.olhosCor || "#4a2e1a";
     // humanos: branco do olho, íris colorida, pupila, brilho e pálpebra
     const pupila = humano
@@ -226,7 +369,14 @@ function rosto(n) {
   }
 
   let boca = "";
-  if (n.mascara) {
+  if (n.bocaRobo) {
+    boca = `<rect x="53" y="47" width="13" height="4.4" rx="1.4" fill="#1e293b"/><path d="M55.6 47.4 V51 M58.2 47.4 V51 M60.8 47.4 V51 M63.4 47.4 V51" stroke="#64748b" stroke-width=".7"/>`;
+  } else if (n.bico) {
+    boca = `<path d="M57.5 42.5 Q63 41.5 66.5 45 Q62.5 49.5 58 47.5 Q56.5 45 57.5 42.5 Z" fill="#f59e0b" stroke="#78350f" stroke-width=".7"/><path d="M58.4 45.4 Q62 46 66 45.2" stroke="#b45309" stroke-width=".6" fill="none"/>`;
+  } else if (n.dentes) {
+    boca = `<path d="M52 46.5 Q62 52.5 72.5 42.5 Q63 47.5 52 46.5 Z" fill="#7f1d1d" stroke="#141019" stroke-width=".7"/>
+      <path d="M53.5 46.9 L55 49.2 L56.5 47.4 L58 50 L59.5 47.6 L61 50.1 L62.6 47.4 L64.2 49.5 L65.8 46.6 L67.4 48.2 L69 45.2 L70.4 46.2 L71.5 43.6" fill="#fff" stroke="#9ca3af" stroke-width=".35"/>`;
+  } else if (n.mascara) {
     boca = `<path d="M33 40 Q50 45 68 38 Q68 47 50 61 Q35 50 33 40 Z" fill="#111"/><path d="M36 44 Q50 48 66 42" stroke="#2a2a2a" stroke-width="1" fill="none"/>`;
   } else if (n.boca === "neutra") {
     boca = `<path d="M56.5 49.3 L64.5 49.3" stroke="#3b1f0a" stroke-width="1.5" stroke-linecap="round"/>`;
@@ -322,7 +472,7 @@ function bonecoSVG(n) {
   const pele = n.pele, pele2 = tom(pele, -0.18);
   const largura = n.musculoso ? 11 : 9;
   const SAIA = `<path d="M37 81 L63 81 Q69.5 91 71 106 Q50 111 29 106 Q30.5 91 37 81 Z" fill="x"/>`; // saia rodada do vestido
-  const real = n.cabeca === "humano"; // acabamento mais realista (sombra, luz e detalhes)
+  const real = n.cabeca === "humano" || n.real; // acabamento mais realista (sombra, luz e detalhes)
   const mangaCor = n.jaqueta || n.camisa;
 
   const braco = (classe, x, frente) => {

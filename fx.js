@@ -519,3 +519,109 @@ function overlaysStatusHTML() {
     <div class="fx-gotas">${gotas.map(([x, y], i) => `<span style="${estilo(x, y, i)}">${ARTE.gota("#dc2626")}</span>`).join("")}</div>
     <div class="fx-cego"><span></span><span></span><span></span></div>`;
 }
+
+// =====================================================================
+// Elenco novo (Faísca, Geleira, Brasa, Espinho, Doutora Pena, Bigorna,
+// Fungo, Barbatana, Lunar, Rochedo): desenhos com luz e sombra e o visual de cada golpe.
+// Objetos com "orientar" apontam para cima no desenho (a ponta vai na frente).
+// =====================================================================
+Object.assign(ARTE, {
+  raio: (cor = "#fde047") => `<svg viewBox="0 0 24 60"><path d="M15 0 L4 27 L11.5 28 L6 60 L21 21 L13.5 20.5 L20 0Z" fill="${cor}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.5 4 L8 25" stroke="#fffbeb" stroke-width="1.2" opacity=".9"/></svg>`,
+  cristal: () => `<svg viewBox="0 0 20 64"><path d="M10 0 L19 22 L15 62 L5 62 L1 22Z" fill="url(#gh-gelo)" stroke="#e0f2fe" stroke-width="1"/><path d="M10 0 L10 62 M1 22 L19 22" stroke="#fff" stroke-width=".7" opacity=".7"/><path d="M6 24 L7 56" stroke="#fff" stroke-width="1.4" opacity=".8" stroke-linecap="round"/></svg>`,
+  floco: () => `<svg viewBox="0 0 30 30"><g stroke="#f0f9ff" stroke-width="1.8" stroke-linecap="round">${[0, 60, 120].map(a => `<path d="M15 2 V28 M15 7 l-3.5 -3 M15 7 l3.5 -3 M15 23 l-3.5 3 M15 23 l3.5 3" transform="rotate(${a} 15 15)"/>`).join("")}</g><circle cx="15" cy="15" r="2" fill="#bae6fd"/></svg>`,
+  agulha: () => `<svg viewBox="0 0 8 40"><path d="M4 0 L6.5 34 Q4 40 1.5 34Z" fill="#fef9c3" stroke="#a16207" stroke-width=".7"/><path d="M4 3 L4.6 32" stroke="#fff" stroke-width=".6"/></svg>`,
+  pena: () => `<svg viewBox="0 0 16 44"><path d="M8 44 L8 6" stroke="#78350f" stroke-width="1.2"/><path d="M8 2 Q16 10 14 24 Q12 34 8 38 Q4 34 2 24 Q0 10 8 2Z" fill="#c08a52" stroke="#5b3a1a" stroke-width=".7"/><path d="M8 8 L12 14 M8 14 L13 20 M8 20 L12.5 26 M8 10 L4 15 M8 16 L3.5 21 M8 22 L4 27" stroke="#f3e5c8" stroke-width=".6" opacity=".8"/></svg>`,
+  laser: () => `<svg viewBox="0 0 16 80"><rect x="3" y="0" width="10" height="80" rx="5" fill="#ef4444" opacity=".55"/><rect x="5.5" y="2" width="5" height="76" rx="2.5" fill="#fecaca"/><rect x="7" y="4" width="2" height="72" rx="1" fill="#fff"/></svg>`,
+  esporo: () => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#d9f99d" opacity=".35"/><circle cx="10" cy="10" r="5.5" fill="#a3e635" stroke="#4d7c0f" stroke-width=".7"/><circle cx="8" cy="8" r="1.6" fill="#fff" opacity=".8"/></svg>`,
+  gas: (cor = "#84cc16") => `<svg viewBox="0 0 60 40"><g fill="${cor}" opacity=".5"><ellipse cx="20" cy="22" rx="18" ry="13"/><ellipse cx="38" cy="18" rx="20" ry="15"/><ellipse cx="30" cy="28" rx="22" ry="10"/></g><g fill="#fff" opacity=".25"><ellipse cx="34" cy="13" rx="9" ry="4"/></g></svg>`,
+  cogumeloMini: () => `<svg viewBox="0 0 30 30"><path d="M11 16 L10 27 Q15 30 20 27 L19 16Z" fill="#f1dfbd" stroke="#78350f" stroke-width=".7"/><path d="M2 17 Q2 3 15 3 Q28 3 28 17 Q15 20 2 17Z" fill="url(#gh-chapeu)" stroke="#450a0a" stroke-width=".8"/><g fill="#fff7ed"><circle cx="9" cy="10" r="2"/><circle cx="18" cy="7" r="1.6"/><circle cx="22" cy="13" r="1.8"/></g></svg>`,
+  ondaAgua: () => `<svg viewBox="0 0 60 50"><path d="M2 48 Q8 22 30 12 Q46 5 56 16 Q46 13 42 20 Q52 22 54 32 Q44 26 36 32 Q30 40 32 48Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.4"/><path d="M10 44 Q16 26 32 18" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="54" cy="14" r="1.6"/><circle cx="58" cy="20" r="1.2"/><circle cx="50" cy="9" r="1"/></g></svg>`,
+  nota: (cor, i = 0) => `<svg viewBox="0 0 24 30"><path d="M9 24 V4 L21 1 V20" stroke="#ede9fe" stroke-width="2.2" fill="none"/><ellipse cx="6" cy="24" rx="5" ry="3.8" fill="${i % 2 ? "#c4b5fd" : "#a78bfa"}" stroke="#ede9fe" stroke-width="1"/><ellipse cx="18" cy="20.5" rx="5" ry="3.8" fill="${i % 2 ? "#a78bfa" : "#c4b5fd"}" stroke="#ede9fe" stroke-width="1"/></svg>`,
+  estrela: () => `<svg viewBox="0 0 30 30"><path d="M15 1 L19 11 L29 11.5 L21 18 L24 28.5 L15 22.5 L6 28.5 L9 18 L1 11.5 L11 11Z" fill="#fde68a" stroke="#fff" stroke-width="1"/><path d="M15 6 L17 12" stroke="#fff" stroke-width="1.2" opacity=".8"/></svg>`,
+  luaArte: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#fef9c3" opacity=".2"/><path d="M26 4 A16 16 0 1 0 26 36 A12.5 12.5 0 1 1 26 4Z" fill="url(#gh-lua)" stroke="#fffbeb" stroke-width="1"/><g fill="#d97706" opacity=".3"><circle cx="12" cy="22" r="1.8"/><circle cx="16" cy="12" r="1.2"/></g></svg>`,
+  rocha: (cor = "#8a817c") => `<svg viewBox="0 0 40 34"><path d="M3 20 L8 6 L20 2 L33 6 L38 18 L33 30 L18 33 L6 29Z" fill="${cor}" stroke="#1c1917" stroke-width="1.2"/><path d="M8 6 L20 2 L33 6 L26 13 L13 13Z" fill="#fff" opacity=".22"/><path d="M6 29 L18 33 L16 24Z" fill="#000" opacity=".25"/><path d="M14 17 L18 21 L16 26 M27 18 L30 23" stroke="#1c1917" stroke-width=".8" fill="none"/></svg>`,
+  rochaLava: () => ARTE.rocha("#44403c").replace(/stroke="#1c1917" stroke-width=".8"/, 'stroke="#fb923c" stroke-width="1.6"'),
+  placaMetal: () => `<svg viewBox="0 0 30 34"><path d="M15 1 L29 8 L29 26 L15 33 L1 26 L1 8Z" fill="url(#gh-metal)" stroke="#475569" stroke-width="1.2"/><g fill="#475569"><circle cx="6" cy="10" r="1.2"/><circle cx="24" cy="10" r="1.2"/><circle cx="6" cy="24" r="1.2"/><circle cx="24" cy="24" r="1.2"/></g></svg>`,
+  escamaCacto: () => `<svg viewBox="0 0 30 34"><path d="M15 1 Q29 6 28 20 Q26 31 15 33 Q4 31 2 20 Q1 6 15 1Z" fill="#4f8f27" stroke="#1a3d0c" stroke-width="1"/><path d="M15 3 V31 M8 6 Q6 18 8 30 M22 6 Q24 18 22 30" stroke="#2f5f17" stroke-width=".8" fill="none"/><g stroke="#fef9c3" stroke-width=".6"><path d="M8 12 l-2 -1.5 M22 12 l2 -1.5 M8 22 l-2 -1.5 M22 22 l2 -1.5"/></g></svg>`,
+});
+
+// faíscas elétricas soltas em volta do alvo
+const faiscas = (f, d, cor = "#fde047", qtd = 10) => emitir(f, { qtd, dir: d, arte: () => ARTE.raio(cor), alcance: 70, tam: [0.18, 0.35], gravidade: 0, giro: 200, dur: 550 });
+const respingoAgua = (f, d, tam = 1) => { respingo(f, "#38bdf8", { dir: d, qtd: 16, tam, comMancha: false }); emitir(f, { qtd: 8, dir: d, arte: () => ARTE.gota("#bae6fd"), alcance: 70 * tam, tam: [0.3, 0.5], orientar: true }); };
+
+Object.assign(VISUAIS, {
+  // ----- Faísca -----
+  raiocerto: { aura: "eletrico", proj: { arte: "raio", qtd: 3, tam: 0.9, modo: "jato", intervalo: 60, giro: 0, orientar: true, brilho: "#fde047" },
+    impacto: (f, d) => { faiscas(f, d); onda(f, "#fde047", 1); clarao("rgba(254, 249, 195, .35)"); } },
+  maochoque: { aura: "eletrico", impacto: (f, d) => { faiscas(f, d, "#fde047", 14); onda(f, "#fef08a", 0.9); } },
+  corrente: { aura: "eletrico", proj: { arte: "raio", qtd: 2, tam: 1.1, modo: "jato", intervalo: 80, giro: 0, orientar: true, brilho: "#fde047" },
+    impacto: (f, d) => { faiscas(f, d, "#fde047", 8); onda(f, "#fde047", 0.8); } },
+  tempestade: { aura: "eletrico", proj: { arte: "raio", qtd: 4, tam: 1.7, modo: "chuva", intervalo: 90, giro: 0, brilho: "#fde047" },
+    impacto: (f, d) => { faiscas(f, d, "#fef08a", 14); onda(f, "#fde047", 1.5); nuvem(f, "#475569", 1200, 1.1); clarao("rgba(254, 240, 138, .55)"); } },
+  // ----- Geleira -----
+  estaca: { aura: "gelo", proj: { arte: "cristal", qtd: 1, tam: 1.3, modo: "jato", giro: 0, orientar: true, brilho: "#7dd3fc" },
+    impacto: (f, d) => { emitir(f, { qtd: 10, dir: d, arte: ARTE.estilhaco, alcance: 80, tam: [0.3, 0.6], giro: 540 }); onda(f, "#bae6fd", 1); } },
+  couraca: { aura: "gelo", suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.cristal); brilho(fB, "#7dd3fc"); emitir(fB, { qtd: 8, arte: ARTE.floco, gravidade: 20, alcance: 40, tam: [0.3, 0.5], dur: 1200 }); } },
+  nevasca: { aura: "gelo", proj: { arte: "floco", qtd: 12, tam: 0.5, modo: "jato", intervalo: 40, giro: 360 },
+    impacto: (f, d) => { nuvem(f, "#e0f2fe", 1300, 1); emitir(f, { qtd: 8, dir: d, arte: ARTE.floco, alcance: 70, gravidade: 15, tam: [0.3, 0.5], dur: 1100 }); } },
+  eragelo: { aura: "gelo", proj: { arte: "cristal", qtd: 5, tam: 1.4, modo: "chuva", intervalo: 70, giro: 0, orientar: true, brilho: "#7dd3fc" },
+    impacto: (f, d) => { cascasEnvolvendo(f, ARTE.cristal); onda(f, "#7dd3fc", 1.6); emitir(f, { qtd: 12, dir: d, arte: ARTE.estilhaco, alcance: 110, tam: [0.4, 0.8], giro: 720 }); clarao("rgba(186, 230, 253, .5)"); } },
+  // ----- Brasa -----
+  punhobrasa: { aura: "fogo", arma: "punhoFogo", impacto: (f, d) => { explosaoFogo(f, d, 0.8); fumaca(f, "#57534e", 3); } },
+  bolafogo: { aura: "fogo", proj: { arte: "rajadaFogo", qtd: 1, tam: 1.7, modo: "jato", giro: 0, orientar: true, brilho: "#f97316" },
+    impacto: (f, d) => { explosaoFogo(f, d, 1); fumaca(f, "#78716c", 4); } },
+  aquecer: { aura: "calor", suporte: (fA, fB) => { colunaLuz(fB, "#f97316"); emitir(fB, { fy: 0.9, qtd: 10, arte: ARTE.chama, gravidade: -90, alcance: 30, angulos: [-150, -30], tam: [0.3, 0.5], dur: 1000, giro: 0 }); brilho(fB, "#fb923c"); } },
+  erupcao: { aura: "fogo", proj: { arte: "rochaLava", qtd: 4, tam: 1, modo: "chuva", intervalo: 80, giro: 360, brilho: "#f97316" },
+    impacto: (f, d) => { explosaoFogo(f, d, 1.4); rachadura(f); fumaca(f, "#44403c", 5, 0.9, 40); clarao("rgba(249, 115, 22, .45)"); } },
+  // ----- Espinho -----
+  agulhas: { proj: { arte: "agulha", qtd: 10, tam: 0.6, modo: "jato", intervalo: 35, giro: 0, orientar: true },
+    impacto: (f, d) => { emitir(f, { qtd: 6, dir: d, arte: ARTE.agulha, alcance: 50, tam: [0.3, 0.5] }); respingo(f, "#dc2626", { dir: d, qtd: 6, comMancha: false }); } },
+  abraco: { impacto: (f, d) => { emitir(f, { qtd: 12, dir: d, arte: ARTE.agulha, alcance: 60, tam: [0.3, 0.5] }); respingo(f, "#dc2626", { dir: d, qtd: 8, comMancha: false }); } },
+  couro: { aura: "verde", suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.escamaCacto); brilho(fB, "#65a30d"); } },
+  areia: { proj: { arte: "gas", cor: "#d6a35c", qtd: 5, tam: 2, modo: "jato", intervalo: 90, giro: 0 },
+    impacto: (f, d) => { nuvem(f, "#d6a35c", 1600, 1.2); emitir(f, { qtd: 10, dir: d, arte: ARTE.pedra, alcance: 90, tam: [0.2, 0.4], giro: 720 }); } },
+  // ----- Doutora Pena -----
+  penacura: { proj: { arte: "pena", qtd: 3, tam: 0.8, giro: 200 },
+    suporte: (fA, fB) => { brilho(fB, "#4ade80"); emitir(fB, { qtd: 8, arte: ARTE.pena, gravidade: 15, alcance: 40, angulos: [-160, -20], tam: [0.3, 0.5], dur: 1400, giro: 180 }); } },
+  asas: { suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.pena); brilho(fB, "#a78bfa"); } },
+  bicada: { impacto: (f, d) => { corte(f, d, "#fde68a"); emitir(f, { qtd: 5, dir: d, arte: ARTE.pena, alcance: 60, gravidade: 10, tam: [0.3, 0.5] }); } },
+  madrugada: { aura: "lua", proj: { arte: "nota", qtd: 4, tam: 0.6, intervalo: 120, giro: 0 },
+    suporte: (fA, fB) => { colunaLuz(fB, "#c4b5fd"); emitir(fB, { qtd: 6, arte: ARTE.nota, gravidade: -40, alcance: 40, angulos: [-150, -30], tam: [0.4, 0.6], dur: 1300, giro: 0 }); brilho(fB, "#4ade80"); } },
+  // ----- Bigorna -----
+  hidraulico: { impacto: (f, d) => { onda(f, "#cbd5e1", 1.2); fumaca(f, "#e5e7eb", 5, 0.5, 30); emitir(f, { qtd: 8, dir: d, arte: () => ARTE.raio("#fde68a"), alcance: 60, tam: [0.15, 0.3], gravidade: 40 }); } },
+  laser: { proj: { arte: "laser", qtd: 1, tam: 1.2, modo: "jato", giro: 0, orientar: true, brilho: "#ef4444" },
+    impacto: (f, d) => { explosaoFogo(f, d, 0.5); onda(f, "#fca5a5", 0.8); } },
+  blindagem: { suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.placaMetal); brilho(fB, "#94a3b8"); } },
+  sobrecarga: { aura: "eletrico", proj: { arte: "raio", cor: "#22d3ee", qtd: 6, tam: 1, modo: "jato", intervalo: 45, giro: 0, orientar: true, brilho: "#22d3ee" },
+    impacto: (f, d) => { faiscas(f, d, "#67e8f9", 14); onda(f, "#22d3ee", 1.5); clarao("rgba(103, 232, 249, .45)"); } },
+  // ----- Fungo -----
+  esporos: { proj: { arte: "esporo", qtd: 7, tam: 0.5, intervalo: 60, giro: 180 },
+    impacto: (f, d) => { nuvem(f, "#a3e635", 1300, 0.8); emitir(f, { qtd: 6, dir: d, arte: ARTE.esporo, alcance: 50, gravidade: -10, tam: [0.3, 0.5] }); } },
+  nuvemtoxica: { aura: "toxico", proj: { arte: "gas", cor: "#84cc16", qtd: 3, tam: 1.8, intervalo: 120, giro: 0 },
+    impacto: f => { nuvem(f, "#65a30d", 1700, 1.2); } },
+  pulochapeu: { impacto: (f, d) => { onda(f, "#dc2626", 1.1, 0.9); emitir(f, { qtd: 8, dir: d, arte: ARTE.esporo, alcance: 60, tam: [0.3, 0.5] }); } },
+  floresta: { aura: "toxico", proj: { arte: "cogumeloMini", qtd: 5, tam: 0.9, modo: "chuva", intervalo: 80, giro: 360 },
+    impacto: (f, d) => { nuvem(f, "#4d7c0f", 1700, 1.3); folhasEspiral(f, "#65a30d"); clarao("rgba(132, 204, 22, .35)"); } },
+  // ----- Barbatana -----
+  mordida: { impacto: (f, d) => { corte(f, d, "#fff"); corte(f, -d, "#e5e7eb"); respingo(f, "#dc2626", { dir: d, qtd: 14 }); } },
+  investidamar: { rastro: "fumaca", impacto: (f, d) => { respingoAgua(f, d, 1.1); onda(f, "#7dd3fc", 1); } },
+  ondagigante: { proj: { arte: "ondaAgua", qtd: 1, tam: 2.6, modo: "jato", giro: 0, espelhar: true },
+    impacto: (f, d) => { respingoAgua(f, d, 1.4); onda(f, "#38bdf8", 1.3); } },
+  frenesi: { aura: "calor", rastro: "fumaca", impacto: (f, d) => { corte(f, d, "#fff"); corte(f, -d, "#fecaca"); respingo(f, "#dc2626", { dir: d, qtd: 20, tam: 1.3 }); clarao("rgba(220, 38, 38, .35)"); } },
+  // ----- Lunar -----
+  luar: { aura: "lua", proj: { arte: "luaArte", qtd: 1, tam: 1.2, modo: "jato", giro: 360, brilho: "#fde68a" },
+    impacto: (f, d) => { colunaLuz(f, "#fef3c7"); onda(f, "#fde68a", 1); } },
+  ninar: { aura: "lua", proj: { arte: "nota", qtd: 4, tam: 0.6, intervalo: 120, giro: 0 },
+    impacto: (f, d) => { nuvem(f, "#c4b5fd", 1400, 0.8); emitir(f, { qtd: 4, dir: d, arte: ARTE.nota, alcance: 40, gravidade: -30, tam: [0.3, 0.5], giro: 0, dur: 1200 }); } },
+  veu: { aura: "lua", proj: { arte: "estrela", qtd: 3, tam: 0.6, giro: 360 },
+    suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.estrela); brilho(fB, "#c4b5fd"); } },
+  eclipse: { aura: "lua", proj: { arte: "luaArte", qtd: 1, tam: 3, modo: "jato", giro: 0, brilho: "#6366f1" },
+    impacto: (f, d) => { nuvem(f, "#1e1b4b", 1700, 1.3); onda(f, "#818cf8", 1.6); emitir(f, { qtd: 8, dir: d, arte: ARTE.estrela, alcance: 100, tam: [0.3, 0.6], giro: 540 }); clarao("rgba(30, 27, 75, .55)"); } },
+  // ----- Rochedo -----
+  socopedra: { impacto: (f, d) => { onda(f, "#a8a29e", 1.1); emitir(f, { qtd: 8, dir: d, arte: ARTE.pedra, alcance: 80, tam: [0.4, 0.7], giro: 540 }); fumaca(f, "#a8a29e", 4, 0.5, 30); } },
+  pelerocha: { suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.rocha); brilho(fB, "#a8a29e"); } },
+  terremoto: { proj: { arte: "rocha", qtd: 1, tam: 1.1, modo: "chuva", giro: 360 },
+    impacto: (f, d) => { rachadura(f); onda(f, "#78716c", 1.3, 0.95); fumaca(f, "#a8a29e", 5, 0.9, 30); } },
+  avalanche: { proj: { arte: "rocha", qtd: 6, tam: 1.3, modo: "chuva", intervalo: 70, giro: 360 },
+    impacto: (f, d) => { rachadura(f); onda(f, "#a8a29e", 1.7, 0.9); emitir(f, { qtd: 10, dir: d, arte: ARTE.pedra, alcance: 120, tam: [0.4, 0.8], giro: 720 }); fumaca(f, "#d6d3d1", 6, 0.8, 40); clarao("rgba(214, 211, 209, .4)"); } },
+});

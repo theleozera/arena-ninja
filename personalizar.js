@@ -84,6 +84,7 @@ const padraoDe = nome => Object.fromEntries(PERSONALIZACAO[nome].map(g => [g.id,
 // aplica as escolhas no lutador (o mesmo objeto é usado em todo o jogo)
 function aplicarAparencia(nome, escolhas) {
   const p = LUTADORES.find(l => l.nome === nome);
+  if (!p) return; // lutador não está no elenco atual
   for (const grupo of PERSONALIZACAO[nome]) {
     const opcao = grupo.opcoes.find(o => o.id === (escolhas[grupo.id] || grupo.padrao)) || grupo.opcoes[0];
     Object.assign(p, opcao.muda);
