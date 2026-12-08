@@ -136,12 +136,32 @@ const GOLPES = {
     { id: "tropical", nome: "Explosão Tropical", icone: "🥭", dano: 32, ultimate: true, tipo: "corpo", seq: ["gancho", "queda"], fx: "explosao", particula: "🥭",
       efeitos: [{ efeito: "cego", turnos: 1 }] },
   ],
+  Rubro: [
+    { id: "sopro", nome: "Sopro do Dragão Rubro", icone: "🔥", dano: 24, tipo: "distancia",
+      desc: "Respira fundo e solta uma onda gigante de chamas que incendeia o rival.",
+      efeitos: [{ efeito: "queimadura", turnos: 2 }] },
+    { id: "espectral", nome: "Armadura Espectral", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
+      desc: "Placas de energia vinho se fecham em volta do corpo e seguram os ataques.",
+      efeitos: [{ efeito: "escudo", turnos: 2, v: 30, estilo: "espectral" }] },
+    { id: "hipnose", nome: "Olhar Hipnótico", icone: "🌀", dano: 14, tipo: "distancia",
+      desc: "Os olhos brilham em espirais douradas e prendem o rival numa ilusão que confunde os sentidos.",
+      efeitos: [{ efeito: "zonzo", turnos: 2 }] },
+    { id: "gigante", nome: "Gigante Carmesim", icone: "⚔️", dano: 40, ultimate: true, tipo: "distancia",
+      desc: "Invoca um gigante espectral de armadura que desce a espada enorme sobre o rival.",
+      efeitos: [{ efeito: "atordoado", turnos: 1 }] },
+  ],
+};
+
+// Habilidades passivas (funcionam sozinhas, sem gastar a vez)
+const PASSIVAS = {
+  Rubro: { nome: "Instinto de Guerreiro", icone: "⚡", recarga: 3, chance: 0.25, danoMinimo: 20,
+    desc: "Quando vai levar um golpe de 20 ou mais de dano, tem 25% de chance de esquivar por completo. Só ativa uma vez a cada 3 turnos." },
 };
 
 // Papel de cada um (aparece no aviso da vez)
 const PAPEIS = {
   Limão: "Ofensivo", Laranja: "Defensivo", Milho: "Controle", Abacate: "Suporte", Tangerina: "Ofensivo",
-  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle",
+  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado",
 };
 
 function rotuloEfeito(e) {

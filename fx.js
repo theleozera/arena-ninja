@@ -49,6 +49,25 @@ const ARTE = {
   estilhaco: () => `<svg viewBox="0 0 20 20"><path d="M2 4 L18 2 L10 18Z" fill="#bfdbfe" stroke="#fff" stroke-width=".8" opacity=".9"/></svg>`,
   pedra: () => `<svg viewBox="0 0 20 16"><path d="M2 10 L6 3 L14 2 L19 8 L15 15 L5 14Z" fill="#57534e" stroke="#292524" stroke-width=".8"/></svg>`,
   mancha: cor => `<svg viewBox="0 0 60 60"><path d="M30 6 Q36 18 45 11 Q42 23 54 26 Q42 32 49 43 Q38 38 32 52 Q28 40 17 47 Q20 36 7 32 Q18 26 11 15 Q22 20 30 6Z" fill="${cor}"/><path d="M33 50 Q34 58 36 50" fill="${cor}"/></svg>`,
+  // bola de fogo do sopro: a cabeça arredondada vai na frente e a cauda fica para trás
+  rajadaFogo: () => `<svg viewBox="0 0 30 44"><g transform="rotate(180 15 22)"><path d="M15 2 Q22 14 26 22 Q30 34 22 40 Q15 45 8 40 Q0 33 5 22 Q8 28 11 27 Q8 16 15 2Z" fill="url(#g-chama)"/><path d="M15 20 Q20 28 19 34 Q17 40 15 40 Q11 40 11 34 Q11 28 15 20Z" fill="#fef9c3" opacity=".9"/></g></svg>`,
+  // espiral dourada do olhar hipnótico
+  espiral: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fde047" opacity=".18"/><path d="M20 20 m0 -2 a2 2 0 1 1 -2 2 a4 4 0 1 1 4 4 a6 6 0 1 1 -6 -6 a8 8 0 1 1 8 8 a10 10 0 1 1 -10 -10 a12 12 0 1 1 12 12" stroke="#fde047" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="20" r="2.4" fill="#fff"/></svg>`,
+  // corte em meia-lua da espada do gigante (a curva vai na frente)
+  lamina: () => `<svg viewBox="0 0 40 80"><path d="M3 76 Q20 -14 37 76 Q20 24 3 76Z" fill="#e11d48" fill-opacity=".85" stroke="#fecdd3" stroke-width="2"/><path d="M10 64 Q20 12 30 64" stroke="#fff" stroke-width="1.6" fill="none" opacity=".8"/></svg>`,
+  // placa de energia da armadura espectral
+  placaEspectral: () => `<svg viewBox="0 0 30 34"><path d="M15 1 L29 9 L29 25 L15 33 L1 25 L1 9Z" fill="#be123c" fill-opacity=".55" stroke="#fda4af" stroke-width="1.6"/><path d="M15 6 L24 11 L24 23 L15 28 L6 23 L6 11Z" fill="none" stroke="#fde68a" stroke-width="1" opacity=".8"/></svg>`,
+  // gigante espectral de armadura com uma espada enorme (aparece atrás de quem invoca)
+  gigante: () => `<svg viewBox="0 0 120 150"><g fill="#be123c" fill-opacity=".5" stroke="#fda4af" stroke-width="2" stroke-linejoin="round">
+    <path d="M30 150 L36 92 Q60 84 84 92 L90 150Z"/>
+    <path d="M28 96 Q24 62 40 52 L80 52 Q96 62 92 96 Q60 106 28 96Z"/>
+    <path d="M22 62 Q22 46 40 46 L44 66 Z M98 62 Q98 46 80 46 L76 66 Z"/>
+    <path d="M44 46 Q42 20 60 16 Q78 20 76 46 Q60 54 44 46Z"/>
+    <path d="M60 4 L66 18 L54 18Z"/>
+    <path d="M84 62 Q100 58 104 40 L96 36 Q92 50 80 54Z"/></g>
+    <path d="M50 34 H57 M63 34 H70" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+    <g class="espada-gigante"><rect x="98" y="-40" width="9" height="80" rx="2" fill="#fecdd3" fill-opacity=".75" stroke="#fff" stroke-width="1.5"/>
+    <rect x="90" y="36" width="25" height="5" rx="2" fill="#fde68a"/><rect x="99.5" y="40" width="6" height="12" rx="2" fill="#7f1d1d"/></g></svg>`,
 };
 
 // ---------- Utilidades de posição ----------
@@ -260,6 +279,18 @@ function cascasEnvolvendo(ref, arte) {
   }
 }
 
+// gigante espectral que surge atrás de quem invoca e ergue a espada; devolve a função que o desfaz
+function invocarGigante(ref, dir) {
+  const p = pontoNoPalco(ref, 0.5, 1);
+  const el = criarNoPalco("gigante-espectral", ARTE.gigante(), p.x - dir * p.w * 0.35, p.y, 2);
+  el.style.width = `${p.h * 2.3}px`;
+  el.style.setProperty("--dir", dir);
+  el.animate([{ opacity: 0, transform: `translate(-50%,-100%) scaleX(${dir}) scale(.5)` }, { opacity: 1, transform: `translate(-50%,-100%) scaleX(${dir}) scale(1)` }],
+    { duration: 450, easing: "cubic-bezier(.2,.8,.3,1.2)", fill: "forwards" });
+  colunaLuz(ref, "#e11d48");
+  return () => el.animate([{ opacity: 1 }, { opacity: 0, filter: "blur(4px)" }], { duration: 400, fill: "forwards" }).finished.then(() => el.remove());
+}
+
 // ---------- Armas na mão (desenhadas dentro do braço da frente, giram junto com ele) ----------
 const ARMAS = {
   espiga: () => `<g transform="translate(55 86) scale(.55)">${ARTE.espiga().replace(/<\/?svg[^>]*>/g, "")}</g>`,
@@ -292,6 +323,7 @@ function fxComecar(atk, golpe) {
     limpar.push(() => fig.classList.remove(`aura-${v.aura}`));
   }
   if (v.arma) limpar.push(colocarArma(atk, v.arma));
+  if (v.invocar) limpar.push(v.invocar(fig, atk.lado === "azul" ? 1 : -1));
   return () => limpar.forEach(f => f());
 }
 
@@ -392,6 +424,16 @@ const VISUAIS = {
     impacto: (f, d) => { respingo(f, "#f59e0b", { dir: d, qtd: 10, tam: 1.2 }); } },
   tropical: { aura: "sol",
     impacto: (f, d) => { onda(f, "#f97316", 1.5); emitir(f, { qtd: 8, dir: d, arte: ARTE.pedacoMamao, alcance: 130, tam: [0.7, 1.1] }); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.folha("#16a34a"), alcance: 110, tam: [0.6, 0.9] }); respingo(f, "#fb923c", { dir: d, qtd: 14, tam: 1.3 }); clarao("rgba(253, 186, 116, .45)"); } },
+
+  // ----- Rubro -----
+  sopro: { aura: "fogo", proj: { arte: "rajadaFogo", qtd: 18, tam: 1.1, modo: "jato", intervalo: 28, giro: 0, orientar: true },
+    impacto: (f, d) => { explosaoFogo(f, d, 1.2); onda(f, "#f97316", 1.3); } },
+  espectral: { aura: "espectral",
+    suporte: (fA, fB) => { colunaLuz(fB, "#e11d48"); cascasEnvolvendo(fB, ARTE.placaEspectral); brilho(fB, "#fb7185"); } },
+  hipnose: { aura: "hipnose", proj: { arte: "espiral", qtd: 3, tam: 0.9, modo: "jato", intervalo: 110, giro: 900, brilho: "#facc15" },
+    impacto: (f, d) => { redemoinho(f, "#fde047"); nuvem(f, "#7c3aed", 1500, 0.9); emitir(f, { qtd: 4, dir: d, arte: ARTE.espiral, alcance: 50, gravidade: -20, tam: [0.4, 0.6], giro: 720 }); } },
+  gigante: { aura: "espectral", invocar: invocarGigante, proj: { arte: "lamina", qtd: 1, tam: 3.2, modo: "jato", giro: 0, orientar: true, brilho: "#e11d48" },
+    impacto: (f, d) => { corte(f, d, "#fecdd3"); onda(f, "#e11d48", 1.9); rachadura(f); emitir(f, { qtd: 10, dir: d, arte: ARTE.placaEspectral, alcance: 120, tam: [0.4, 0.8], giro: 540 }); clarao("rgba(225, 29, 72, .45)"); } },
 };
 
 // ---------- Efeitos de status desenhados no corpo ----------

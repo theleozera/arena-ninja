@@ -267,6 +267,7 @@ function encerrarTurno(p, jogou = true) {
   p.zonzoAgora = false;
   if (jogou) p.imuneAtordoar = false;
   if (p.recarga > 0) p.recarga--;
+  if (p.recargaPassiva > 0) p.recargaPassiva--;
   // penalidades do próprio golpe começam a valer só depois da vez dele
   p.pendentes.forEach(e => aplicarEfeito(p, e));
   p.pendentes = [];
@@ -505,7 +506,8 @@ async function executarGolpe(atk, alvo, golpe) {
   const limparFx = fxComecar(atk, golpe);
   if (golpe.tipo === "suporte") await golpeSuporte(atk, alvo, golpe);
   else {
-    const acertou = rolarAcerto(atk, golpe);
+    let acertou = rolarAcerto(atk, golpe);
+    if (acertou && !golpe.area && instintoEsquiva(atk, alvo, golpe, 1)) acertou = false;
     if (golpe.tipo === "distancia") await golpeDistancia(atk, alvo, golpe, acertou);
     else await golpeCorpo(atk, alvo, golpe, acertou);
     // penalidades para quem atacou (valem a partir do fim da vez)
@@ -602,6 +604,10 @@ async function golpeDistancia(atk, alvo, golpe, acertou) {
 
   await Promise.all(alvos.map(async (p, i) => {
     await lancar(fA, figuraDe(p), proj, dir, i * 90);
+    if (acertou && golpe.area && instintoEsquiva(atk, p, golpe, i === 0 ? 1 : REGRAS.danoArea)) {
+      esquiva(atk, p, dir, golpe);
+      return;
+    }
     if (!acertou) {
       if (i === 0) esquiva(atk, p, dir, golpe);
       else animarPartes(figuraDe(p), trilhasEsquiva(dir), 520);
@@ -709,6 +715,14 @@ function brilho(fig, cor) {
 
 function esquiva(atk, alvo, dir, golpe) {
   animarPartes(figuraDe(alvo), trilhasEsquiva(dir), 520);
+  if (alvo.instintoAgora) {
+    alvo.instintoAgora = false;
+    const pas = PASSIVAS[alvo.nome];
+    flutuar(alvo, `${pas.icone} ${pas.nome.toUpperCase()}!`, "#fde047");
+    linhasVelocidade(figuraDe(alvo), -dir);
+    registrar(`${nomeCor(atk)} usou ${golpe.icone} <b>${golpe.nome}</b> em ${nomeCor(alvo)}, mas ${pas.icone} <b>${pas.nome}</b> fez ${alvo.nome} esquivar!`, atk.lado);
+    return;
+  }
   flutuar(alvo, "ERROU!", "#e5e7eb");
   registrar(`${nomeCor(atk)} usou ${golpe.icone} <b>${golpe.nome}</b> em ${nomeCor(alvo)} e <b>errou</b>!` +
     (atk.zonzoAgora ? " (estava zonzo)" : ""), atk.lado);
@@ -837,18 +851,36 @@ function numeroFlutuante(p, texto, cor) {
 }
 
 // dano (com bônus e penalidades), escudo e efeitos de um golpe num alvo
-function aplicarGolpeNoAlvo(atk, alvo, golpe, mult) {
+// dano de um golpe num alvo, com bônus e penalidades (antes do escudo)
+function calcularDano(atk, alvo, golpe, mult) {
   const notas = [];
+  let m = mult;
+  if (mult < 1) notas.push("área 70%");
+  if (tem(atk, "exausto")) { m *= 0.7; notas.push("exausto −30%"); }
+  if (tem(atk, "enfraquecido")) { m *= 1 - valorDe(atk, "enfraquecido") / 100; notas.push(`enfraquecido −${valorDe(atk, "enfraquecido")}%`); }
+  if (tem(alvo, "vulneravel")) { m *= 1.25; notas.push("vulnerável +25%"); }
+  if (tem(alvo, "defesaBaixa")) { m *= 1 + valorDe(alvo, "defesaBaixa") / 100; notas.push(`defesa −${valorDe(alvo, "defesaBaixa")}%`); }
+  let dano = Math.round(golpe.dano * m);
+  if (alvo.vida === VIDA_MAX) dano = Math.min(dano, VIDA_MAX - 1); // nada mata de uma vez com vida cheia
+  return { dano, notas };
+}
+
+// Passiva "Instinto de Guerreiro": chance de esquivar de golpes fortes (com recarga)
+function instintoEsquiva(atk, alvo, golpe, mult) {
+  const pas = PASSIVAS[alvo.nome];
+  if (!pas || golpe.dano <= 0 || alvo.recargaPassiva > 0) return false;
+  if (calcularDano(atk, alvo, golpe, mult).dano < pas.danoMinimo) return false;
+  if (Math.random() >= pas.chance) return false;
+  alvo.recargaPassiva = pas.recarga;
+  alvo.instintoAgora = true;
+  return true;
+}
+
+function aplicarGolpeNoAlvo(atk, alvo, golpe, mult) {
+  let notas = [];
   let dano = 0;
   if (golpe.dano > 0) {
-    let m = mult;
-    if (mult < 1) notas.push("área 70%");
-    if (tem(atk, "exausto")) { m *= 0.7; notas.push("exausto −30%"); }
-    if (tem(atk, "enfraquecido")) { m *= 1 - valorDe(atk, "enfraquecido") / 100; notas.push(`enfraquecido −${valorDe(atk, "enfraquecido")}%`); }
-    if (tem(alvo, "vulneravel")) { m *= 1.25; notas.push("vulnerável +25%"); }
-    if (tem(alvo, "defesaBaixa")) { m *= 1 + valorDe(alvo, "defesaBaixa") / 100; notas.push(`defesa −${valorDe(alvo, "defesaBaixa")}%`); }
-    dano = Math.round(golpe.dano * m);
-    if (alvo.vida === VIDA_MAX) dano = Math.min(dano, VIDA_MAX - 1); // nada mata de uma vez com vida cheia
+    ({ dano, notas } = calcularDano(atk, alvo, golpe, mult));
 
     if (tem(alvo, "escudo")) {
       const escudo = alvo.efeitos.escudo;
@@ -938,6 +970,14 @@ function proximosTurnos(qtd) {
 }
 
 
+// selo da passiva: aceso quando está pronta, apagado com o número de turnos que faltam
+function chipPassiva(p) {
+  const pas = PASSIVAS[p.nome];
+  if (!pas) return "";
+  const falta = p.recargaPassiva || 0;
+  return `<span class="efeito${falta ? " apagado" : ""}" style="--c:#fde047" title="${pas.nome}: ${pas.desc}${falta ? ` (volta em ${falta})` : " (pronta)"}">${pas.icone}${falta ? `<small>${falta}</small>` : ""}</span>`;
+}
+
 function atualizar() {
   const vezDoJogador = estado.atual && estado.atual.lado === "azul" && !estado.bloqueado && !estado.acabou;
   const golpeAtual = vezDoJogador ? golpesDe(estado.atual).find(g => g.id === golpeEscolhido) : null;
@@ -955,12 +995,12 @@ function atualizar() {
     el.classList.toggle("alvo", validos.includes(p));
     el.classList.toggle("alvo-aliado", validos.includes(p) && p.lado === "azul");
     for (const nome of Object.keys(EFEITOS)) el.classList.toggle(`st-${nome}`, p.vida > 0 && tem(p, nome));
-    for (const estilo of ["laranja", "abacate", "tomate"]) el.classList.toggle(`escudo-${estilo}`, tem(p, "escudo") && p.efeitos.escudo.estilo === estilo);
+    for (const estilo of ["laranja", "abacate", "tomate", "espectral"]) el.classList.toggle(`escudo-${estilo}`, tem(p, "escudo") && p.efeitos.escudo.estilo === estilo);
     el.querySelector(".efeitos").innerHTML = p.vida > 0
       ? Object.entries(p.efeitos).map(([nome, { t, v }]) => {
           const d = EFEITOS[nome];
           return `<span class="efeito" style="--c:${d.cor}" title="${nomeEfeito(nome, v)}: ${d.desc(v)} (${t} turno${t > 1 ? "s" : ""})">${d.icone}<small>${nome === "escudo" ? v : t}</small></span>`;
-        }).join("")
+        }).join("") + chipPassiva(p)
       : "";
   });
 

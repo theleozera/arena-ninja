@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rubro, Guerreiro da Capa Vinho: sprite com fundo transparente (Arena das Frutas) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 2 64 126" width="512" height="1008">
+  
+  <g class="corpo" stroke="#140b0b" stroke-width="1.1" stroke-linejoin="round">
+    <path d="M41 55 Q31 58 27 74 Q22 94 19 120 Q27 116 32 121 Q38 116 45 121 Q47 100 48 80 L58 57 Z" fill="#6b1d2a"/>
+    <path d="M35 66 Q29 88 27 116 M41 72 Q37 93 37.5 117" stroke="rgb(70,19,27)" stroke-width="1.2" fill="none"/>
+    
+    <g class="perna perna-tras">
+      
+      <rect x="39.5" y="93" width="10.5" height="26" rx="3.5" fill="rgb(21,17,18)"/>
+      <rect x="39.5" y="112" width="11" height="9" rx="2" fill="#120e0e"/>
+      <rect x="42" y="114" width="6.5" height="2.4" rx=".6" fill="#d4a72c"/>
+      <rect x="40" y="103" width="9.5" height="6" rx="2.5" fill="rgb(92,20,23)"/><path d="M41 104.3 H48.5" stroke="#d4a72c" stroke-width="1"/>
+      <rect x="39" y="118.5" width="14.5" height="6.5" rx="3" fill="#120e0e"/>
+      
+    </g>
+    
+    <g class="braco braco-tras">
+      <rect x="31.5" y="59" width="11" height="28" rx="5.5" fill="rgb(174,135,104)"/>
+      <rect x="31.1" y="58.5" width="11.8" height="27" rx="5.5" fill="rgb(20,15,17)"/>
+      <rect x="30.8" y="75" width="12.4" height="8.5" rx="2" fill="rgb(92,20,23)"/>
+        <rect x="30.8" y="75.6" width="12.4" height="1.3" fill="rgb(159,125,33)" stroke="none"/>
+        <path d="M29 66 Q29 55.5 37 55.5 Q45 55.5 45 66 Z" fill="rgb(92,20,23)"/>
+        <path d="M29.5 66 Q37 62.5 44.5 66 L44 70 Q37 67 30 70 Z" fill="rgb(67,14,17)"/>
+        <path d="M29.2 65.6 Q37 62.2 44.8 65.6" stroke="rgb(159,125,33)" stroke-width="1.2" fill="none"/>
+      <circle cx="37" cy="90" r="6" fill="rgb(32,22,22)"/>
+    </g>
+    <rect x="36" y="56" width="28" height="40" rx="9" fill="#1b1416"/><path d="M42 53.5 Q50 58 58 53.5 L59 59 Q50 62.5 41 59 Z" fill="rgb(85,18,22)"/>
+      <path d="M35.5 60 Q36 56 41 57 Q50 61 59 57 Q64 56 64.5 60 L63 81 Q50 86 37 81 Z" fill="#7a1a1f"/>
+      <path d="M38 61.5 Q50 66.5 62 61.5 M38.5 79 Q50 83.5 61.5 79" stroke="#d4a72c" stroke-width="1.2" fill="none"/>
+      <path d="M50 64.5 V79" stroke="rgb(79,17,20)" stroke-width=".9"/>
+      <path d="M40 67 Q44 71 47.5 69.5 M60 67 Q56 71 52.5 69.5" stroke="rgb(155,83,87)" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M50 66 L54 71 L50 76 L46 71 Z" fill="#d4a72c"/><circle cx="50" cy="71" r="1.3" fill="rgb(79,17,20)" stroke="none"/>
+      <rect x="36" y="81.5" width="28" height="5" rx="1" fill="#1a1012"/>
+      <rect x="47" y="81.5" width="6" height="5" rx="1" fill="none" stroke="#d4a72c" stroke-width="1.2"/>
+      <circle cx="39.5" cy="58.5" r="1.9" fill="#d4a72c"/>
+    
+    <g class="perna perna-frente">
+      
+      <rect x="50.5" y="93" width="10.5" height="26" rx="3.5" fill="rgb(28,22,24)"/>
+      <rect x="50.5" y="112" width="11" height="9" rx="2" fill="#120e0e"/>
+      <rect x="53" y="114" width="6.5" height="2.4" rx=".6" fill="#d4a72c"/>
+      <rect x="51" y="103" width="9.5" height="6" rx="2.5" fill="rgb(122,26,31)"/><path d="M52 104.3 H59.5" stroke="#d4a72c" stroke-width="1"/>
+      <rect x="50" y="118.5" width="14.5" height="6.5" rx="3" fill="#120e0e"/>
+      
+    </g>
+    <path d="M35.5 86.5 H44 L43.5 98 Q39.75 99.5 36 98 Z" fill="#7a1a1f"/>
+      <path d="M35.9 90.5 H43.6 M35.9 94.3 H43.6" stroke="rgb(79,17,20)" stroke-width=".8"/>
+      <path d="M36.1 97.6 Q39.75 99 43.4 97.6" stroke="#d4a72c" stroke-width="1" fill="none"/><path d="M44.5 86.5 H55.5 L55 98 Q50 99.5 45 98 Z" fill="#7a1a1f"/>
+      <path d="M44.9 90.5 H55.1 M44.9 94.3 H55.1" stroke="rgb(79,17,20)" stroke-width=".8"/>
+      <path d="M45.1 97.6 Q50 99 54.9 97.6" stroke="#d4a72c" stroke-width="1" fill="none"/><path d="M56 86.5 H64.5 L64 98 Q60.25 99.5 56.5 98 Z" fill="#7a1a1f"/>
+      <path d="M56.4 90.5 H64.1 M56.4 94.3 H64.1" stroke="rgb(79,17,20)" stroke-width=".8"/>
+      <path d="M56.6 97.6 Q60.25 99 63.9 97.6" stroke="#d4a72c" stroke-width="1" fill="none"/>
+    <rect x="46" y="51" width="8" height="8" fill="rgb(190,148,113)"/>
+    
+    
+    <path d="M31 11 Q17 17 18 36 Q19 51 26 61 Q26 47 30 39 Q32 28 38 19 Z" fill="#1c1619"/>
+    <path d="M34 36 Q33 19 50 17 Q67 18 67 34 L67 45 Q66 56 55 59 Q45 60 39 55 Q34 50 34 42 Z" fill="#e8b48a"/>
+    <path d="M31 43 Q27 22 41 14 Q53 8 64 14 Q70 19 68 29 Q61 24 54 26 Q47 27 45.5 31 Q44 37 43 45 L37 47 Q32 47 31 43 Z" fill="#1c1619"/>
+    <path d="M43 15 Q53 11 62 15 M46 21 Q53 18 60 20" stroke="rgb(96,92,94)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="32" cy="12" rx="6.5" ry="5.2" fill="#1c1619"/>
+    <rect x="35" y="11" width="3.2" height="7" rx="1" fill="#d4a72c" transform="rotate(-38 36.6 14.5)"/>
+    <ellipse cx="43.5" cy="41" rx="2.6" ry="3.4" fill="rgb(213,166,127)"/>
+    <path d="M60.5 43 L64.5 46.5" stroke="rgb(151,117,90)" stroke-width=".9" stroke-linecap="round"/>
+    
+    <g stroke="none"><path d="M51.5 33.5 L58.5 36 M60.5 36 L67 33.5" stroke="#1c1619" stroke-width="2" stroke-linecap="round"/><ellipse cx="55" cy="39" rx="2.7" ry="2.4" fill="#fff"/><circle cx="55.8" cy="39.3" r="1.5" fill="#1a120b"/><ellipse cx="63.5" cy="39" rx="2.7" ry="2.4" fill="#fff"/><circle cx="64.3" cy="39.3" r="1.5" fill="#1a120b"/><path d="M56 49.5 Q60 47.5 65 49.5" stroke="#3b1f0a" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+    
+    <g class="braco braco-frente">
+      <rect x="57" y="59" width="11" height="28" rx="5.5" fill="rgb(232,180,138)"/>
+      <rect x="56.6" y="58.5" width="11.8" height="27" rx="5.5" fill="rgb(27,20,22)"/>
+      <rect x="56.3" y="75" width="12.4" height="8.5" rx="2" fill="rgb(122,26,31)"/>
+        <rect x="56.3" y="75.6" width="12.4" height="1.3" fill="rgb(212,167,44)" stroke="none"/>
+        <path d="M54.5 66 Q54.5 55.5 62.5 55.5 Q70.5 55.5 70.5 66 Z" fill="rgb(122,26,31)"/>
+        <path d="M55 66 Q62.5 62.5 70 66 L69.5 70 Q62.5 67 55.5 70 Z" fill="rgb(98,21,25)"/>
+        <path d="M54.7 65.6 Q62.5 62.2 70.3 65.6" stroke="rgb(212,167,44)" stroke-width="1.2" fill="none"/>
+      <circle cx="62.5" cy="90" r="6" fill="rgb(42,29,29)"/>
+    </g>
+  </g>
+</svg>

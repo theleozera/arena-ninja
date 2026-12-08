@@ -13,6 +13,7 @@ const GLOSSARIO = {
 };
 
 let escolhidos = [];
+let rivalSorteado = null; // o time rival: 5 sorteados entre os que sobraram
 
 function mostrarTela(nome) {
   document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === `tela-${nome}`));
@@ -58,6 +59,7 @@ function golpeCartaHTML(g) {
         <span class="tipo">${tipo}</span>
       </div>
       <ul>${descricaoGolpe(g).map((l, i) => `<li${i === 0 ? ' class="principal"' : ""}>${l}</li>`).join("")}</ul>
+      ${g.desc ? `<p class="carta-golpe-desc">${g.desc}</p>` : ""}
     </li>`;
 }
 
@@ -74,6 +76,7 @@ function montarGaleria() {
         </div>
       </div>
       <ul class="carta-golpes">${GOLPES[p.nome].map(golpeCartaHTML).join("")}</ul>
+      ${PASSIVAS[p.nome] ? `<div class="carta-passiva"><b>${PASSIVAS[p.nome].icone} Passiva · ${PASSIVAS[p.nome].nome}</b><p>${PASSIVAS[p.nome].desc}</p></div>` : ""}
     </article>`).join("");
 
   $("#lista-efeitos").innerHTML = Object.entries(EFEITOS).map(([nome, d]) => `
@@ -119,7 +122,10 @@ function atualizarSelecao() {
     b.querySelector(".sel-numero").textContent = i >= 0 ? i + 1 : "";
   });
   const meu = escolhidos.map(n => LUTADORES.find(p => p.nome === n));
-  const rival = escolhidos.length === 5 ? LUTADORES.filter(p => !escolhidos.includes(p.nome)) : [];
+  if (escolhidos.length < 5) rivalSorteado = null;
+  else if (!rivalSorteado || rivalSorteado.some(p => escolhidos.includes(p.nome)))
+    rivalSorteado = embaralhar(LUTADORES.filter(p => !escolhidos.includes(p.nome))).slice(0, 5);
+  const rival = rivalSorteado || [];
   const mini = p => `<div class="previa-item" style="--cor:${p.cor}" title="${p.nome}">${retratoSVG(p)}</div>`;
   const vazio = n => Array.from({ length: n }, () => `<div class="previa-item vazio">?</div>`).join("");
   $("#previa-azul").innerHTML = meu.map(mini).join("") + vazio(5 - meu.length);
@@ -130,7 +136,7 @@ function atualizarSelecao() {
 
 function comecarLuta() {
   const meu = escolhidos.map(n => LUTADORES.find(p => p.nome === n));
-  const rival = LUTADORES.filter(p => !escolhidos.includes(p.nome));
+  const rival = rivalSorteado;
   mostrarTela("jogo");
   novaLuta(meu, rival);
 }
