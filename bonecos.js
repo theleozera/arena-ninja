@@ -18,9 +18,9 @@ const LUTADORES = [
   { nome: "Laranja",    titulo: "Boa Pinta",           simbolo: "🍊", cor: "#fb923c", cabeca: "laranja",   pele: "#f59a10", camisa: "#f5f5f5", manga: "longa",   calca: "#1c1c1c", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, jaqueta: "#121212", corrente: "prata", oculos: "aviador", boca: "sorriso" },
   { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
   { nome: "Morango",    titulo: "Morango Fighter",     simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#d0262b", manga: "nenhuma", calca: "#1a1414", sapato: { cor: "#141010", bota: true }, peitoNu: true, cachecol: "#121212", luvas: "#d61f2b", fivela: "#d4a72c", sementes: true, musculoso: true, olhos: "bravo", boca: "brava" },
-  { nome: "Rubro",      titulo: "Guerreiro Carmesim", simbolo: "🔥", cor: "#8b1018", cabeca: "humano", pele: "#e8b48a", cabelo: "#101014", camisa: "#171923", manga: "longa", calca: "#171923", sapato: { cor: "#171923", bota: false, fivela: "#777777" }, armadura: "#8b1720", ouro: "#b58a42", capa: null, maos: "#171923", contorno: true, musculoso: true, olhos: "bravo", boca: "brava" },
-  { nome: "Julia",      titulo: "A Dona dos Gatos", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "tranca", pele: "#fde8dc", cabelo: "#6b4226", ouro: "#f472b6", camisa: "#f472b6", manga: "curta", calca: "#fde8dc", sapato: { cor: "#be185d" }, vestido: "#f472b6", maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
-  { nome: "Comando",    titulo: "Soldado de Elite", simbolo: "🎖️", cor: "#526b36", cabeca: "humano", penteado: "raboAlto", oculosCabeca: true, pele: "#e8b48a", cabelo: "#65452f", camisa: "#536b3c", manga: "nenhuma", regata: true, alcas: "#2f2a24", plaquinhas: true, cintoTatico: true, calca: "#806b4d", camuflado: true, joelheiras: "#596744", sapato: { cor: "#493b2d", bota: true, fivela: "#77715c" }, ouro: "#a58b50", maos: "#302b25", luvasSemDedo: true, faixaBraco: "#8a7a5c", capa: null, cicatriz: false, cilios: true, contorno: true, musculoso: true, olhos: "bravo", boca: "neutra" },
+  { nome: "Rubro",      titulo: "Guerreiro Carmesim", olhosCor: "#3b2314", simbolo: "🔥", cor: "#8b1018", cabeca: "humano", pele: "#e8b48a", cabelo: "#101014", camisa: "#171923", manga: "longa", calca: "#171923", sapato: { cor: "#171923", bota: false, fivela: "#777777" }, armadura: "#8b1720", ouro: "#b58a42", capa: null, maos: "#171923", contorno: true, musculoso: true, olhos: "bravo", boca: "brava" },
+  { nome: "Julia",      titulo: "A Dona dos Gatos", olhosCor: "#4d7c4f", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "tranca", pele: "#fde8dc", cabelo: "#6b4226", ouro: "#f472b6", camisa: "#f472b6", manga: "curta", calca: "#fde8dc", sapato: { cor: "#be185d" }, vestido: "#f472b6", maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
+  { nome: "Comando",    titulo: "Soldado de Elite", olhosCor: "#5a3b22", simbolo: "🎖️", cor: "#526b36", cabeca: "humano", penteado: "raboAlto", oculosCabeca: true, pele: "#e8b48a", cabelo: "#65452f", camisa: "#536b3c", manga: "nenhuma", regata: true, alcas: "#2f2a24", plaquinhas: true, cintoTatico: true, calca: "#806b4d", camuflado: true, joelheiras: "#596744", sapato: { cor: "#493b2d", bota: true, fivela: "#77715c" }, ouro: "#a58b50", maos: "#302b25", luvasSemDedo: true, faixaBraco: "#8a7a5c", capa: null, cicatriz: false, cilios: true, contorno: true, musculoso: true, olhos: "bravo", boca: "neutra" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -38,6 +38,32 @@ function tom(hex, q) {
 function pontos(lista, cor, r = 0.7, opacidade = 0.5) {
   return lista.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cor}" opacity="${opacidade}"/>`).join("");
 }
+// ---------- Sombra e luz dos personagens humanos ----------
+// Degradês neutros (preto/branco transparentes) colocados por cima das partes do corpo:
+// servem para qualquer cor. A luz vem da frente (lado direito do desenho).
+const DEFS_VOLUME = `
+  <linearGradient id="g-vol-h" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".38" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".72" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#000" stop-opacity=".1"/>
+  </linearGradient>
+  <linearGradient id="g-vol-v" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".3"/>
+  </linearGradient>
+  <radialGradient id="g-vol-rosto" cx=".64" cy=".42" r=".72">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".8" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".32"/>
+  </radialGradient>
+  <linearGradient id="g-vol-cabelo" x1="0" y1="0" x2=".35" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity=".24"/>
+    <stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/>
+  </linearGradient>`;
+if (typeof document !== "undefined" && document.body) {
+  document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS_VOLUME}</defs></svg>`);
+}
+// repete um desenho (mesma forma) pintado com um degradê de volume, sem contorno
+const volume = (forma, grad = "g-vol-h") => forma.replace(/ fill="[^"]*"/, ` fill="url(#${grad})" stroke="none"`).replace(/class="[^"]*"/, "");
+
 const TEXTURA = [[40, 27], [45, 23], [57, 22], [62, 28], [38, 35], [66, 36], [41, 45], [47, 50], [56, 52], [63, 46], [52, 25], [36, 41]];
 
 // ---------- Cabeças de fruta ----------
@@ -122,16 +148,25 @@ const CABECAS = {
         + `<path d="M37 79 L39 74 L41 79 Z" fill="${c}"/><path d="M36.3 76.5 Q34 73 36.5 72.5 Q38.5 74 39.2 75.5 Q41 73 43 74 Q42.5 76.8 39.2 76.3 Z" fill="${ouro}"/>
         <path d="M44 20 Q57 14 67 27 Q58 23.5 51 27.5 Q46.5 30 45 35 Z" fill="${c}"/>`,
     }[penteado] || "";
+    const rostoForma = `<path d="M34 36 Q33 19 50 17 Q67 18 67 34 L67 45 Q66 56 55 59 Q45 60 39 55 Q34 50 34 42 Z" fill="${n.pele}"/>`;
+    const capForma = `<path d="M31 43 Q27 22 41 14 Q53 8 64 14 Q70 19 68 29 Q61 24 54 26 Q47 27 45.5 31 Q44 37 43 45 L37 47 Q32 47 31 43 Z" fill="${c}"/>`;
+    const escuroCabelo = tom(c, -0.4);
     return `
     ${atras}
-    <path d="M34 36 Q33 19 50 17 Q67 18 67 34 L67 45 Q66 56 55 59 Q45 60 39 55 Q34 50 34 42 Z" fill="${n.pele}"/>
-    <path d="M31 43 Q27 22 41 14 Q53 8 64 14 Q70 19 68 29 Q61 24 54 26 Q47 27 45.5 31 Q44 37 43 45 L37 47 Q32 47 31 43 Z" fill="${c}"/>
+    ${atras ? volume(atras.split("/>")[0] + "/>", "g-vol-cabelo") : ""}
+    ${rostoForma}
+    ${volume(rostoForma, "g-vol-rosto")}
+    <path d="M38 52 Q46 58.5 55 57.8 Q47 60.5 40 55.5 Z" fill="#000" fill-opacity=".14" stroke="none"/>
+    ${capForma}
+    ${volume(capForma, "g-vol-cabelo")}
+    <path d="M38.5 20 Q46 14.5 57 15.5 M35.5 28 Q39 20.5 48 18.6 M33.6 37 Q34.5 29 41 24 M50 13.2 Q58 12.5 65 17" stroke="${escuroCabelo}" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".85"/>
     <path d="M43 15 Q53 11 62 15 M46 21 Q53 18 60 20" stroke="${brilho}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
     ${frente}
     ${n.oculosCabeca ? `<path d="M43.5 18 Q49 13.5 55.5 15.2 L55.8 20.2 Q50 22.5 45.5 21.5 Z M57.2 15.2 Q62.5 14 66.5 17.5 L65.5 21.5 Q61 22.5 57.3 20.4 Z" fill="#1d1d22"/>
       <path d="M55.5 16.5 L57.2 16.5 M43.5 18 L39 20" stroke="#1d1d22" stroke-width="1.2"/>
       <path d="M46 17.5 L50 16.2 M59 16.6 L62 16.2" stroke="#9ca3af" stroke-width=".8" stroke-linecap="round"/>` : ""}
     <ellipse cx="43.5" cy="41" rx="2.6" ry="3.4" fill="${tom(n.pele, -0.08)}"/>
+    <path d="M44.2 38.6 Q42.2 40.6 43.8 43.4 M43.4 40.4 Q44.6 41.2 43.6 42.2" stroke="${tom(n.pele, -0.35)}" stroke-width=".7" fill="none" stroke-linecap="round"/>
     ${n.cicatriz === false ? "" : `<path d="M60.5 43 L64.5 46.5" stroke="${tom(n.pele, -0.35)}" stroke-width=".9" stroke-linecap="round"/>`}`;
   },
   morango: () => `
@@ -154,8 +189,20 @@ function rosto(n) {
              <path d="M58.5 35.5 L60 35.5 M50 35.5 L33 32" stroke="#cbd5e1" stroke-width=".9"/>
              <path d="M52 37 L55 36.5" stroke="#64748b" stroke-width="1" stroke-linecap="round"/>`;
   } else {
-    const pupila = (x) => `<ellipse cx="${x}" cy="39" rx="2.7" ry="2.4" fill="#fff"/><circle cx="${x + 0.8}" cy="39.3" r="1.5" fill="#1a120b"/>`;
-    const sobrancelhas = n.olhos === "sorriso"
+    const humano = n.cabeca === "humano";
+    const iris = n.olhosCor || "#4a2e1a";
+    // humanos: branco do olho, íris colorida, pupila, brilho e pálpebra
+    const pupila = humano
+      ? (x) => `<ellipse cx="${x}" cy="39" rx="2.9" ry="2.3" fill="#fbfaf7"/>
+          <circle cx="${x + 0.7}" cy="39.3" r="1.75" fill="${iris}"/><circle cx="${x + 0.7}" cy="39.3" r="1.75" fill="url(#g-vol-v)"/>
+          <circle cx="${x + 0.8}" cy="39.4" r=".8" fill="#0d0907"/><circle cx="${x + 1.3}" cy="38.6" r=".5" fill="#fff"/>
+          <path d="M${x - 3} 38.6 Q${x} 36.1 ${x + 3} 38.4" stroke="#2a1a12" stroke-width=".95" fill="none" stroke-linecap="round"/>`
+      : (x) => `<ellipse cx="${x}" cy="39" rx="2.7" ry="2.4" fill="#fff"/><circle cx="${x + 0.8}" cy="39.3" r="1.5" fill="#1a120b"/>`;
+    const sobrancelhas = humano
+      ? (n.olhos === "sorriso"
+        ? `<path d="M51.4 35 Q55 32.2 58.6 34 L58.3 35.1 Q55 33.7 51.7 36 Z M60.5 34 Q64 32 67.3 34.3 L66.9 35.3 Q63.8 33.5 60.8 35.1 Z" fill="${sob}"/>`
+        : `<path d="M51.2 33.1 Q55 33.4 58.9 35.5 L58.4 36.9 Q54.8 35.3 51.4 34.7 Z M60.3 35.8 Q63.5 33.6 67.3 32.9 L67.5 34.4 Q64 35 60.8 37.1 Z" fill="${sob}"/>`)
+      : n.olhos === "sorriso"
       ? `<path d="M51.5 34.5 Q55 33 58 34.5 M60.5 34.5 Q63.5 33 67 34.5" stroke="${sob}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
       : `<path d="M51.5 33.5 L58.5 36 M60.5 36 L67 33.5" stroke="${sob}" stroke-width="2" stroke-linecap="round"/>`;
     olhos = sobrancelhas + pupila(55) + pupila(63.5);
@@ -192,13 +239,27 @@ function rosto(n) {
        <path d="M53 31.5 L54.5 29 L56 31 L57.5 29 L59 31.5 Z" fill="#d4a72c"/>`
     : "";
 
-  return gorro + olhos + boca + barba;
+  // humanos: nariz, lábios e leve sombra embaixo do lábio
+  let detalhesRosto = "";
+  if (n.cabeca === "humano" && !n.mascara) {
+    const linha = tom(n.pele, -0.32);
+    detalhesRosto = `<ellipse cx="65.2" cy="44" rx="1.6" ry="2.8" fill="${tom(n.pele, -0.12)}" opacity=".55"/>
+      <path d="M65 41.2 Q66.4 44.6 65.6 46 Q64.6 46.6 63.2 46.1" stroke="${linha}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".75"/>
+      <path d="M57.5 52.4 Q60.5 53.4 63.5 52.2" stroke="${linha}" stroke-width=".6" fill="none" opacity=".6"/>`;
+    if (n.cilios && n.boca !== "risada") {
+      const y = n.boca === "sorriso" ? 50.6 : 50.3;
+      detalhesRosto += `<path d="M57 ${y} Q60.5 ${y + 1.9} 64.3 ${y - 0.3}" stroke="#d9777f" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    }
+  }
+
+  return gorro + olhos + detalhesRosto + boca + barba;
 }
 
 // ---------- Boneco completo ----------
 function bonecoSVG(n) {
   const pele = n.pele, pele2 = tom(pele, -0.18);
   const largura = n.musculoso ? 11 : 9;
+  const real = n.cabeca === "humano"; // acabamento mais realista (sombra, luz e detalhes)
   const mangaCor = n.jaqueta || n.camisa;
 
   const braco = (classe, x, frente) => {
@@ -221,16 +282,38 @@ function bonecoSVG(n) {
         <path d="M${x} 67.5 L${x - 5} 65 L${x - 4} 69 Z M${x} 68 L${x - 4.5} 71.5 L${x - 1} 72 Z" fill="${tom(n.faixaBraco, -0.15)}"/>`;
     if (n.luvasSemDedo) detalhes += `<rect x="${x - 0.6}" y="81" width="${largura + 1.2}" height="5" rx="1.5" fill="${tom(n.maos, sombra)}"/>`;
     if (n.relogio && frente) detalhes += `<rect x="${x - 0.3}" y="83" width="${largura + 0.6}" height="3" rx="1" fill="#d4a72c"/>`;
+    // humanos: braço que afina até o pulso, com ombro, cotovelo e volume
+    let bracoBase, mangaForma = manga ? `<rect x="${x - 0.4}" y="58.5" width="${largura + 0.8}" height="${manga}" rx="${largura / 2}" fill="${tom(mangaCor, sombra)}"/>` : "";
+    if (real) {
+      const d = largura * 0.13;
+      bracoBase = `<path d="M${x} 63.5 Q${x} 59 ${cx} 59 Q${x + largura} 59 ${x + largura} 63.5 L${x + largura - d} 86 Q${cx} 88.5 ${x + d} 86 Z" fill="${tom(pele, sombra)}"/>`;
+      bracoBase += volume(bracoBase);
+      if (!manga || manga < 20) {
+        const linha = tom(pele, sombra - 0.3);
+        bracoBase += `<path d="M${x + 1.2} ${manga ? 71 : 67} Q${cx} ${manga ? 73 : 69.5} ${x + largura - 1.2} ${manga ? 71 : 67}" stroke="${linha}" stroke-width=".6" fill="none" opacity=".55"/>
+          <path d="M${cx - 1.6} 74.5 Q${cx} 75.4 ${cx + 1.6} 74.5" stroke="${linha}" stroke-width=".6" fill="none" opacity=".6"/>`;
+      }
+      if (mangaForma) mangaForma += volume(mangaForma);
+    } else {
+      bracoBase = `<rect x="${x}" y="59" width="${largura}" height="28" rx="${largura / 2}" fill="${tom(pele, sombra)}"/>`;
+    }
+    const corMao = n.maos ? tom(n.maos, sombra) : frente ? pele : pele2;
+    const raioMao = n.musculoso ? 6 : 5.2;
+    const dedos = real
+      ? `<circle cx="${cx}" cy="90" r="${raioMao}" fill="url(#g-vol-h)" stroke="none"/>
+         <path d="M${cx - 3.6} 87.6 Q${cx - 0.2} 86.6 ${cx + 3.8} 87.8 M${cx - 4.4} 90.2 Q${cx} 89.3 ${cx + 4.6} 90.4 M${cx - 3.9} 92.7 Q${cx} 92 ${cx + 4} 92.9" stroke="${tom(n.maos || pele, sombra - 0.35)}" stroke-width=".65" fill="none" stroke-linecap="round"/>
+         <path d="M${cx + raioMao - 1.5} 85.8 Q${cx + raioMao + 1} 88.5 ${cx + raioMao - 0.8} 91.5" stroke="${tom(n.maos || pele, sombra - 0.35)}" stroke-width=".7" fill="none" stroke-linecap="round"/>`
+      : "";
     return `
     <g class="braco ${classe}">
-      <rect x="${x}" y="59" width="${largura}" height="28" rx="${largura / 2}" fill="${tom(pele, sombra)}"/>
-      ${manga ? `<rect x="${x - 0.4}" y="58.5" width="${largura + 0.8}" height="${manga}" rx="${largura / 2}" fill="${tom(mangaCor, sombra)}"/>` : ""}
+      ${bracoBase}
+      ${mangaForma}
       ${detalhes}
       ${n.luvas
         ? `<rect x="${cx - 6.5}" y="82.5" width="13" height="5" rx="1.5" fill="#f3f4f6"/>
            <rect x="${cx - 7.2}" y="85.5" width="14.4" height="12.5" rx="6" fill="${tom(n.luvas, sombra)}"/>
            <path d="M${cx - 4} 88 Q${cx} 86.5 ${cx + 3.5} 88.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
-        : `<circle cx="${cx}" cy="90" r="${n.musculoso ? 6 : 5.2}" fill="${n.maos ? tom(n.maos, sombra) : frente ? pele : pele2}"/>${n.luvasSemDedo ? `<path d="M${cx - 3.5} 94.2 Q${cx} 96.8 ${cx + 3.5} 94.2" stroke="${frente ? pele : pele2}" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : ""}`}
+        : `<circle cx="${cx}" cy="90" r="${raioMao}" fill="${corMao}"/>${dedos}${n.luvasSemDedo ? `<path d="M${cx - 3.5} 94.2 Q${cx} 96.8 ${cx + 3.5} 94.2" stroke="${frente ? pele : pele2}" stroke-width="2.2" fill="none" stroke-linecap="round"/>` : ""}`}
     </g>`;
   };
 
@@ -242,7 +325,10 @@ function bonecoSVG(n) {
     <g class="perna ${classe}">
       ${n.shorts ? `<rect x="${x}" y="100" width="9.5" height="20" rx="3.5" fill="${tom(pele, frente ? 0 : -0.25)}"/>` : ""}
       <rect x="${x - 0.5}" y="93" width="10.5" height="${comprimento}" rx="3.5" fill="${calca}"/>
+      ${real ? volume(`<rect x="${x - 0.5}" y="93" width="10.5" height="${comprimento}" rx="3.5" fill="x"/>`) : ""}
+      ${real && !n.camuflado ? `<path d="M${x + 1.5} 106 Q${x + 4.5} 107.5 ${x + 8} 105.8" stroke="${tom(n.calca, -0.35)}" stroke-width=".6" fill="none" opacity=".7"/>` : ""}
       ${s.bota ? `<rect x="${x - 0.5}" y="112" width="11" height="9" rx="2" fill="${s.cor}"/>` : ""}
+      ${s.bota && real ? volume(`<rect x="${x - 0.5}" y="112" width="11" height="9" rx="2" fill="x"/>`) : ""}
       ${s.fivela ? `<rect x="${x + 2}" y="114" width="6.5" height="2.4" rx=".6" fill="${s.fivela}"/>` : ""}
       ${n.camuflado ? `<ellipse cx="${x + 3}" cy="98" rx="2.8" ry="1.7" fill="${tom(n.calca, -0.3)}" stroke="none"/><ellipse cx="${x + 7}" cy="103" rx="2.4" ry="1.5" fill="${tom(n.calca, 0.25)}" stroke="none"/>
         <ellipse cx="${x + 2.6}" cy="108" rx="2.2" ry="1.5" fill="${tom(n.calca, 0.2)}" stroke="none"/><ellipse cx="${x + 7.2}" cy="110" rx="2.6" ry="1.5" fill="${tom(n.calca, -0.3)}" stroke="none"/>` : ""}
@@ -250,6 +336,7 @@ function bonecoSVG(n) {
       ${n.joelheiras ? `<rect x="${x - 0.3}" y="103.5" width="10.6" height="6.2" rx="2.6" fill="${tom(n.joelheiras, frente ? 0 : -0.25)}"/>` : ""}
       ${n.armadura ? `<rect x="${x}" y="103" width="9.5" height="6" rx="2.5" fill="${tom(n.armadura, frente ? 0 : -0.25)}"/><path d="M${x + 1} 104.3 H${x + 8.5}" stroke="${n.ouro}" stroke-width="1"/>` : ""}
       <rect x="${x - 1}" y="118.5" width="14.5" height="6.5" rx="3" fill="${s.cor}"/>
+      ${real ? volume(`<rect x="${x - 1}" y="118.5" width="14.5" height="6.5" rx="3" fill="x"/>`, "g-vol-v") : ""}
       ${s.sola ? `<rect x="${x - 1}" y="123" width="14.5" height="2.2" rx="1" fill="${s.sola}"/>` : ""}
     </g>`;
   };
@@ -358,6 +445,21 @@ function bonecoSVG(n) {
     roupa += `<path d="M42 57 Q50 69 58 57" stroke="${c}" stroke-width="1.4" fill="none" stroke-dasharray="1.2 .6"/>`;
   }
 
+  // humanos: volume no tronco e na saia/placas (por cima da roupa)
+  if (real) {
+    const tronco = n.vestido ? `<path d="M37 57.5 Q50 62 63 57.5 L62.5 84 L37.5 84 Z" fill="x"/>`
+      : n.armadura ? `<path d="M35.5 60 Q36 56 41 57 Q50 61 59 57 Q64 56 64.5 60 L63 81 Q50 86 37 81 Z" fill="x"/>`
+      : `<rect x="35.5" y="56.5" width="29" height="35.5" rx="8.5" fill="x"/>`;
+    roupa += volume(tronco) + volume(tronco, "g-vol-v");
+    if (n.vestido) {
+      const saia = `<path d="M37 81 L63 81 L71 106 Q50 111 29 106 Z" fill="x"/>`;
+      sobrePernas += volume(saia) + volume(saia, "g-vol-v")
+        + `<path d="M46.5 84 L44.5 108 M53.5 84 L55.5 108.5" stroke="${tom(n.vestido, 0.3)}" stroke-width=".8" fill="none" opacity=".6"/>`;
+    }
+    if (n.armadura) sobrePernas += volume(`<rect x="35.5" y="86.5" width="29" height="12.5" rx="1" fill="x"/>`, "g-vol-v");
+    if (n.regata) roupa += `<path d="M44 59 Q50 61.5 56 59" stroke="${tom(n.pele, -0.3)}" stroke-width=".6" fill="none" opacity=".7"/>`;
+  }
+
   const cabeca = (CABECAS[n.cabeca] || CABECAS.laranja)(n);
 
   return `
@@ -365,13 +467,15 @@ function bonecoSVG(n) {
   <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
   <g class="corpo"${n.contorno ? ' stroke="#140b0b" stroke-width="1.1" stroke-linejoin="round"' : ""}>
     ${n.capa ? `<path d="M41 55 Q31 58 27 74 Q22 94 19 120 Q27 116 32 121 Q38 116 45 121 Q47 100 48 80 L58 57 Z" fill="${n.capa}"/>
-    <path d="M35 66 Q29 88 27 116 M41 72 Q37 93 37.5 117" stroke="${tom(n.capa, -0.35)}" stroke-width="1.2" fill="none"/>` : ""}
+    <path d="M35 66 Q29 88 27 116 M41 72 Q37 93 37.5 117" stroke="${tom(n.capa, -0.35)}" stroke-width="1.2" fill="none"/>
+    ${real ? `<path d="M41 55 Q31 58 27 74 Q22 94 19 120 Q27 116 32 121 Q38 116 45 121 Q47 100 48 80 L58 57 Z" fill="url(#g-vol-h)" stroke="none"/>` : ""}` : ""}
     ${perna("perna-tras", 40, false)}
     ${braco("braco-tras", 33.5 - (largura - 9), false)}
     ${roupa}
     ${perna("perna-frente", 51, true)}
     ${sobrePernas}
     <rect x="46" y="51" width="8" height="8" fill="${pele2}"/>
+    ${real ? `<rect x="46" y="51" width="8" height="8" fill="url(#g-vol-h)" stroke="none"/>` : ""}
     ${n.cachecol ? `<path d="M42 56 Q33 63 29 72 L33.5 73 Q37 66 45 60 Z" fill="${tom(n.cachecol, 0.15)}"/>` : ""}
     ${cabeca}
     ${n.cachecol ? `<path d="M37 52 Q50 60 64 52 L65 58.5 Q50 66 36 58.5 Z" fill="${n.cachecol}"/><path d="M40 56 Q50 61 61 56" stroke="#2c2c2c" stroke-width=".8" fill="none"/>` : ""}
