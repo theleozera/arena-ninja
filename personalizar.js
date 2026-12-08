@@ -3,6 +3,8 @@
 // As escolhas ficam salvas no navegador e valem no menu, na galeria, na seleção e na luta.
 
 const CHAVE_APARENCIA = "arena-aparencia";
+// sobe este número quando o visual padrão de alguém mudar: aparências salvas antes disso são descartadas
+const VERSAO_APARENCIA = 2;
 
 // Cada grupo tem opções; cada opção muda algumas propriedades do desenho.
 //  cor: mostra uma bolinha de cor no botão (senão mostra o texto)
@@ -66,10 +68,15 @@ const PERSONALIZACAO = {
 
 // escolhas salvas: { Rubro: { penteado: "coque", cabelo: "preto", ... } }
 function lerAparencias() {
-  try { return JSON.parse(localStorage.getItem(CHAVE_APARENCIA)) || {}; } catch { return {}; }
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_APARENCIA)) || {};
+    if (dados.versao !== VERSAO_APARENCIA) return {}; // salvo com o visual antigo
+    delete dados.versao;
+    return dados;
+  } catch { return {}; }
 }
 function salvarAparencias(dados) {
-  try { localStorage.setItem(CHAVE_APARENCIA, JSON.stringify(dados)); } catch { /* navegador sem armazenamento */ }
+  try { localStorage.setItem(CHAVE_APARENCIA, JSON.stringify({ ...dados, versao: VERSAO_APARENCIA })); } catch { /* navegador sem armazenamento */ }
 }
 
 const padraoDe = nome => Object.fromEntries(PERSONALIZACAO[nome].map(g => [g.id, g.padrao || g.opcoes[0].id]));
