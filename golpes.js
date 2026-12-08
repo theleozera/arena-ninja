@@ -159,6 +159,12 @@ const GOLPES = {
       desc: "Um grito tão alto que pode deixar o rival surdo: sem ouvir de onde vem o golpe, ele sofre mais dano no próximo ataque.",
       efeitos: [{ efeito: "surdo", turnos: 2, chance: 0.5 }] },
   ],
+  // golpes neutros por enquanto (sem efeitos especiais)
+  Comando: [
+    { id: "soco", nome: "Soco", icone: "👊", dano: 20, tipo: "corpo", seq: ["soco"] },
+    { id: "chute", nome: "Chute voador", icone: "🦶", dano: 20, tipo: "corpo", seq: ["chute"] },
+    { id: "combo", nome: "Combo relâmpago", icone: "⚡", dano: 20, tipo: "corpo", seq: ["jab", "direto", "gancho", "chute"] },
+  ],
 };
 
 // Habilidades passivas (funcionam sozinhas, sem gastar a vez)
@@ -170,7 +176,7 @@ const PASSIVAS = {
 // Papel de cada um (aparece no aviso da vez)
 const PAPEIS = {
   Limão: "Ofensivo", Laranja: "Defensivo", Milho: "Controle", Abacate: "Suporte", Tangerina: "Ofensivo",
-  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado", Julia: "Controle",
+  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado", Julia: "Controle", Comando: "Equilibrado",
 };
 
 function rotuloEfeito(e) {
