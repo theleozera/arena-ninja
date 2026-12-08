@@ -13,7 +13,7 @@
   <header class="topo">
     <h1>ARENA <span>NINJA</span> <small>5 vs 5</small></h1>
     <div id="placar" class="placar"></div>
-    <button id="reiniciar" class="btn">↻ Nova luta</button>
+    <button id="reiniciar" class="btn">↻ Sortear nova luta</button>
   </header>
 
   <main class="arena">
@@ -25,6 +25,12 @@
     <div class="centro">
       <div class="vs">VS</div>
       <div id="aviso" class="aviso"></div>
+      <div id="golpes" class="golpes escondido">
+        <button class="golpe" data-golpe="soco"><span>👊</span>Soco</button>
+        <button class="golpe" data-golpe="chute"><span>🦶</span>Chute voador</button>
+        <button class="golpe" data-golpe="combo"><span>⚡</span>Combo</button>
+        <small>Todos tiram 20 de vida</small>
+      </div>
     </div>
 
     <section class="time time-vermelho">
@@ -46,6 +52,7 @@
     </div>
   </div>
 
+  <script src="ninjas.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
