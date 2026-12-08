@@ -15,7 +15,7 @@ const PERSONALIZACAO = {
       { id: "longo", nome: "Longo solto", muda: { penteado: "longo" } },
     ] },
     { id: "cabelo", nome: "Cor do cabelo", opcoes: [
-      { id: "preto", nome: "Preto", cor: "#1c1619", muda: { cabelo: "#1c1619" } },
+      { id: "preto", nome: "Preto", cor: "#101014", muda: { cabelo: "#101014" } },
       { id: "castanho", nome: "Castanho", cor: "#4a2c1a", muda: { cabelo: "#4a2c1a" } },
       { id: "ruivo", nome: "Ruivo", cor: "#9a3412", muda: { cabelo: "#9a3412" } },
       { id: "grisalho", nome: "Grisalho", cor: "#9ca3af", muda: { cabelo: "#9ca3af" } },
@@ -28,7 +28,8 @@ const PERSONALIZACAO = {
       { id: "escura", nome: "Escura", cor: "#8d5524", muda: { pele: "#8d5524" } },
       { id: "retinta", nome: "Retinta", cor: "#5c3a21", muda: { pele: "#5c3a21" } },
     ] },
-    { id: "armadura", nome: "Armadura", opcoes: [
+    { id: "armadura", nome: "Armadura", padrao: "carmesim", opcoes: [
+      { id: "carmesim", nome: "Carmesim", cor: "#8b1720", muda: { armadura: "#8b1720" } },
       { id: "vinho", nome: "Vinho", cor: "#7a1a1f", muda: { armadura: "#7a1a1f" } },
       { id: "aco", nome: "Aço azul", cor: "#1e3a5f", muda: { armadura: "#1e3a5f" } },
       { id: "esmeralda", nome: "Esmeralda", cor: "#14532d", muda: { armadura: "#14532d" } },
@@ -36,13 +37,14 @@ const PERSONALIZACAO = {
       { id: "purpura", nome: "Púrpura", cor: "#4c1d95", muda: { armadura: "#4c1d95" } },
       { id: "areia", nome: "Areia", cor: "#8a6a3a", muda: { armadura: "#8a6a3a" } },
     ] },
-    { id: "detalhes", nome: "Detalhes", opcoes: [
+    { id: "detalhes", nome: "Detalhes", padrao: "ourovelho", opcoes: [
+      { id: "ourovelho", nome: "Ouro velho", cor: "#b58a42", muda: { ouro: "#b58a42" } },
       { id: "ouro", nome: "Ouro", cor: "#d4a72c", muda: { ouro: "#d4a72c" } },
       { id: "prata", nome: "Prata", cor: "#cbd5e1", muda: { ouro: "#cbd5e1" } },
       { id: "bronze", nome: "Bronze", cor: "#b86b2a", muda: { ouro: "#b86b2a" } },
       { id: "jade", nome: "Jade", cor: "#34d399", muda: { ouro: "#34d399" } },
     ] },
-    { id: "capa", nome: "Capa", opcoes: [
+    { id: "capa", nome: "Capa", padrao: "sem", opcoes: [
       { id: "vinho", nome: "Vinho", cor: "#6b1d2a", muda: { capa: "#6b1d2a" } },
       { id: "noite", nome: "Azul-noite", cor: "#1e1b4b", muda: { capa: "#1e1b4b" } },
       { id: "preta", nome: "Preta", cor: "#111114", muda: { capa: "#111114" } },
@@ -79,7 +81,6 @@ function aplicarAparencia(nome, escolhas) {
     const opcao = grupo.opcoes.find(o => o.id === (escolhas[grupo.id] || grupo.padrao)) || grupo.opcoes[0];
     Object.assign(p, opcao.muda);
   }
-  if (p.sapato && p.sapato.fivela) p.sapato = { ...p.sapato, fivela: p.ouro };
 }
 
 // ao abrir o jogo, usa o que estava salvo
