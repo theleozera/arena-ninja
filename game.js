@@ -124,19 +124,22 @@ async function atacar(atk, alvo, golpe) {
   await ida.finished;
   fA.classList.remove("pose-corrida");
 
-  // 2) golpeia
+  // 2) golpeia: cada movimento é uma animação contínua (preparação → investida → volta)
   const sequencia =
-    golpe === "combo" ? ["pose-soco", "pose-soco2", "pose-soco", "pose-chute"] :
-    golpe === "chute" ? ["pose-chute"] : ["pose-soco"];
+    golpe === "combo" ? ["jab", "direto", "jab", "chute"] :
+    golpe === "chute" ? ["chute"] : ["soco"];
 
+  const imgA = fA.querySelector("img");
   for (let i = 0; i < sequencia.length; i++) {
     const ultimo = i === sequencia.length - 1;
-    fA.classList.add(sequencia[i]);
+    const mov = MOVIMENTOS[sequencia[i]];
+    const anim = imgA.animate(mov.quadros(dir), { duration: mov.duracao, easing: "linear" });
+    await esperar(mov.duracao * mov.acerto - 70);
+    soltarGolpe(fA, dir, mov.efeito, atk.cor);
     await esperar(70);
     impacto(cardB, fB, dir, ultimo);
     if (ultimo) aplicarDano(atk, alvo, golpe);
-    await esperar(golpe === "combo" && !ultimo ? 110 : 260);
-    fA.classList.remove(sequencia[i]);
+    await anim.finished;
   }
 
   // 3) volta para o lugar
@@ -155,14 +158,105 @@ async function atacar(atk, alvo, golpe) {
   proximoTurno();
 }
 
+// Movimentos do corpo. d = direção (1 ataca para a direita, -1 para a esquerda).
+// "acerto" é o momento (0 a 1) em que o golpe encosta no rival.
+const NEUTRO = "translate(0px, 0px) rotate(0deg) scale(1, 1)";
+const MOVIMENTOS = {
+  soco: {
+    duracao: 460, acerto: 0.5, efeito: "punho",
+    quadros: d => [
+      { transform: NEUTRO, offset: 0, easing: "ease-out" },
+      { transform: `translate(${-10 * d}px, 3px) rotate(${-12 * d}deg) scale(0.92, 1.05)`, offset: 0.35, easing: "cubic-bezier(.2,.9,.3,1)" },
+      { transform: `translate(${30 * d}px, -2px) rotate(${14 * d}deg) scale(1.14, 0.94)`, offset: 0.5, easing: "ease-out" },
+      { transform: `translate(${24 * d}px, 0px) rotate(${10 * d}deg) scale(1.06, 0.98)`, offset: 0.7, easing: "ease-in-out" },
+      { transform: NEUTRO, offset: 1 },
+    ],
+  },
+  jab: {
+    duracao: 260, acerto: 0.45, efeito: "punho",
+    quadros: d => [
+      { transform: NEUTRO, offset: 0, easing: "ease-out" },
+      { transform: `translate(${-4 * d}px, 1px) rotate(${-5 * d}deg) scale(0.96, 1.02)`, offset: 0.25, easing: "cubic-bezier(.2,.9,.3,1)" },
+      { transform: `translate(${20 * d}px, 0px) rotate(${8 * d}deg) scale(1.08, 0.97)`, offset: 0.45, easing: "ease-in-out" },
+      { transform: NEUTRO, offset: 1 },
+    ],
+  },
+  direto: {
+    duracao: 300, acerto: 0.45, efeito: "punho",
+    quadros: d => [
+      { transform: NEUTRO, offset: 0, easing: "ease-out" },
+      { transform: `translate(${-6 * d}px, 2px) rotate(${6 * d}deg) scale(0.95, 1.03)`, offset: 0.25, easing: "cubic-bezier(.2,.9,.3,1)" },
+      { transform: `translate(${24 * d}px, -1px) rotate(${-9 * d}deg) scale(1.1, 0.96)`, offset: 0.45, easing: "ease-in-out" },
+      { transform: NEUTRO, offset: 1 },
+    ],
+  },
+  chute: {
+    duracao: 620, acerto: 0.6, efeito: "bota",
+    quadros: d => [
+      { transform: NEUTRO, offset: 0, easing: "ease-out" },
+      { transform: `translate(${-6 * d}px, 8px) rotate(${-4 * d}deg) scale(1.08, 0.86)`, offset: 0.22, easing: "cubic-bezier(.3,1.4,.5,1)" },
+      { transform: `translate(${8 * d}px, -30px) rotate(${-20 * d}deg) scale(0.95, 1.07)`, offset: 0.45, easing: "ease-in" },
+      { transform: `translate(${30 * d}px, -14px) rotate(${-38 * d}deg) scale(1.06, 1)`, offset: 0.6, easing: "ease-out" },
+      { transform: `translate(${16 * d}px, 2px) rotate(${-6 * d}deg) scale(1.06, 0.9)`, offset: 0.82, easing: "ease-in-out" },
+      { transform: NEUTRO, offset: 1 },
+    ],
+  },
+};
+
+const DESENHO_GOLPE = {
+  punho: cor => `
+    <svg viewBox="0 0 64 40">
+      <path d="M2 12 H18 M0 20 H20 M2 28 H18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+      <rect x="16" y="11" width="9" height="18" rx="3" fill="#1f2937" stroke="#0b0b0f" stroke-width="2"/>
+      <rect x="23" y="5" width="34" height="30" rx="11" fill="${cor}" stroke="#0b0b0f" stroke-width="2.5"/>
+      <path d="M45 6 Q53 7 54 13 M44 14 Q53 15 55 20 M44 22 Q53 23 54 28" stroke="#0b0b0f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M26 25 Q34 20 42 26" stroke="#0b0b0f" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M30 10 Q36 8 40 10" stroke="#fff" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+    </svg>`,
+  bota: cor => `
+    <svg viewBox="0 0 64 40">
+      <path d="M2 10 H16 M0 18 H18 M2 26 H16" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+      <path d="M16 6 H36 L38 18 Q56 18 60 28 L60 33 H16 Z" fill="#141418" stroke="#0b0b0f" stroke-width="2"/>
+      <path d="M16 30 H60" stroke="${cor}" stroke-width="4"/>
+      <path d="M22 11 H32 M22 17 H33" stroke="${cor}" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+    </svg>`,
+};
+
+// O punho (ou a bota) sai voando do lutador na direção do rival
+function soltarGolpe(fA, dir, tipo, cor) {
+  const el = document.createElement("div");
+  el.className = `golpe-voando ${tipo}`;
+  el.innerHTML = DESENHO_GOLPE[tipo](cor);
+  el.style.left = dir > 0 ? "62%" : "38%";
+  el.style.top = tipo === "bota" ? "64%" : "40%";
+  fA.appendChild(el);
+  const base = `translate(-50%, -50%) scaleX(${dir})`;
+  el.animate(
+    [
+      { transform: `${base} translateX(-6px) scale(0.35)`, opacity: 0 },
+      { transform: `${base} translateX(14px) scale(1)`, opacity: 1, offset: 0.35 },
+      { transform: `${base} translateX(36px) scale(1.3)`, opacity: 1, offset: 0.7 },
+      { transform: `${base} translateX(40px) scale(1.15)`, opacity: 0 },
+    ],
+    { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" }
+  ).finished.then(() => el.remove());
+}
+
 function impacto(cardB, fB, dir, forte) {
   fB.classList.remove("pose-dano");
   void fB.offsetWidth;
   fB.classList.add("pose-dano");
-  setTimeout(() => fB.classList.remove("pose-dano"), 260);
-  fB.animate(
-    [{ transform: "translateX(0)" }, { transform: `translateX(${dir * (forte ? 22 : 10)}px)` }, { transform: "translateX(0)" }],
-    { duration: 260, easing: "ease-out" }
+  setTimeout(() => fB.classList.remove("pose-dano"), 280);
+  const imgB = fB.querySelector("img");
+  const f = forte ? 1 : 0.55;
+  imgB.animate(
+    [
+      { transform: NEUTRO },
+      { transform: `translate(${18 * dir * f}px, -2px) rotate(${14 * dir * f}deg) scale(0.94, 1.04)`, offset: 0.25, easing: "ease-out" },
+      { transform: `translate(${-4 * dir * f}px, 0px) rotate(${-4 * dir * f}deg) scale(1.02, 0.98)`, offset: 0.65, easing: "ease-in-out" },
+      { transform: NEUTRO },
+    ],
+    { duration: forte ? 420 : 260 }
   );
 
   const boom = document.createElement("div");

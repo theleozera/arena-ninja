@@ -223,12 +223,7 @@ body {
   from { transform: rotate(calc(10deg * var(--dir))) translateY(0); }
   to   { transform: rotate(calc(14deg * var(--dir))) translateY(-6px); }
 }
-.pose-soco img  { animation: none; transform: translateX(calc(18px * var(--dir))) rotate(calc(12deg * var(--dir))) scale(1.08); }
-.pose-soco2 img { animation: none; transform: translateX(calc(12px * var(--dir))) rotate(calc(-8deg * var(--dir))) scale(1.05); }
-.pose-chute img { animation: none; transform: translate(calc(16px * var(--dir)), -16px) rotate(calc(-28deg * var(--dir))) scale(1.06); }
 .pose-dano img  {
-  animation: none;
-  transform: translateX(calc(-6px * var(--dir))) rotate(calc(-14deg * var(--dir)));
   filter: brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4) drop-shadow(0 0 10px #ef4444);
 }
 
@@ -415,3 +410,15 @@ body {
   .mira { display: none !important; }
   .time-vermelho h2 { text-align: left; }
 }
+
+/* Punho / bota que sai voando no golpe */
+.golpe-voando {
+  position: absolute;
+  width: 60px;
+  height: 38px;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+}
+.golpe-voando svg { width: 100%; height: 100%; overflow: visible; }
+.golpe-voando.bota { width: 64px; }
