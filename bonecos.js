@@ -94,17 +94,31 @@ const CABECAS = {
     ${pontos(TEXTURA.map(([x, y]) => [x, y + 4]), "#2c3a7a", 0.8, 0.6)}
     <ellipse cx="42" cy="47" rx="4" ry="2.5" fill="#c084fc" opacity=".35"/>`,
   // Guerreiro humano: cabelo escuro volumoso puxado para trás num coque alto com rabo grosso
+  //  penteado: coque (padrão) | rabo (rabo baixo) | curto | longo (solto)
   humano: (n) => {
-    const c = n.cabelo, brilho = tom(c, 0.3);
+    const c = n.cabelo, brilho = tom(c, 0.3), ouro = n.ouro || "#d4a72c";
+    const penteado = n.penteado || "coque";
+    const atras = {
+      coque: `<path d="M31 11 Q17 17 18 36 Q19 51 26 61 Q26 47 30 39 Q32 28 38 19 Z" fill="${c}"/>`,
+      rabo: `<path d="M33 34 Q21 40 20 56 Q21 66 26 72 Q27 60 31 52 Q34 44 37 40 Z" fill="${c}"/>`,
+      curto: "",
+      longo: `<path d="M36 16 Q22 20 21 42 Q21 58 27 68 L45 66 Q38 52 39 34 Z" fill="${c}"/>`,
+    }[penteado] || "";
+    const frente = {
+      coque: `<ellipse cx="32" cy="12" rx="6.5" ry="5.2" fill="${c}"/>
+        <rect x="35" y="11" width="3.2" height="7" rx="1" fill="${ouro}" transform="rotate(-38 36.6 14.5)"/>`,
+      rabo: `<rect x="31.5" y="37" width="6.5" height="3.2" rx="1" fill="${ouro}" transform="rotate(-30 34.7 38.6)"/>`,
+      curto: `<path d="M38 16 L40 9 L44.5 13.5 L48 6.5 L52.5 12.5 L57.5 7.5 L59 13.5 L64 11 L63 16 Z" fill="${c}"/>`,
+      longo: "",
+    }[penteado] || "";
     return `
-    <path d="M31 11 Q17 17 18 36 Q19 51 26 61 Q26 47 30 39 Q32 28 38 19 Z" fill="${c}"/>
+    ${atras}
     <path d="M34 36 Q33 19 50 17 Q67 18 67 34 L67 45 Q66 56 55 59 Q45 60 39 55 Q34 50 34 42 Z" fill="${n.pele}"/>
     <path d="M31 43 Q27 22 41 14 Q53 8 64 14 Q70 19 68 29 Q61 24 54 26 Q47 27 45.5 31 Q44 37 43 45 L37 47 Q32 47 31 43 Z" fill="${c}"/>
     <path d="M43 15 Q53 11 62 15 M46 21 Q53 18 60 20" stroke="${brilho}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="32" cy="12" rx="6.5" ry="5.2" fill="${c}"/>
-    <rect x="35" y="11" width="3.2" height="7" rx="1" fill="${n.ouro || "#d4a72c"}" transform="rotate(-38 36.6 14.5)"/>
+    ${frente}
     <ellipse cx="43.5" cy="41" rx="2.6" ry="3.4" fill="${tom(n.pele, -0.08)}"/>
-    <path d="M60.5 43 L64.5 46.5" stroke="${tom(n.pele, -0.35)}" stroke-width=".9" stroke-linecap="round"/>`;
+    ${n.cicatriz === false ? "" : `<path d="M60.5 43 L64.5 46.5" stroke="${tom(n.pele, -0.35)}" stroke-width=".9" stroke-linecap="round"/>`}`;
   },
   morango: () => `
     <path d="M31 28 Q31 18 50 18 Q69 18 69 28 Q69 46 50 61 Q31 46 31 28 Z" fill="#d0262b"/>

@@ -73,6 +73,7 @@ function montarGaleria() {
           <p class="carta-titulo">${p.titulo}</p>
           ${papelHTML(p)}
           <p class="carta-vida">❤️ ${VIDA_MAX} de vida</p>
+          ${PERSONALIZACAO[p.nome] ? `<button class="btn btn-secundario btn-aparencia" data-personalizar="${p.nome}">🎨 Mudar aparência</button>` : ""}
         </div>
       </div>
       <ul class="carta-golpes">${GOLPES[p.nome].map(golpeCartaHTML).join("")}</ul>
@@ -106,6 +107,7 @@ function montarSelecao() {
   $("#grade-selecao").innerHTML = LUTADORES.map(p => `
     <button class="carta-sel" data-nome="${p.nome}" style="--cor:${p.cor}">
       <span class="sel-numero"></span>
+      ${PERSONALIZACAO[p.nome] ? `<span class="sel-aparencia" role="button" tabindex="0" title="Mudar aparência" data-personalizar="${p.nome}">🎨</span>` : ""}
       ${figuraHTML(p)}
       <b>${p.nome}</b>
       ${papelHTML(p)}

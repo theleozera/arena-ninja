@@ -864,3 +864,26 @@ body {
 .carta-passiva b { color: #fde047; }
 .carta-passiva p { margin: 4px 0 0; opacity: 0.85; }
 .efeito.apagado { opacity: .4; filter: grayscale(1); }
+
+/* ----- Personalizar aparência ----- */
+.btn-aparencia { margin-top: 8px; padding: 6px 12px; font-size: 13px; }
+.sel-aparencia { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 15px; cursor: pointer; transition: transform 0.15s, background 0.15s; }
+.sel-aparencia:hover { transform: scale(1.12); background: rgba(253, 224, 71, 0.25); }
+.personalizar-caixa { display: grid; grid-template-columns: 240px 1fr; gap: 24px; text-align: left; width: min(860px, 94vw); max-height: 92vh; overflow: auto; padding: 24px; }
+.personalizar-previa { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.personalizar-figura { width: 100%; padding: 12px 0; border-radius: 16px; background: radial-gradient(ellipse at 50% 90%, rgba(249, 115, 22, 0.18), transparent 60%), repeating-conic-gradient(rgba(255, 255, 255, 0.04) 0 25%, transparent 0 50%) 0 0 / 24px 24px; }
+.personalizar-figura .ninja { display: block; width: 78%; margin: 0 auto; height: auto; aspect-ratio: 100 / 132; }
+.personalizar-previa h2 { font-family: "Bangers", cursive; font-weight: 400; font-size: 40px; letter-spacing: 2px; line-height: 1; }
+.personalizar-acoes { display: flex; gap: 8px; }
+.personalizar-grupo { margin-bottom: 12px; }
+.personalizar-grupo h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--suave); margin: 0 0 6px; }
+.personalizar-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.opcao { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: var(--texto); font: inherit; font-size: 13px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.opcao:hover { background: rgba(255, 255, 255, 0.1); }
+.opcao.ativa { border-color: #f97316; background: rgba(249, 115, 22, 0.18); box-shadow: 0 0 0 1px #f97316; }
+.amostra { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); }
+.personalizar-rodape { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; position: sticky; bottom: 0; }
+@media (max-width: 640px) {
+  .personalizar-caixa { grid-template-columns: 1fr; }
+  .personalizar-figura .ninja { width: 40%; }
+}
