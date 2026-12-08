@@ -168,8 +168,9 @@ function impacto(cardB, fB, dir, forte) {
   const boom = document.createElement("div");
   boom.className = "boom" + (forte ? " forte" : "");
   boom.textContent = ONOMATOPEIAS[Math.floor(Math.random() * ONOMATOPEIAS.length)];
-  boom.style.left = `${fB.offsetLeft + fB.offsetWidth / 2 + (Math.random() * 30 - 15)}px`;
-  boom.style.top = `${fB.offsetTop + 20 + Math.random() * 25}px`;
+  const rF = fB.getBoundingClientRect(), rC = cardB.getBoundingClientRect();
+  boom.style.left = `${rF.left - rC.left + rF.width / 2 + (Math.random() * 30 - 15)}px`;
+  boom.style.top = `${rF.top - rC.top + 20 + Math.random() * 25}px`;
   cardB.appendChild(boom);
   setTimeout(() => boom.remove(), 600);
 }
@@ -219,7 +220,10 @@ function cardHTML(p) {
   return `
     <div class="lutador" data-id="${p.id}" style="--cor:${p.cor}">
       <span class="selo-vez">${p.lado === "azul" ? "SUA VEZ" : "VEZ DELE"}</span>
-      <div class="figura${p.grande ? " grande" : ""}">${ninjaSVG(p)}</div>
+      <div class="retrato">
+        <div class="figura${p.grande ? " grande" : ""}">${ninjaSVG(p)}</div>
+        <span class="cla" title="Clã">${p.simbolo}</span>
+      </div>
       <div class="info">
         <div class="nome">${p.nome}</div>
         <div class="titulo">${p.titulo}</div>

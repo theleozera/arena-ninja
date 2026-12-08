@@ -2,19 +2,21 @@
 
 // Elenco original de 10 ninjas, estilo sombrio. Cada um é desenhado em SVG a partir destas características.
 //  cabelo: espetado | baguncado | rabo | longo | curto | careca | capuz | coque | selvagem | moicano
-//  olhos:  normal | brancos | oculos | tapa
-//  extras: mascara, cachecol, colete, manto, ombreira, espada, cicatriz, grande, bandana (cor)
+//  olhos:  normal | brancos | oculos | tapa | brilho
+//  extras: mascara, cachecol, colete, manto, detalhe (desenho dourado no manto), ombreira, regata + tatuagem,
+//          marcaRosto, corvo, oni, faixa (bandana ninja), espada, cicatriz, grande, bandana (cor, p/ careca)
+//  simbolo: kanji do clã mostrado no card
 const NINJAS = [
-  { nome: "Kaito",    titulo: "Punho Carmesim",    cor: "#ef4444", pele: "#e8b48a", cabelo: "espetado",  corCabelo: "#991b1b", roupa: "#1c1917", calca: "#0c0a09", olhos: "normal", colete: "#3f3f46", cachecol: "#7f1d1d" },
-  { nome: "Ren",      titulo: "Sombra Rápida",     cor: "#6366f1", pele: "#d6b39a", cabelo: "rabo",      corCabelo: "#0a0a0a", roupa: "#111827", calca: "#030712", olhos: "normal", mascara: "#111827", manto: "#1e1b4b" },
-  { nome: "Hayate",   titulo: "Lâmina Prateada",   cor: "#a1a1aa", pele: "#f1d2b4", cabelo: "rabo",      corCabelo: "#78716c", roupa: "#3f3f46", calca: "#18181b", olhos: "tapa",   colete: "#27272a", ombreira: "#71717a", espada: true },
-  { nome: "Kurogane", titulo: "Névoa Assassina",   cor: "#dc2626", pele: "#d6b39a", cabelo: "capuz",     corCabelo: "#450a0a", roupa: "#1c1917", calca: "#0c0a09", olhos: "normal", mascara: "#0a0a0a", manto: "#450a0a", espada: true },
-  { nome: "Daichi",   titulo: "Muralha de Pedra",  cor: "#84cc16", pele: "#b97a52", cabelo: "careca",    bandana: "#365314",   roupa: "#292524", calca: "#1c1917", olhos: "normal", colete: "#44403c", ombreira: "#57534e", grande: true, cicatriz: true },
-  { nome: "Goro",     titulo: "Lobo da Montanha",  cor: "#22c55e", pele: "#c98b5e", cabelo: "selvagem",  corCabelo: "#292524", roupa: "#14281a", calca: "#052e16", olhos: "normal", manto: "#3b2f22", cicatriz: true },
-  { nome: "Raiden",   titulo: "Trovão Violeta",    cor: "#a855f7", pele: "#e8b48a", cabelo: "baguncado", corCabelo: "#5b21b6", roupa: "#1e1b4b", calca: "#0f0a2e", olhos: "normal", cachecol: "#6d28d9", ombreira: "#3f3f46" },
-  { nome: "Mizuki",   titulo: "Lua d'Água",        cor: "#38bdf8", pele: "#f5d5bd", cabelo: "longo",     corCabelo: "#1e3a8a", roupa: "#0c2a3d", calca: "#051622", olhos: "brancos", manto: "#082f49" },
-  { nome: "Tetsu",    titulo: "Gigante de Aço",    cor: "#f43f5e", pele: "#a86b45", cabelo: "moicano",   corCabelo: "#be123c", roupa: "#262626", calca: "#0a0a0a", olhos: "oculos", colete: "#404040", ombreira: "#737373", grande: true },
-  { nome: "Yumi",     titulo: "Flor de Cerejeira", cor: "#f472b6", pele: "#f7d9c4", cabelo: "coque",     corCabelo: "#9d174d", roupa: "#2a0a1c", calca: "#14050e", olhos: "normal", manto: "#500724", mascara: "#1c0a14" },
+  { nome: "Hayate",   titulo: "Dragão Escarlate",  simbolo: "龍", cor: "#ef4444", pele: "#e8c09a", cabelo: "moicano"  , corCabelo: "#52525b", roupa: "#18181b", calca: "#0a0a0a", olhos: "normal", mascara: "#0a0a0a", cachecol: "#991b1b", regata: true, tatuagem: "#dc2626", espada: true },
+  { nome: "Yumi",     titulo: "Flor de Cerejeira", simbolo: "桜", cor: "#f472b6", pele: "#f7d9c4", cabelo: "rabo",      corCabelo: "#d4d4d8", roupa: "#1c0a0f", calca: "#0a0a0a", olhos: "normal", mascara: "#0a0a0a", regata: true, tatuagem: "#be123c" },
+  { nome: "Tetsu",    titulo: "Serpente Dourada",  simbolo: "蛇", cor: "#eab308", pele: "#c98b5e", cabelo: "curto",     corCabelo: "#0a0a0a", roupa: "#0c0a09", calca: "#0a0a0a", olhos: "normal", manto: "#141110", detalhe: "#ca8a04", faixa: true, espada: true, cicatriz: true },
+  { nome: "Kaito",    titulo: "Chama Rubra",       simbolo: "炎", cor: "#f97316", pele: "#f1c7a1", cabelo: "baguncado", corCabelo: "#dc2626", roupa: "#0c0a09", calca: "#0a0a0a", olhos: "normal", manto: "#1c1917", marcaRosto: "#b91c1c" },
+  { nome: "Goro",     titulo: "Lobo Dourado",      simbolo: "狼", cor: "#f59e0b", pele: "#a86b45", cabelo: "longo",     corCabelo: "#0a0a0a", roupa: "#1c1917", calca: "#0c0a09", olhos: "normal", regata: true, tatuagem: "#d97706", grande: true },
+  { nome: "Ren",      titulo: "Corvo Sombrio",     simbolo: "鴉", cor: "#a855f7", pele: "#d6b39a", cabelo: "capuz",     corCabelo: "#1e1b2e", roupa: "#0f0d17", calca: "#07060b", olhos: "brilho", mascara: "#0a0a0a", manto: "#1e1b2e", corvo: true },
+  { nome: "Raiden",   titulo: "Trovão Negro",      simbolo: "雷", cor: "#facc15", pele: "#e8b48a", cabelo: "baguncado", corCabelo: "#111827", roupa: "#0a0a0a", calca: "#0a0a0a", olhos: "normal", colete: "#1f1f23", cachecol: "#facc15", ombreira: "#27272a", faixa: true },
+  { nome: "Mizuki",   titulo: "Lótus Vermelha",    simbolo: "蓮", cor: "#fb7185", pele: "#f3d0b5", cabelo: "coque",     corCabelo: "#0a0a0a", roupa: "#1a0606", calca: "#0a0a0a", olhos: "normal", regata: true, tatuagem: "#b91c1c" },
+  { nome: "Kurogane", titulo: "Máscara Oni",       simbolo: "鬼", cor: "#b91c1c", pele: "#d6b39a", cabelo: "longo"    , corCabelo: "#e5e7eb", roupa: "#111111", calca: "#0a0a0a", olhos: "normal", colete: "#27272a", ombreira: "#1f1f1f", oni: true, espada: true },
+  { nome: "Daichi",   titulo: "Maré Azul",         simbolo: "水", cor: "#3b82f6", pele: "#c98b5e", cabelo: "selvagem",  corCabelo: "#0f172a", roupa: "#0b1220", calca: "#050a14", olhos: "normal", regata: true, tatuagem: "#3b82f6" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -64,7 +66,7 @@ const CABELO = {
   },
 };
 
-function olhosSVG(tipo) {
+function olhosSVG(tipo, cor) {
   const sobrancelhas =
     '<path d="M52 33.5 L58 35" stroke="#1f1720" stroke-width="1.6" stroke-linecap="round"/>' +
     '<path d="M61 35 L66 33.5" stroke="#1f1720" stroke-width="1.6" stroke-linecap="round"/>';
@@ -79,6 +81,8 @@ function olhosSVG(tipo) {
       return '<rect x="50.5" y="35" width="17.5" height="7" rx="3" fill="#0b0b0f"/>' +
         '<path d="M53 37 L57 37" stroke="#60a5fa" stroke-width="1" stroke-linecap="round" opacity=".8"/>' +
         '<path d="M50.5 37 L34 33" stroke="#0b0b0f" stroke-width="1.4"/>';
+    case "brilho":
+      return `<path d="M51.5 39.5 L58 38 M61 38 L67 39.5" stroke="${cor}" stroke-width="2.4" stroke-linecap="round" style="filter:drop-shadow(0 0 2px ${cor}) drop-shadow(0 0 4px ${cor})"/>`;
     case "tapa":
       return sobrancelhas + normal(63.5) +
         '<circle cx="55" cy="39" r="3.4" fill="#111"/><path d="M52 37 L33 30" stroke="#111" stroke-width="1.4"/>';
@@ -96,7 +100,13 @@ function ninjaSVG(n) {
   const calca2 = tom(calca, -0.25);
   const cab = CABELO[n.cabelo] || {};
   const corCab = n.corCabelo || "#111";
-  const bandana = n.cabelo !== "capuz";
+  const bandana = n.faixa && n.cabelo !== "capuz";
+  const corBraco = n.regata ? pele : roupa;
+  const corBraco2 = n.regata ? pele2 : roupa2;
+  const tatuagem = x => n.regata && n.tatuagem
+    ? `<path d="M${x + 2} 62 q5 3 1 6.5 q-4 3.5 2 6.5 q5 2.5 1.5 6" stroke="${n.tatuagem}" stroke-width="1.5" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="${x + 6.5}" cy="65" r="1" fill="${n.tatuagem}"/><circle cx="${x + 2.5}" cy="77" r=".9" fill="${n.tatuagem}"/>`
+    : "";
 
   const perna = (classe, x, cor) => `
     <g class="perna ${classe}">
@@ -108,7 +118,8 @@ function ninjaSVG(n) {
   const braco = (classe, x, cor, maoCor) => `
     <g class="braco ${classe}">
       <rect x="${x}" y="59" width="9" height="27" rx="4.5" fill="${cor}"/>
-      <rect x="${x}" y="81" width="9" height="5" fill="#e5e7eb"/>
+      ${tatuagem(x)}
+      <rect x="${x}" y="81" width="9" height="5" fill="#27272a"/>
       <rect x="${x - 0.5}" y="84" width="10" height="5" rx="2" fill="#18181b"/>
       <circle cx="${x + 4.5}" cy="90" r="5.2" fill="${maoCor}"/>
       ${n.ombreira ? `<path d="M${x - 3} 64 Q${x + 4.5} 53 ${x + 12} 64 L${x + 10} 68 L${x - 1} 68 Z" fill="${n.ombreira}" stroke="${tom(n.ombreira, -0.4)}" stroke-width=".8"/>` : ""}
@@ -123,12 +134,14 @@ function ninjaSVG(n) {
     ${cab.tras ? `<path d="${cab.tras}" fill="${tom(corCab, -0.12)}"/>` : ""}
     ${n.manto ? `<path d="M36 56 Q28 90 20 121 Q34 117 42 121 Q50 116 58 121 Q68 117 80 121 Q72 90 64 56 Z" fill="${tom(n.manto, -0.2)}"/>` : ""}
     ${perna("perna-tras", 40, calca2)}
-    ${braco("braco-tras", 33.5, roupa2, pele2)}
+    ${braco("braco-tras", 33.5, corBraco2, pele2)}
     <rect x="36" y="56" width="28" height="40" rx="9" fill="${roupa}"/>
     ${n.colete ? `<path d="M37 60 Q50 55 63 60 L63 87 L37 87 Z" fill="${n.colete}"/><path d="M50 58 L50 87" stroke="${tom(n.colete, -0.35)}" stroke-width="1.2"/><rect x="40" y="70" width="7" height="6" rx="1.5" fill="${tom(n.colete, -0.2)}"/><rect x="53" y="70" width="7" height="6" rx="1.5" fill="${tom(n.colete, -0.2)}"/>` : ""}
     <rect x="36" y="86" width="28" height="5" fill="${tom(roupa, -0.55)}"/>
     ${perna("perna-frente", 51, calca)}
     ${n.manto ? `<path d="M36 58 Q50 54 64 58 L62 96 L54 96 L50 66 L46 96 L38 96 Z" fill="${n.manto}"/>` : ""}
+    ${n.detalhe ? `<path d="M41 93 Q47 86 41 80 Q35 74 42 68 Q47 64 44 59" stroke="${n.detalhe}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="44" cy="59" r="1.8" fill="${n.detalhe}"/><path d="M56 70 Q60 75 56 80 Q52 85 57 91" stroke="${n.detalhe}" stroke-width="1.4" fill="none" opacity=".8"/>` : ""}
+    ${n.corvo ? `<g><path d="M27 55 L19 60 L28 58 Z" fill="#050505"/><ellipse cx="33" cy="55" rx="6.5" ry="4.5" fill="#0a0a0a"/><circle cx="37.5" cy="49.5" r="3.6" fill="#0a0a0a"/><path d="M40.5 49 L45 50.2 L40.5 51.2 Z" fill="#a16207"/><circle cx="38.6" cy="48.8" r=".9" fill="${n.cor}"/></g>` : ""}
     <rect x="46" y="50" width="8" height="9" fill="${pele2}"/>
     ${n.manto ? `<path d="M39 49 L61 49 L65 60 Q50 55 35 60 Z" fill="${tom(n.manto, 0.08)}"/>` : ""}
     <circle cx="50" cy="38" r="18" fill="${pele}"/>
@@ -136,11 +149,13 @@ function ninjaSVG(n) {
     ${cab.frente ? `<path d="${cab.frente}" fill="${corCab}"/>` : ""}
     ${n.cabelo === "careca" ? `<path d="M32 32 Q32 18 50 18 Q68 18 68 31 Z" fill="${n.bandana}"/><path d="M33 27 L21 22 L23 31 Z M33 29 L19 35 L25 38 Z" fill="${tom(n.bandana, -0.2)}"/>` : ""}
     ${bandana ? `<rect x="31.5" y="24" width="37" height="7" rx="2" fill="#1f2937"/><path d="M33 26 L23 23 L25 30 Z M33 28 L22 33 L28 35 Z" fill="#111827"/><rect x="51" y="23" width="14" height="9" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width=".8"/><path d="M54 27.5 Q58 24.5 62 27.5 Q58 30.5 54 27.5 Z" fill="none" stroke="#475569" stroke-width="1"/>` : ""}
-    ${olhosSVG(n.olhos)}
+    ${olhosSVG(n.olhos, n.cor)}
+    ${n.marcaRosto ? `<path d="M66 34 Q69 39 65 44 Q66 40 63 38 Q65 37 66 34 Z" fill="${n.marcaRosto}"/>` : ""}
+    ${n.oni ? `<g transform="rotate(-18 34 32)"><path d="M27 26 Q34 20 41 26 L40 38 Q34 42 28 38 Z" fill="#f5f5f4" stroke="#7f1d1d" stroke-width=".8"/><path d="M28 26 L25.5 18 L31 23.5 Z M40 26 L42.5 18 L37 23.5 Z" fill="#dc2626"/><path d="M29.5 29 L33 30.5 M38.5 29 L35 30.5" stroke="#b91c1c" stroke-width="1.6"/><path d="M29.5 35 Q34 38 38.5 35" stroke="#7f1d1d" stroke-width="1.2" fill="none"/><path d="M31 35.5 L31.5 37.5 M37 35.5 L36.5 37.5" stroke="#fff" stroke-width=".8"/></g>` : ""}
     ${n.mascara ? `<path d="M37 43 Q52 41 68 40 Q68 54 56 56 Q42 57 37 48 Z" fill="${n.mascara}"/>` : '<path d="M59 48 Q62 49.5 65 47.5" stroke="#7c2d12" stroke-width="1.3" fill="none" stroke-linecap="round"/>'}
     ${n.cicatriz ? '<path d="M54 44 L64 41" stroke="#9f1239" stroke-width="1.2" stroke-linecap="round"/><path d="M57 41.5 L58 44 M61 40.7 L62 43" stroke="#9f1239" stroke-width=".8"/>' : ""}
     ${n.cachecol ? `<rect x="38" y="53" width="25" height="7" rx="3.5" fill="${n.cachecol}"/>` : ""}
-    ${braco("braco-frente", 57, roupa, pele)}
+    ${braco("braco-frente", 57, corBraco, pele)}
   </g>
 </svg>`;
 }

@@ -154,9 +154,52 @@ body {
 .time-vermelho .lutador { flex-direction: row-reverse; text-align: right; padding: 6px 8px 6px 14px; }
 .lutador.atacando { z-index: 20; }
 
+/* Retrato: moldura escura com aura na cor do ninja e símbolo do clã */
+.retrato {
+  position: relative;
+  flex: 0 0 84px;
+  height: 108px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--cor) 38%, transparent), transparent 70%),
+    linear-gradient(180deg, #121216, #050507);
+  border: 1px solid color-mix(in srgb, var(--cor) 30%, transparent);
+  display: grid;
+  place-items: end center;
+}
+.retrato::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor) 45%, transparent), transparent 65%);
+  filter: blur(8px);
+  animation: aura 2.4s ease-in-out infinite;
+}
+@keyframes aura { 50% { opacity: 0.45; transform: scale(0.9); } }
+.cla {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor);
+  background: #0b0b0e;
+  border: 1.5px solid var(--cor);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cor) 55%, transparent);
+}
+.time-vermelho .cla { right: auto; left: -8px; }
+.lutador.caido .retrato::before { animation: none; opacity: 0; }
+
 .figura {
   position: relative;
-  flex: 0 0 76px;
+  width: 76px;
   height: 100px;
   z-index: 2;
 }
@@ -376,7 +419,8 @@ body {
   .golpes { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .golpes small { width: 100%; }
   .lutador, .time-vermelho .lutador { flex-direction: column; text-align: center; padding: 10px 8px; gap: 4px; }
-  .figura { flex-basis: auto; width: 64px; height: 84px; }
+  .retrato { flex-basis: auto; width: 72px; height: 92px; }
+  .figura { width: 64px; height: 84px; }
   .nome { font-size: 18px; }
   .titulo { display: none; }
   .mira { display: none !important; }
