@@ -912,3 +912,8 @@ body {
 @keyframes sprite-corre { from { transform: translateY(0) skewX(-6deg); } to { transform: translateY(-3px) skewX(-9deg); } }
 .lutador.caido .ninja-sprite .sprite-piscar { animation: none; opacity: 1; }
 .lutador.st-exausto .ninja-sprite .sprite-respira { animation-duration: 1.4s; }
+.ninja-sprite .sprite-braco, .ninja-sprite .sprite-braco-idle { transform-box: fill-box; }
+.ninja-sprite .sprite-braco-idle { animation: sprite-braco 2.6s ease-in-out infinite; }
+@keyframes sprite-braco { 50% { transform: rotate(-2.5deg); } }
+.pose-corrida .ninja-sprite .sprite-braco-idle { animation: sprite-braco-corre 0.22s ease-in-out infinite alternate; }
+@keyframes sprite-braco-corre { from { transform: rotate(-28deg); } to { transform: rotate(22deg); } }

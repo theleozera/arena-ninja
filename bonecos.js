@@ -277,28 +277,38 @@ const SPRITES = {
     raboLargo: "0,0 138,0 132,23 117,53 108,88 104,129 102,164 99,205 96,234 98,275 94,300 88,327 84,348 0,348",
     olhos: [[195, 135, 13, 11], [239, 134, 10.5, 11]],
     pele: "#fbd5b8",
+    // braço da frente separado: corpo sem o braço (saia completada) + braço sozinho, girando no ombro
+    corpoSemBraco: "sprites/julia-corpo.png?v=1",
+    braco: "sprites/julia-braco.png?v=1", ombro: [126, 240],
+    // trança e manga voltam por cima do braço para esconder a junta do ombro
+    cobre: ["115,180 151,180 151,198 155,223 152,249 152,270 147,289 139,299 133,298 126,287 121,271 119.5,249 117,224 115.5,198",
+            "96,215 104,204 121,199 123,257 119,268 108,267 102,259 96,250"],
   },
 };
 
 function spriteSVG(n) {
   const atraso = t => (Math.random() * t).toFixed(2); // cada um respira/pisca num tempo diferente
   const s = SPRITES[n.sprite], id = `sp-${n.sprite}`;
-  const img = clip => `<image href="${s.arquivo}" width="${s.w}" height="${s.h}" clip-path="url(#${id}-${clip})"/>`;
+  const img = (clip, arq = s.arquivo) => `<image href="${arq}" width="${s.w}" height="${s.h}"${clip ? ` clip-path="url(#${id}-${clip})"` : ""}/>`;
+  const respira = atraso(2.6);
   const fechados = s.olhos.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy + 0.5}" rx="${rx + 2.2}" ry="${ry + 1.8}" fill="${s.pele}"/>
       <path d="M${cx - rx + 1} ${cy + 1} Q${cx} ${cy + ry * 0.6} ${cx + rx - 1} ${cy}" stroke="#2b1a12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join("");
   return `
 <svg class="ninja ninja-sprite" viewBox="0 0 100 132" aria-hidden="true">
   <defs>
     <clipPath id="${id}-rabo"><polygon points="${s.raboLargo}"/></clipPath>
+    ${s.cobre ? `<clipPath id="${id}-cobre">${s.cobre.map(p => `<polygon points="${p}"/>`).join("")}</clipPath>` : ""}
     <clipPath id="${id}-corpo"><path clip-rule="evenodd" d="M-5 -5 H${s.w + 5} V${s.h + 5} H-5 Z M${s.rabo.replace(/ /g, " L")} Z"/></clipPath>
   </defs>
   <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
   <g class="corpo">
     <g class="sprite-flex">
       <g transform="translate(${s.x} ${s.y}) scale(${s.escala})">
-        <g class="sprite-respira" style="animation-delay:-${atraso(2.6)}s">
+        <g class="sprite-respira" style="animation-delay:-${respira}s">
           <g class="sprite-rabo"><g class="sprite-rabo-idle" style="transform-origin:${(100 / s.w * 100).toFixed(1)}% ${(30 / s.h * 100).toFixed(1)}%;animation-delay:-${atraso(3.4)}s">${img("rabo")}</g></g>
-          ${img("corpo")}<g class="sprite-piscar" style="animation-delay:-${atraso(4.6)}s">${fechados}</g>
+          ${img("corpo", s.corpoSemBraco || s.arquivo)}
+          ${s.braco ? `<g class="sprite-braco" style="transform-origin:${(s.ombro[0] / s.w * 100).toFixed(1)}% ${(s.ombro[1] / s.h * 100).toFixed(1)}%"><g class="sprite-braco-idle" style="transform-origin:${(s.ombro[0] / s.w * 100).toFixed(1)}% ${(s.ombro[1] / s.h * 100).toFixed(1)}%;animation-delay:-${respira}s">${img("", s.braco)}</g></g>${img("cobre")}` : ""}
+          <g class="sprite-piscar" style="animation-delay:-${atraso(4.6)}s">${fechados}</g>
         </g>
       </g>
     </g>

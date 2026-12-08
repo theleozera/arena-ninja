@@ -457,6 +457,12 @@ function trilhasSprite(figura, trilhas) {
     const a = parseFloat((k.transform.match(/rotate\((-?[\d.]+)deg\)/) || [0, 0])[1]);
     return { ...k, transform: `skewX(${(-a * 0.6).toFixed(2)}deg) scale(${(1 + Math.abs(a) * 0.0015).toFixed(4)}, ${(1 - Math.abs(a) * 0.004).toFixed(4)})` };
   });
+  // o braço da imagem segue o braço da frente do golpe (puxa para trás, lança para a frente)
+  const braco = trilhas["braco-frente"] || trilhas["braco-tras"];
+  if (braco) extra["sprite-braco"] = braco.map(k => {
+    const a = parseFloat((k.transform.match(/rotate\((-?[\d.]+)deg\)/) || [0, 0])[1]);
+    return { ...k, transform: `rotate(${Math.max(-150, Math.min(95, a * 0.85)).toFixed(1)}deg)` };
+  });
   if (trilhas.boneco) extra["sprite-rabo"] = trilhas.boneco.map((k, i, lista) => {
     const m = k.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/);
     const dx = m ? +m[1] * d : 0, dy = m ? +m[2] : 0;
