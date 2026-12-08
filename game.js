@@ -19,6 +19,7 @@ const POSICOES = [
 ];
 
 let estado;
+let ultimosTimes = null;
 let golpeEscolhido = null;
 
 const $ = sel => document.querySelector(sel);
@@ -100,14 +101,20 @@ function montarCenario() {
 
 // ---------- Início da luta ----------
 
-function novaLuta() {
-  const sorteio = embaralhar(LUTADORES).slice(0, 10);
+// Começa uma luta com os times escolhidos (sem times: sorteia)
+function novaLuta(timeAzul, timeRival) {
+  if (!timeAzul) {
+    const sorteio = embaralhar(LUTADORES);
+    timeAzul = sorteio.slice(0, 5);
+    timeRival = sorteio.slice(5, 10);
+  }
+  ultimosTimes = [timeAzul, timeRival];
   const criar = (lista, lado) =>
     lista.map((p, i) => ({ ...p, id: `${lado}-${i}`, lado, vida: VIDA_MAX, pos: i, efeitos: {}, pendentes: [], recarga: 0 }));
 
   estado = {
-    azul: criar(sorteio.slice(0, 5), "azul"),
-    vermelho: criar(sorteio.slice(5), "vermelho"),
+    azul: criar(timeAzul, "azul"),
+    vermelho: criar(embaralhar(timeRival), "vermelho"),
     ordem: [],
     indice: -1,
     atual: null,
@@ -121,7 +128,7 @@ function novaLuta() {
   $("#log").innerHTML = "";
   $("#fim").classList.add("escondido");
   montar();
-  registrar("Times sorteados! A luta começou.", "sistema");
+  registrar("Times prontos! A luta começou.", "sistema");
   proximoTurno();
 }
 
@@ -985,8 +992,4 @@ $("#golpes").addEventListener("click", e => {
   avisoDaVez();
   atualizar();
 });
-$("#reiniciar").addEventListener("click", novaLuta);
-$("#jogar-de-novo").addEventListener("click", novaLuta);
-
 montarCenario();
-novaLuta();

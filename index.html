@@ -10,41 +10,108 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topo">
-    <h1>ARENA DAS <span>FRUTAS</span> <small>5 vs 5</small></h1>
-    <div id="placar" class="placar"></div>
-    <button id="reiniciar" class="btn">↻ Sortear nova luta</button>
-  </header>
+  <!-- Fundo de cidade usado no menu, na galeria e na seleção -->
+  <div id="fundo-menu" class="fundo-menu"></div>
 
-  <!-- Arena: cenário + lutadores posicionados em profundidade -->
-  <section id="palco" class="palco">
-    <div id="cenario" class="cenario"></div>
-    <div id="ordem" class="ordem"></div>
-    <div class="rotulo rotulo-azul">SEU TIME</div>
-    <div class="rotulo rotulo-vermelho">TIME RIVAL</div>
-    <div id="lutadores" class="lutadores"></div>
+  <!-- ===== Menu inicial ===== -->
+  <section id="tela-menu" class="tela ativa">
+    <div class="menu">
+      <h1 class="logo">ARENA DAS <span>FRUTAS</span></h1>
+      <p class="logo-sub">5 vs 5 · luta por turnos</p>
+      <div id="menu-desfile" class="desfile"></div>
+      <div class="menu-botoes">
+        <button id="btn-iniciar" class="btn btn-menu">▶ Iniciar</button>
+        <button id="btn-personagens" class="btn btn-menu btn-secundario">📖 Ver personagens</button>
+      </div>
+    </div>
   </section>
 
-  <section class="comandos">
-    <div id="aviso" class="aviso"></div>
-    <div id="golpes" class="golpes escondido"></div>
+  <!-- ===== Personagens: golpes, efeitos e regras ===== -->
+  <section id="tela-personagens" class="tela">
+    <header class="barra-tela">
+      <button class="btn btn-voltar" data-ir="menu">← Menu</button>
+      <h2>Personagens</h2>
+      <span></span>
+    </header>
+    <div id="galeria" class="galeria"></div>
+    <div class="guia">
+      <div class="guia-bloco">
+        <h3>Efeitos</h3>
+        <div id="lista-efeitos" class="lista-efeitos"></div>
+      </div>
+      <div class="guia-bloco">
+        <h3>Regras</h3>
+        <ul id="lista-regras" class="lista-regras"></ul>
+      </div>
+    </div>
   </section>
 
-  <section class="painel-log">
-    <h3>Histórico da luta</h3>
-    <ol id="log" class="log"></ol>
+  <!-- ===== Seleção de personagens ===== -->
+  <section id="tela-selecao" class="tela">
+    <header class="barra-tela">
+      <button class="btn btn-voltar" data-ir="menu">← Menu</button>
+      <h2>Escolha seus 5 lutadores</h2>
+      <button id="btn-sortear-time" class="btn btn-secundario">🎲 Sortear</button>
+    </header>
+    <div id="grade-selecao" class="grade-selecao"></div>
+    <div class="times-previa">
+      <div class="time-previa azul">
+        <h3>Seu time <span id="contador-time">0/5</span></h3>
+        <div id="previa-azul" class="previa-lista"></div>
+      </div>
+      <button id="btn-lutar" class="btn btn-lutar" disabled>⚔ LUTAR</button>
+      <div class="time-previa vermelho">
+        <h3>Time rival</h3>
+        <div id="previa-vermelho" class="previa-lista"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Luta ===== -->
+  <section id="tela-jogo" class="tela">
+    <header class="topo">
+      <h1>ARENA DAS <span>FRUTAS</span> <small>5 vs 5</small></h1>
+      <div id="placar" class="placar"></div>
+      <div class="topo-botoes">
+        <button id="reiniciar" class="btn btn-secundario">↻ Revanche</button>
+        <button id="btn-sair" class="btn btn-secundario">☰ Menu</button>
+      </div>
+    </header>
+
+    <!-- Arena: cenário + lutadores posicionados em profundidade -->
+    <section id="palco" class="palco">
+      <div id="cenario" class="cenario"></div>
+      <div id="ordem" class="ordem"></div>
+      <div class="rotulo rotulo-azul">SEU TIME</div>
+      <div class="rotulo rotulo-vermelho">TIME RIVAL</div>
+      <div id="lutadores" class="lutadores"></div>
+    </section>
+
+    <section class="comandos">
+      <div id="aviso" class="aviso"></div>
+      <div id="golpes" class="golpes escondido"></div>
+    </section>
+
+    <section class="painel-log">
+      <h3>Histórico da luta</h3>
+      <ol id="log" class="log"></ol>
+    </section>
   </section>
 
   <div id="fim" class="fim escondido">
     <div class="fim-caixa">
       <h2 id="fim-titulo"></h2>
       <p id="fim-texto"></p>
-      <button id="jogar-de-novo" class="btn btn-grande">Jogar de novo</button>
+      <div class="fim-botoes">
+        <button id="jogar-de-novo" class="btn btn-grande">↻ Revanche</button>
+        <button id="trocar-time" class="btn btn-grande btn-secundario">Escolher outro time</button>
+      </div>
     </div>
   </div>
 
   <script src="bonecos.js"></script>
   <script src="golpes.js"></script>
   <script src="game.js"></script>
+  <script src="telas.js"></script>
 </body>
 </html>
