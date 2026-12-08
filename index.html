@@ -16,28 +16,24 @@
     <button id="reiniciar" class="btn">↻ Sortear nova luta</button>
   </header>
 
-  <main class="arena">
-    <section class="time time-azul">
-      <h2>Seu time</h2>
-      <div id="time-azul" class="lutadores"></div>
-    </section>
+  <!-- Arena: cenário + lutadores posicionados em profundidade -->
+  <section id="palco" class="palco">
+    <div id="cenario" class="cenario"></div>
+    <div id="ordem" class="ordem"></div>
+    <div class="rotulo rotulo-azul">SEU TIME</div>
+    <div class="rotulo rotulo-vermelho">TIME RIVAL</div>
+    <div id="lutadores" class="lutadores"></div>
+  </section>
 
-    <div class="centro">
-      <div class="vs">VS</div>
-      <div id="aviso" class="aviso"></div>
-      <div id="golpes" class="golpes escondido">
-        <button class="golpe" data-golpe="soco"><span>👊</span>Soco</button>
-        <button class="golpe" data-golpe="chute"><span>🦶</span>Chute voador</button>
-        <button class="golpe" data-golpe="combo"><span>⚡</span>Combo</button>
-        <small>Todos tiram 20 de vida</small>
-      </div>
+  <section class="comandos">
+    <div id="aviso" class="aviso"></div>
+    <div id="golpes" class="golpes escondido">
+      <button class="golpe" data-golpe="soco"><span>👊</span>Soco</button>
+      <button class="golpe" data-golpe="chute"><span>🦶</span>Chute voador</button>
+      <button class="golpe" data-golpe="combo"><span>⚡</span>Combo</button>
+      <small>Todos tiram 20 de vida · clique num rival na arena</small>
     </div>
-
-    <section class="time time-vermelho">
-      <h2>Time rival</h2>
-      <div id="time-vermelho" class="lutadores"></div>
-    </section>
-  </main>
+  </section>
 
   <section class="painel-log">
     <h3>Histórico da luta</h3>
