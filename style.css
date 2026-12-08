@@ -897,3 +897,18 @@ body {
 .arranhao svg { display: block; width: 100%; height: auto; }
 .figura.aura-grito .boneco { filter: drop-shadow(0 0 6px #f9a8d4) drop-shadow(0 0 16px #ec4899); animation: tremer-grito 0.08s linear infinite; }
 @keyframes tremer-grito { 50% { transform: translateX(1px); } }
+
+/* Lutadores desenhados com imagem: respiram, o rabo de cavalo balança e os olhos piscam */
+.ninja-sprite .corpo { animation: none; }
+.ninja-sprite .sprite-flex, .ninja-sprite .sprite-respira { transform-box: fill-box; transform-origin: 46% 100%; }
+.ninja-sprite .sprite-respira { animation: sprite-respira 2.6s ease-in-out infinite; }
+@keyframes sprite-respira { 50% { transform: scale(0.996, 1.009); } }
+.ninja-sprite .sprite-rabo { transform-box: fill-box; transform-origin: 27.5% 5.6%; }
+.ninja-sprite .sprite-rabo-idle { transform-box: fill-box; animation: sprite-rabo 3.4s ease-in-out infinite; }
+@keyframes sprite-rabo { 0%, 100% { transform: skewY(-1.6deg) scaleX(1); } 50% { transform: skewY(2.6deg) scaleX(1.025); } }
+.ninja-sprite .sprite-piscar { opacity: 0; animation: sprite-piscar 4.6s linear infinite; }
+@keyframes sprite-piscar { 0%, 93% { opacity: 0; } 93.6%, 96.4% { opacity: 1; } 97%, 100% { opacity: 0; } }
+.pose-corrida .ninja-sprite .sprite-flex { animation: sprite-corre 0.22s ease-in-out infinite alternate; }
+@keyframes sprite-corre { from { transform: translateY(0) skewX(-6deg); } to { transform: translateY(-3px) skewX(-9deg); } }
+.lutador.caido .ninja-sprite .sprite-piscar { animation: none; opacity: 1; }
+.lutador.st-exausto .ninja-sprite .sprite-respira { animation-duration: 1.4s; }

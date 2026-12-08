@@ -19,7 +19,7 @@ const LUTADORES = [
   { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
   { nome: "Morango",    titulo: "Morango Fighter",     simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#d0262b", manga: "nenhuma", calca: "#1a1414", sapato: { cor: "#141010", bota: true }, peitoNu: true, cachecol: "#121212", luvas: "#d61f2b", fivela: "#d4a72c", sementes: true, musculoso: true, olhos: "bravo", boca: "brava" },
   { nome: "Rubro",      titulo: "Guerreiro Carmesim", olhosCor: "#3b2314", simbolo: "🔥", cor: "#8b1018", cabeca: "humano", pele: "#e8b48a", cabelo: "#101014", camisa: "#171923", manga: "longa", calca: "#171923", sapato: { cor: "#171923", bota: false, fivela: "#777777" }, armadura: "#8b1720", ouro: "#b58a42", capa: null, maos: "#171923", contorno: true, musculoso: true, olhos: "bravo", boca: "brava" },
-  { nome: "Julia",      titulo: "A Dona dos Gatos", olhosCor: "#3f9a55", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "raboTranca", pele: "#fde8dc", cabelo: "#8a5230", ouro: "#e7559b", camisa: "#e75a9c", manga: "curta", mangaBufante: true, calca: "#fde8dc", sapato: { cor: "#b8235f", laco: true }, vestido: "#e75a9c", brinco: true, pulseira: true, maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
+  { nome: "Julia",      titulo: "A Dona dos Gatos", sprite: "julia", olhosCor: "#3f9a55", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "raboTranca", pele: "#fde8dc", cabelo: "#8a5230", ouro: "#e7559b", camisa: "#e75a9c", manga: "curta", mangaBufante: true, calca: "#fde8dc", sapato: { cor: "#b8235f", laco: true }, vestido: "#e75a9c", brinco: true, pulseira: true, maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
   { nome: "Comando",    titulo: "Soldado de Elite", olhosCor: "#5a3b22", simbolo: "🎖️", cor: "#526b36", cabeca: "humano", penteado: "raboAlto", oculosCabeca: true, pele: "#e8b48a", cabelo: "#65452f", camisa: "#536b3c", manga: "nenhuma", regata: true, alcas: "#2f2a24", plaquinhas: true, cintoTatico: true, calca: "#806b4d", camuflado: true, joelheiras: "#596744", sapato: { cor: "#493b2d", bota: true, fivela: "#77715c" }, ouro: "#a58b50", maos: "#302b25", luvasSemDedo: true, faixaBraco: "#8a7a5c", capa: null, cicatriz: false, cilios: true, contorno: true, musculoso: true, olhos: "bravo", boca: "neutra" },
 ];
 
@@ -265,8 +265,50 @@ function rosto(n) {
   return gorro + olhos + detalhesRosto + boca + barba;
 }
 
+// ---------- Lutadores desenhados com imagem (ilustração em vez de boneco) ----------
+// A imagem é dividida em camadas para mexer de forma natural:
+//  rabo de cavalo (balança, atrás), corpo (respira, inclina) e olhos (piscam).
+// Coordenadas em pixels da imagem; x/y/escala encaixam a imagem no quadro 100x132 do jogo.
+const SPRITES = {
+  julia: {
+    arquivo: "sprites/julia.png?v=1", w: 364, h: 536, x: 12.6, y: 6, escala: 0.2239,
+    // contorno do rabo de cavalo (o resto é corpo); "largo" avança por baixo do corpo para não abrir fresta
+    rabo: "0,0 126,0 120,23 105,53 96,88 97,129 99,164 96,205 92,234 94,275 90,300 84,327 81,348 0,348",
+    raboLargo: "0,0 138,0 132,23 117,53 108,88 104,129 102,164 99,205 96,234 98,275 94,300 88,327 84,348 0,348",
+    olhos: [[195, 135, 13, 11], [239, 134, 10.5, 11]],
+    pele: "#fbd5b8",
+  },
+};
+
+function spriteSVG(n) {
+  const atraso = t => (Math.random() * t).toFixed(2); // cada um respira/pisca num tempo diferente
+  const s = SPRITES[n.sprite], id = `sp-${n.sprite}`;
+  const img = clip => `<image href="${s.arquivo}" width="${s.w}" height="${s.h}" clip-path="url(#${id}-${clip})"/>`;
+  const fechados = s.olhos.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy + 0.5}" rx="${rx + 2.2}" ry="${ry + 1.8}" fill="${s.pele}"/>
+      <path d="M${cx - rx + 1} ${cy + 1} Q${cx} ${cy + ry * 0.6} ${cx + rx - 1} ${cy}" stroke="#2b1a12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join("");
+  return `
+<svg class="ninja ninja-sprite" viewBox="0 0 100 132" aria-hidden="true">
+  <defs>
+    <clipPath id="${id}-rabo"><polygon points="${s.raboLargo}"/></clipPath>
+    <clipPath id="${id}-corpo"><path clip-rule="evenodd" d="M-5 -5 H${s.w + 5} V${s.h + 5} H-5 Z M${s.rabo.replace(/ /g, " L")} Z"/></clipPath>
+  </defs>
+  <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
+  <g class="corpo">
+    <g class="sprite-flex">
+      <g transform="translate(${s.x} ${s.y}) scale(${s.escala})">
+        <g class="sprite-respira" style="animation-delay:-${atraso(2.6)}s">
+          <g class="sprite-rabo"><g class="sprite-rabo-idle" style="transform-origin:${(100 / s.w * 100).toFixed(1)}% ${(30 / s.h * 100).toFixed(1)}%;animation-delay:-${atraso(3.4)}s">${img("rabo")}</g></g>
+          ${img("corpo")}<g class="sprite-piscar" style="animation-delay:-${atraso(4.6)}s">${fechados}</g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>`;
+}
+
 // ---------- Boneco completo ----------
 function bonecoSVG(n) {
+  if (n.sprite && SPRITES[n.sprite]) return spriteSVG(n);
   const pele = n.pele, pele2 = tom(pele, -0.18);
   const largura = n.musculoso ? 11 : 9;
   const SAIA = `<path d="M37 81 L63 81 Q69.5 91 71 106 Q50 111 29 106 Q30.5 91 37 81 Z" fill="x"/>`; // saia rodada do vestido

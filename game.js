@@ -448,7 +448,28 @@ function trilhasDano(d, f) {
   };
 }
 
+// Lutador desenhado com imagem: não tem braços/pernas separados, então o golpe vira
+// inclinação do corpo (curva o tronco em vez de girar duro) e o rabo de cavalo balança com o embalo.
+function trilhasSprite(figura, trilhas) {
+  const extra = {};
+  const d = figura.closest(".vermelho") ? -1 : 1; // a imagem do time vermelho está espelhada
+  if (trilhas.corpo) extra["sprite-flex"] = trilhas.corpo.map(k => {
+    const a = parseFloat((k.transform.match(/rotate\((-?[\d.]+)deg\)/) || [0, 0])[1]);
+    return { ...k, transform: `skewX(${(-a * 0.6).toFixed(2)}deg) scale(${(1 + Math.abs(a) * 0.0015).toFixed(4)}, ${(1 - Math.abs(a) * 0.004).toFixed(4)})` };
+  });
+  if (trilhas.boneco) extra["sprite-rabo"] = trilhas.boneco.map((k, i, lista) => {
+    const m = k.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/);
+    const dx = m ? +m[1] * d : 0, dy = m ? +m[2] : 0;
+    // o cabelo atrasa: usa o movimento até este quadro e exagera um pouco
+    const ant = i ? (lista[i - 1].transform.match(/translate\((-?[\d.]+)px/) || [0, 0])[1] * d : 0;
+    const v = Math.max(-12, Math.min(12, (dx - ant) * 0.45 + dx * 0.15 - dy * 0.12));
+    return { ...k, transform: `skewY(${v.toFixed(2)}deg) scaleX(${(1 + Math.abs(v) * 0.005).toFixed(3)})` };
+  });
+  return extra;
+}
+
 function animarPartes(figura, trilhas, duracao) {
+  if (figura.querySelector(".ninja-sprite")) trilhas = { ...trilhas, ...trilhasSprite(figura, trilhas) };
   const anims = [];
   for (const [parte, quadros] of Object.entries(trilhas)) {
     const el = parte === "boneco" ? figura.querySelector(".boneco") : figura.querySelector(`.${parte}`);

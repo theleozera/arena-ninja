@@ -368,6 +368,7 @@ const ARMAS = {
 function colocarArma(atk, nome) {
   if (!ARMAS[nome]) return () => {};
   const braco = figuraDe(atk).querySelector(".braco-frente");
+  if (!braco) return () => {}; // lutador desenhado com imagem não tem braço separado
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.setAttribute("class", "arma");
   g.innerHTML = ARMAS[nome]();
