@@ -137,11 +137,45 @@ const Som = (() => {
       ruido({ dur: 0.07, filtro: "highpass", f: 3000, fFim: 6500, vol: 0.32, atraso: i * 0.07 });
       ruido({ dur: 0.07, filtro: "highpass", f: 3200, fFim: 7000, vol: 0.28, atraso: 0.17 + i * 0.07 });
     }),
+    // grito agudo: voz em dente-de-serra passando por filtros de vogal "iii" (formantes),
+    // com tremido na voz, subida forte no começo e uma falha rouca no fim
     grito: () => {
-      tom({ f: 520, fFim: 880, dur: 0.75, tipo: "sawtooth", vol: 0.14, ataque: 0.04, vibrato: 7 });
-      tom({ f: 1040, fFim: 1700, dur: 0.75, tipo: "square", vol: 0.05, ataque: 0.04, vibrato: 7 });
-      ruido({ dur: 0.75, filtro: "bandpass", f: 1500, fFim: 2500, q: 1.5, vol: 0.18, ataque: 0.05 });
+      const t = agora(), dur = 1.35;
+      const mix = ctx.createGain();
+      mix.gain.setValueAtTime(0.0001, t);
+      mix.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
+      mix.gain.setValueAtTime(0.5, t + dur * 0.7);
+      mix.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      // formantes de "i" agudo + brilho
+      [[1150, 6, 0.9], [2900, 9, 1], [3700, 10, 0.7], [5000, 6, 0.35]].forEach(([f, q, ganho]) => {
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
+        const g = ctx.createGain(); g.gain.value = ganho;
+        mix.connect(bp).connect(g).connect(saida);
+      });
+      // duas vozes levemente desafinadas (grito mais "cheio")
+      [0, 9].forEach(desafino => {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.detune.value = desafino;
+        o.frequency.setValueAtTime(820, t);
+        o.frequency.exponentialRampToValueAtTime(1500, t + 0.14);
+        o.frequency.exponentialRampToValueAtTime(1350, t + 0.6);
+        o.frequency.exponentialRampToValueAtTime(1450, t + 0.95);
+        o.frequency.exponentialRampToValueAtTime(900, t + dur);
+        const lfo = ctx.createOscillator(), lg = ctx.createGain();
+        lfo.frequency.value = 7.5; lg.gain.value = 38;
+        lfo.connect(lg).connect(o.frequency);
+        o.connect(mix);
+        o.start(t); o.stop(t + dur + 0.05);
+        lfo.start(t); lfo.stop(t + dur + 0.05);
+      });
+      // ar da garganta e um "rasgado" no meio
+      ruido({ dur, filtro: "bandpass", f: 3200, q: 1.2, vol: 0.12, ataque: 0.05 });
+      ruido({ dur: 0.5, filtro: "highpass", f: 2500, vol: 0.08, atraso: 0.35, tremolo: 60 });
     },
+    chiado: () => ruido({ dur: 0.45, filtro: "highpass", f: 2600, fFim: 4500, vol: 0.22, ataque: 0.03 }),
+    arranhao2: () => vezes(3, i => ruido({ dur: 0.06, filtro: "highpass", f: 3600, fFim: 8000, vol: 0.3, atraso: i * 0.06 })),
     zumbido: () => tom({ f: 3600, dur: 0.9, vol: 0.05, ataque: 0.1 }),
     atordoado: () => vezes(4, i => tom({ f: 2000, fFim: 2700, dur: 0.09, vol: 0.09, atraso: i * 0.13 })),
     sangramento: () => tom({ f: 900, fFim: 250, dur: 0.12, vol: 0.18 }),
@@ -164,7 +198,7 @@ const Som = (() => {
     picante: ["fogo"], investida: ["socoForte", "fogo"], quebra: ["vidro"], furiapimentao: ["fogo", "explosao"],
     semente: ["soco"], giro: ["vento"], geleia: ["respingo", "socoForte"], furia: ["fogo", "explosao"],
     sementes: ["graos", "bolhas"], seiva: ["respingo"], tropical: ["explosao", "respingo"],
-    presa: ["arranhao"], grito: ["vento"],
+    presa: ["chiado"], grito: ["vento"],
     sopro: ["fogo"], hipnose: ["hipnose"], gigante: ["corte", "explosao"],
   };
   // som ao arremessar (golpes à distância)

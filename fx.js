@@ -296,8 +296,8 @@ function cascasEnvolvendo(ref, arte) {
 }
 
 // três riscos de garra aparecendo no alvo
-function arranhao(ref, dir, atraso = 0, deslocar = 0) {
-  const p = pontoNoPalco(ref, 0.5 + deslocar, 0.45);
+function arranhao(ref, dir, atraso = 0, deslocar = 0, altura = 0.45) {
+  const p = pontoNoPalco(ref, 0.5 + deslocar, altura);
   const el = criarNoPalco("arranhao", `<svg viewBox="0 0 40 40"><g stroke="#dc2626" stroke-width="3" stroke-linecap="round" fill="none">
     <path d="M8 6 Q16 20 14 34"/><path d="M18 4 Q26 19 24 36"/><path d="M28 6 Q35 19 33 32"/></g>
     <g stroke="#fff" stroke-width="1" stroke-linecap="round" fill="none" opacity=".7"><path d="M9 8 Q15 18 14 26"/><path d="M19 6 Q25 17 24 28"/></g></svg>`, p.x, p.y, 999);
@@ -309,6 +309,36 @@ function arranhao(ref, dir, atraso = 0, deslocar = 0) {
      { opacity: 0, transform: `translate(-50%,-50%) scaleX(${dir}) rotate(-12deg)` }],
     { duration: 800, delay: atraso, fill: "backwards" }
   ).finished.then(() => el.remove());
+}
+
+// os dois gatos agarrados no alvo, arranhando sem parar, e depois pulam fora
+function gatosArranhando(ref, dir, dur = 1500) {
+  const u = unidade();
+  // [lado no alvo (fração da largura), altura (fração), giro, índice do gato]
+  const lugares = [[0.5 - dir * 0.28, 0.32, -20, 0], [0.5 - dir * 0.18, 0.66, 15, 1]];
+  lugares.forEach(([fx, fy, giro, i], n) => {
+    const p = pontoNoPalco(ref, fx, fy);
+    const el = criarNoPalco("pedaco gato-agarrado", ARTE.gato(null, i), p.x, p.y, 1000);
+    el.style.width = `${u * 2.3}px`;
+    const base = `translate(-50%,-50%) scaleX(${dir}) rotate(${giro}deg)`;
+    // tremidinhas de arranhar (patas indo e voltando)
+    const quadros = [{ transform: `${base} scale(.7)`, opacity: 0 }, { transform: `${base} scale(1)`, opacity: 1, offset: 0.06 }];
+    const vezes = 9;
+    for (let k = 1; k <= vezes; k++) {
+      const o = 0.06 + (k / vezes) * 0.76;
+      quadros.push({ transform: `${base} translate(${k % 2 ? 3 : -2}px, ${k % 2 ? -2 : 2}px) rotate(${k % 2 ? 9 : -7}deg)`, opacity: 1, offset: o });
+    }
+    // pula para trás e some
+    quadros.push({ transform: `translate(-50%,-50%) translate(${-dir * u * 3}px, ${-u * 2.5}px) scaleX(${dir}) rotate(${giro - dir * 40}deg)`, opacity: 0 });
+    el.animate(quadros, { duration: dur, delay: n * 120, easing: "linear", fill: "backwards" }).finished.then(() => el.remove());
+    // arranhões aparecendo enquanto o gato está agarrado
+    for (let k = 0; k < 4; k++) {
+      setTimeout(() => {
+        arranhao(ref, dir, 0, (fx - 0.5) * 0.6 + (Math.random() - 0.5) * 0.12, fy + (Math.random() - 0.5) * 0.12);
+        if (typeof Som !== "undefined") Som.tocar(k % 2 ? "arranhao2" : "arranhao");
+      }, n * 120 + 150 + k * 300);
+    }
+  });
 }
 
 // gigante espectral que surge atrás de quem invoca e ergue a espada; devolve a função que o desfaz
@@ -457,10 +487,11 @@ const VISUAIS = {
   tropical: { aura: "sol",
     impacto: (f, d) => { onda(f, "#f97316", 1.5); emitir(f, { qtd: 8, dir: d, arte: ARTE.pedacoMamao, alcance: 130, tam: [0.7, 1.1] }); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.folha("#16a34a"), alcance: 110, tam: [0.6, 0.9] }); respingo(f, "#fb923c", { dir: d, qtd: 14, tam: 1.3 }); clarao("rgba(253, 186, 116, .45)"); } },
 
-  // ----- Mia -----
+  // ----- Julia -----
   presa: { proj: { arte: "gato", qtd: 2, tam: 1.6, modo: "arco", intervalo: 170, giro: 0, espelhar: true },
-    impacto: (f, d) => { arranhao(f, d, 0, -0.08); arranhao(f, d, 170, 0.1); respingo(f, "#dc2626", { dir: d, qtd: 8, comMancha: false }); } },
-  grito: { aura: "grito", proj: { arte: "ondaSom", qtd: 5, tam: 1.3, modo: "jato", intervalo: 70, giro: 0, orientar: true },
+    espera: 1300,
+    impacto: (f, d) => { gatosArranhando(f, d); setTimeout(() => respingo(f, "#dc2626", { dir: d, qtd: 8, comMancha: false }), 500); } },
+  grito: { aura: "grito", proj: { arte: "ondaSom", qtd: 9, tam: 1.3, modo: "jato", intervalo: 115, giro: 0, orientar: true },
     impacto: (f, d) => { onda(f, "#f9a8d4", 1.3); onda(f, "#fbcfe8", 1.7); } },
 
   // ----- Rubro -----

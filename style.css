@@ -892,7 +892,7 @@ body {
 .btn-som { position: fixed; right: 14px; bottom: 14px; z-index: 2100; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(15, 17, 23, 0.85); backdrop-filter: blur(6px); font-size: 20px; cursor: pointer; display: grid; place-items: center; transition: transform 0.15s, background 0.15s; }
 .btn-som:hover { transform: scale(1.08); background: rgba(249, 115, 22, 0.25); }
 
-/* ----- Mia: arranhões e aura do grito ----- */
+/* ----- Julia: arranhões e aura do grito ----- */
 .arranhao { position: absolute; pointer-events: none; }
 .arranhao svg { display: block; width: 100%; height: auto; }
 .figura.aura-grito .boneco { filter: drop-shadow(0 0 6px #f9a8d4) drop-shadow(0 0 16px #ec4899); animation: tremer-grito 0.08s linear infinite; }

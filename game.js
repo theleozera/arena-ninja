@@ -624,6 +624,7 @@ async function golpeDistancia(atk, alvo, golpe, acertou) {
     aplicarGolpeNoAlvo(atk, p, golpe, i === 0 ? 1 : REGRAS.danoArea);
   }));
   await fim;
+  if (acertou && v.espera) await esperar(v.espera); // golpes que continuam no alvo (ex.: gatos arranhando)
   await esperar(250);
 }
 

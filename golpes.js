@@ -151,7 +151,7 @@ const GOLPES = {
       desc: "Invoca um gigante espectral de armadura que desce a espada enorme sobre o rival.",
       efeitos: [{ efeito: "atordoado", turnos: 1 }] },
   ],
-  Mia: [
+  Julia: [
     { id: "presa", nome: "Presa sobre Presa", icone: "🐈‍⬛", dano: 18, tipo: "distancia",
       desc: "Solta um gato preto e um gato cinza que pulam no rival e arranham.",
       efeitos: [{ efeito: "sangramento", turnos: 1 }] },
@@ -170,7 +170,7 @@ const PASSIVAS = {
 // Papel de cada um (aparece no aviso da vez)
 const PAPEIS = {
   Limão: "Ofensivo", Laranja: "Defensivo", Milho: "Controle", Abacate: "Suporte", Tangerina: "Ofensivo",
-  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado", Mia: "Controle",
+  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado", Julia: "Controle",
 };
 
 function rotuloEfeito(e) {
