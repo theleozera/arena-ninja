@@ -163,6 +163,7 @@ function aplicarEfeito(p, e) {
   p.efeitos[e.efeito] = { t: e.turnos, v, estilo: e.estilo };
   const d = EFEITOS[e.efeito];
   flutuar(p, `${d.icone} ${nomeEfeito(e.efeito, v).toUpperCase()}`, d.cor);
+  if (e.efeito === "atordoado") setTimeout(() => Som.tocar("atordoado"), 200);
   return true;
 }
 
@@ -223,6 +224,8 @@ function proximoTurno() {
   for (const dot of DOTS) {
     if (!tem(p, dot) || p.vida <= 0) continue;
     sofrer(p, REGRAS.danoPorTurno, EFEITOS[dot].cor);
+    Som.tocar(dot);
+    if (p.vida === 0) setTimeout(() => Som.tocar("ko"), 250);
     registrar(`${EFEITOS[dot].icone} ${nomeCor(p)} sofreu ${EFEITOS[dot].nome.toLowerCase()} e perdeu ${REGRAS.danoPorTurno} de vida → ${p.vida}/${VIDA_MAX}` +
       (p.vida === 0 ? ` · <b class="ko">${p.nome} foi nocauteado!</b>` : ""), p.lado);
   }
@@ -499,6 +502,7 @@ async function executarGolpe(atk, alvo, golpe) {
     fA.style.setProperty("--aura", atk.cor);
     fA.classList.add("furia");
     flutuar(atk, `${golpe.icone} ${golpe.nome.toUpperCase()}!`, atk.cor);
+    Som.tocar("ultimate");
     clarao(`color-mix(in srgb, ${atk.cor} 35%, transparent)`);
     await esperar(500);
   }
@@ -573,6 +577,7 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
     if (!acertou) {
       if (ultimo) esquiva(atk, alvo, dir, golpe);
     } else {
+      Som.movimento(golpe.seq[i]);
       impacto(fB, dir, ultimo || golpe.ultimate, ultimo ? golpe : null);
       if (ultimo) aplicarGolpeNoAlvo(atk, alvo, golpe, 1);
     }
@@ -601,6 +606,7 @@ async function golpeDistancia(atk, alvo, golpe, acertou) {
   const mov = MOVIMENTOS.arremesso;
   const fim = animarPartes(fA, mov.trilhas(dir), mov.duracao);
   await esperar(mov.duracao * mov.acerto);
+  Som.lancar(golpe);
 
   await Promise.all(alvos.map(async (p, i) => {
     await lancar(fA, figuraDe(p), proj, dir, i * 90);
@@ -631,6 +637,7 @@ async function golpeSuporte(atk, alvo, golpe) {
   await esperar(mov.duracao * mov.acerto);
   if (alvo !== atk) await lancar(fA, fB, v.proj || { cor: golpe.cura ? "#4ade80" : "#60a5fa", qtd: 3, tam: 0.9 }, dir, 0);
 
+  Som.suporte(golpe);
   if (v.suporte) v.suporte(fA, fB, dir);
   else brilho(fB, golpe.cura ? "#4ade80" : "#60a5fa");
 
@@ -715,6 +722,7 @@ function brilho(fig, cor) {
 
 function esquiva(atk, alvo, dir, golpe) {
   animarPartes(figuraDe(alvo), trilhasEsquiva(dir), 520);
+  Som.tocar("esquiva");
   if (alvo.instintoAgora) {
     alvo.instintoAgora = false;
     const pas = PASSIVAS[alvo.nome];
@@ -753,6 +761,7 @@ function impacto(fB, dir, forte, golpe) {
     $("#lutadores").appendChild(boom);
     setTimeout(() => boom.remove(), 600);
   }
+  if (golpe) Som.impacto(golpe);
   if (visual && visual.impacto) visual.impacto(fB, dir);
 }
 
@@ -890,8 +899,10 @@ function aplicarGolpeNoAlvo(atk, alvo, golpe, mult) {
       if (escudo.v <= 0) delete alvo.efeitos.escudo;
       notas.push(`🛡️ escudo segurou ${absorvido}`);
       flutuar(alvo, `🛡️ −${absorvido}`, EFEITOS.escudo.cor);
+      Som.tocar("escudoBate");
     }
     if (dano > 0) sofrer(alvo, dano);
+    if (alvo.vida === 0) setTimeout(() => Som.tocar("ko"), 250);
   }
 
   const aplicados = (golpe.efeitos || []).filter(e => alvo.vida > 0 && aplicarEfeito(alvo, e));
@@ -914,6 +925,7 @@ function verificarFim() {
   estado.atual = null;
   atualizar();
   const venceu = azuis > 0;
+  setTimeout(() => Som.tocar(venceu ? "vitoria" : "derrota"), 300);
   avisar(venceu ? "Vitória!" : "Derrota...");
   registrar(venceu ? "Seu time venceu a luta!" : "O time rival venceu a luta.", "sistema");
   const titulo = $("#fim-titulo");
