@@ -576,7 +576,7 @@ body {
 .logo span { color: #f97316; }
 .logo-sub { color: var(--suave); font-weight: 600; letter-spacing: 3px; text-transform: uppercase; font-size: 13px; }
 .desfile { display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1vw, 14px); margin: 26px 0 18px; flex-wrap: wrap; }
-.desfile-item { width: clamp(46px, 6.3vw, 82px); display: flex; flex-direction: column; align-items: center; animation: quicar-desfile 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.24s); }
+.desfile-item { width: clamp(42px, 5.8vw, 78px); display: flex; flex-direction: column; align-items: center; animation: quicar-desfile 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.24s); }
 .desfile-item .ninja { width: 100%; height: auto; aspect-ratio: 100 / 132; }
 .desfile-item span { font-family: "Bangers", cursive; letter-spacing: 1px; font-size: clamp(11px, 1.2vw, 14px); color: var(--cor); text-shadow: 0 1px 3px #000; white-space: nowrap; }
 @keyframes quicar-desfile { 50% { transform: translateY(-6px); } }
@@ -891,3 +891,9 @@ body {
 /* ----- Botão de som ----- */
 .btn-som { position: fixed; right: 14px; bottom: 14px; z-index: 2100; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(15, 17, 23, 0.85); backdrop-filter: blur(6px); font-size: 20px; cursor: pointer; display: grid; place-items: center; transition: transform 0.15s, background 0.15s; }
 .btn-som:hover { transform: scale(1.08); background: rgba(249, 115, 22, 0.25); }
+
+/* ----- Mia: arranhões e aura do grito ----- */
+.arranhao { position: absolute; pointer-events: none; }
+.arranhao svg { display: block; width: 100%; height: auto; }
+.figura.aura-grito .boneco { filter: drop-shadow(0 0 6px #f9a8d4) drop-shadow(0 0 16px #ec4899); animation: tremer-grito 0.08s linear infinite; }
+@keyframes tremer-grito { 50% { transform: translateX(1px); } }

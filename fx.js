@@ -49,6 +49,22 @@ const ARTE = {
   estilhaco: () => `<svg viewBox="0 0 20 20"><path d="M2 4 L18 2 L10 18Z" fill="#bfdbfe" stroke="#fff" stroke-width=".8" opacity=".9"/></svg>`,
   pedra: () => `<svg viewBox="0 0 20 16"><path d="M2 10 L6 3 L14 2 L19 8 L15 15 L5 14Z" fill="#57534e" stroke="#292524" stroke-width=".8"/></svg>`,
   mancha: cor => `<svg viewBox="0 0 60 60"><path d="M30 6 Q36 18 45 11 Q42 23 54 26 Q42 32 49 43 Q38 38 32 52 Q28 40 17 47 Q20 36 7 32 Q18 26 11 15 Q22 20 30 6Z" fill="${cor}"/><path d="M33 50 Q34 58 36 50" fill="${cor}"/></svg>`,
+  // gato pulando, de lado (o 1º é preto de olhos amarelos, o 2º é cinza de olhos verdes)
+  gato: (cor, i = 0) => {
+    const c = i % 2 ? "#9ca3af" : "#1f1f24", olho = i % 2 ? "#4ade80" : "#facc15", borda = "#0b0b0e";
+    return `<svg viewBox="0 0 48 32"><g stroke="${borda}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 15 Q1 9 4 2" stroke="${c}" stroke-width="3.4" fill="none"/>
+      <path d="M11 21 L4 28 M15 22 L13 29 M28 22 L35 28 M31 20 L39 24" stroke="${c}" stroke-width="3.2"/>
+      <ellipse cx="21" cy="17" rx="13" ry="7" fill="${c}"/>
+      <path d="M31 8 L32 0.5 L36.5 6 Z M38.5 6 L43 0.5 L43.5 9 Z" fill="${c}"/>
+      <circle cx="37" cy="12" r="7.2" fill="${c}"/></g>
+      <ellipse cx="38.3" cy="11" rx="1.5" ry="2" fill="${olho}"/><ellipse cx="41.8" cy="11.4" rx="1.3" ry="1.8" fill="${olho}"/>
+      <path d="M38.3 9.6 V12.4 M41.8 10.1 V12.7" stroke="#000" stroke-width=".7"/>
+      <path d="M44 14 L47 13.4 M44 15.2 L47 15.6" stroke="#e5e7eb" stroke-width=".5"/>
+      <path d="M39 26 L40.5 27.5 M40.5 24 L42 25" stroke="#fff" stroke-width=".8"/></svg>`;
+  },
+  // ondas do grito (a curva vai na frente)
+  ondaSom: () => `<svg viewBox="0 0 40 40"><path d="M6 26 Q20 6 34 26" stroke="#f9a8d4" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M11 32 Q20 18 29 32" stroke="#fbcfe8" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
   // bola de fogo do sopro: a cabeça arredondada vai na frente e a cauda fica para trás
   rajadaFogo: () => `<svg viewBox="0 0 30 44"><g transform="rotate(180 15 22)"><path d="M15 2 Q22 14 26 22 Q30 34 22 40 Q15 45 8 40 Q0 33 5 22 Q8 28 11 27 Q8 16 15 2Z" fill="url(#g-chama)"/><path d="M15 20 Q20 28 19 34 Q17 40 15 40 Q11 40 11 34 Q11 28 15 20Z" fill="#fef9c3" opacity=".9"/></g></svg>`,
   // espiral dourada do olhar hipnótico
@@ -279,6 +295,22 @@ function cascasEnvolvendo(ref, arte) {
   }
 }
 
+// três riscos de garra aparecendo no alvo
+function arranhao(ref, dir, atraso = 0, deslocar = 0) {
+  const p = pontoNoPalco(ref, 0.5 + deslocar, 0.45);
+  const el = criarNoPalco("arranhao", `<svg viewBox="0 0 40 40"><g stroke="#dc2626" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M8 6 Q16 20 14 34"/><path d="M18 4 Q26 19 24 36"/><path d="M28 6 Q35 19 33 32"/></g>
+    <g stroke="#fff" stroke-width="1" stroke-linecap="round" fill="none" opacity=".7"><path d="M9 8 Q15 18 14 26"/><path d="M19 6 Q25 17 24 28"/></g></svg>`, p.x, p.y, 999);
+  el.style.width = `${p.w * 0.9}px`;
+  el.animate(
+    [{ opacity: 0, clipPath: "inset(0 0 100% 0)", transform: `translate(-50%,-50%) scaleX(${dir}) rotate(-12deg)` },
+     { opacity: 1, clipPath: "inset(0 0 0 0)", offset: 0.25, transform: `translate(-50%,-50%) scaleX(${dir}) rotate(-12deg)` },
+     { opacity: 1, offset: 0.7, transform: `translate(-50%,-50%) scaleX(${dir}) rotate(-12deg)` },
+     { opacity: 0, transform: `translate(-50%,-50%) scaleX(${dir}) rotate(-12deg)` }],
+    { duration: 800, delay: atraso, fill: "backwards" }
+  ).finished.then(() => el.remove());
+}
+
 // gigante espectral que surge atrás de quem invoca e ergue a espada; devolve a função que o desfaz
 function invocarGigante(ref, dir) {
   const p = pontoNoPalco(ref, 0.5, 1);
@@ -424,6 +456,12 @@ const VISUAIS = {
     impacto: (f, d) => { respingo(f, "#f59e0b", { dir: d, qtd: 10, tam: 1.2 }); } },
   tropical: { aura: "sol",
     impacto: (f, d) => { onda(f, "#f97316", 1.5); emitir(f, { qtd: 8, dir: d, arte: ARTE.pedacoMamao, alcance: 130, tam: [0.7, 1.1] }); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.folha("#16a34a"), alcance: 110, tam: [0.6, 0.9] }); respingo(f, "#fb923c", { dir: d, qtd: 14, tam: 1.3 }); clarao("rgba(253, 186, 116, .45)"); } },
+
+  // ----- Mia -----
+  presa: { proj: { arte: "gato", qtd: 2, tam: 1.6, modo: "arco", intervalo: 170, giro: 0, espelhar: true },
+    impacto: (f, d) => { arranhao(f, d, 0, -0.08); arranhao(f, d, 170, 0.1); respingo(f, "#dc2626", { dir: d, qtd: 8, comMancha: false }); } },
+  grito: { aura: "grito", proj: { arte: "ondaSom", qtd: 5, tam: 1.3, modo: "jato", intervalo: 70, giro: 0, orientar: true },
+    impacto: (f, d) => { onda(f, "#f9a8d4", 1.3); onda(f, "#fbcfe8", 1.7); } },
 
   // ----- Rubro -----
   sopro: { aura: "fogo", proj: { arte: "rajadaFogo", qtd: 18, tam: 1.1, modo: "jato", intervalo: 28, giro: 0, orientar: true },

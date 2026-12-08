@@ -19,6 +19,7 @@ const LUTADORES = [
   { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
   { nome: "Morango",    titulo: "Morango Fighter",     simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#d0262b", manga: "nenhuma", calca: "#1a1414", sapato: { cor: "#141010", bota: true }, peitoNu: true, cachecol: "#121212", luvas: "#d61f2b", fivela: "#d4a72c", sementes: true, musculoso: true, olhos: "bravo", boca: "brava" },
   { nome: "Rubro",      titulo: "Guerreiro da Capa Vinho", simbolo: "⚔️", cor: "#b91c1c", cabeca: "humano", pele: "#e8b48a", cabelo: "#1c1619", camisa: "#1b1416", manga: "longa", calca: "#1c1618", sapato: { cor: "#120e0e", bota: true, fivela: "#d4a72c" }, armadura: "#7a1a1f", ouro: "#d4a72c", capa: "#6b1d2a", maos: "#2a1d1d", contorno: true, musculoso: true, olhos: "bravo", boca: "brava" },
+  { nome: "Mia",        titulo: "A Dona dos Gatos", simbolo: "🐈", cor: "#ec4899", cabeca: "humano", penteado: "tranca", pele: "#fde8dc", cabelo: "#6b4226", ouro: "#f472b6", camisa: "#f472b6", manga: "curta", calca: "#fde8dc", sapato: { cor: "#be185d" }, vestido: "#f472b6", maos: null, cicatriz: false, cilios: true, contorno: true, olhos: "sorriso", boca: "sorriso" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -103,6 +104,7 @@ const CABECAS = {
       rabo: `<path d="M33 34 Q21 40 20 56 Q21 66 26 72 Q27 60 31 52 Q34 44 37 40 Z" fill="${c}"/>`,
       curto: "",
       longo: `<path d="M36 16 Q22 20 21 42 Q21 58 27 68 L45 66 Q38 52 39 34 Z" fill="${c}"/>`,
+      tranca: `<path d="M37 15 Q20 19 19 44 Q18 66 24 84 Q32 88 41 83 Q35 62 38 36 Z" fill="${c}"/>`,
     }[penteado] || "";
     const frente = {
       coque: `<ellipse cx="32" cy="12" rx="6.5" ry="5.2" fill="${c}"/>
@@ -110,6 +112,9 @@ const CABECAS = {
       rabo: `<rect x="31.5" y="37" width="6.5" height="3.2" rx="1" fill="${ouro}" transform="rotate(-30 34.7 38.6)"/>`,
       curto: `<path d="M38 16 L40 9 L44.5 13.5 L48 6.5 L52.5 12.5 L57.5 7.5 L59 13.5 L64 11 L63 16 Z" fill="${c}"/>`,
       longo: "",
+      tranca: [0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${40.5 - i * 0.3}" cy="${47 + i * 5.2}" rx="${3.6 - i * 0.2}" ry="3.3" fill="${i % 2 ? c : tom(c, 0.12)}" transform="rotate(${i % 2 ? 18 : -18} ${40.5 - i * 0.3} ${47 + i * 5.2})"/>`).join("")
+        + `<path d="M37 79 L39 74 L41 79 Z" fill="${c}"/><path d="M36.3 76.5 Q34 73 36.5 72.5 Q38.5 74 39.2 75.5 Q41 73 43 74 Q42.5 76.8 39.2 76.3 Z" fill="${ouro}"/>
+        <path d="M44 20 Q57 14 67 27 Q58 23.5 51 27.5 Q46.5 30 45 35 Z" fill="${c}"/>`,
     }[penteado] || "";
     return `
     ${atras}
@@ -145,6 +150,8 @@ function rosto(n) {
       ? `<path d="M51.5 34.5 Q55 33 58 34.5 M60.5 34.5 Q63.5 33 67 34.5" stroke="${sob}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
       : `<path d="M51.5 33.5 L58.5 36 M60.5 36 L67 33.5" stroke="${sob}" stroke-width="2" stroke-linecap="round"/>`;
     olhos = sobrancelhas + pupila(55) + pupila(63.5);
+    if (n.cilios) olhos += `<path d="M52.6 37.2 L51.3 35.9 M53.8 36.4 L53.2 35 M61.2 36.6 L60.4 35.1 M62.4 36.3 L62 34.9" stroke="#2a1a12" stroke-width=".7" stroke-linecap="round"/>
+      <ellipse cx="53" cy="45" rx="2.6" ry="1.4" fill="#fb7185" opacity=".45"/><ellipse cx="65" cy="44.5" rx="2" ry="1.3" fill="#fb7185" opacity=".45"/>`;
     if (n.oculos === "redondo") {
       olhos += `<circle cx="55" cy="39" r="4.2" fill="#93c5fd" fill-opacity=".18" stroke="#e5e7eb" stroke-width=".8"/>
                 <circle cx="63.8" cy="39" r="4.2" fill="#93c5fd" fill-opacity=".18" stroke="#e5e7eb" stroke-width=".8"/>
@@ -302,6 +309,17 @@ function bonecoSVG(n) {
       <path d="M${x1 + 0.4} 90.5 H${x2 - 0.4} M${x1 + 0.4} 94.3 H${x2 - 0.4}" stroke="${escuro}" stroke-width=".8"/>
       <path d="M${x1 + 0.6} 97.6 Q${(x1 + x2) / 2} 99 ${x2 - 0.6} 97.6" stroke="${o}" stroke-width="1" fill="none"/>`;
     sobrePernas = placa(35.5, 44) + placa(44.5, 55.5) + placa(56, 64.5);
+  }
+  if (n.vestido) {
+    const v = n.vestido, escuro = tom(v, -0.25), claro = tom(v, 0.35);
+    roupa = `<path d="M37 57.5 Q50 62 63 57.5 L62.5 84 L37.5 84 Z" fill="${v}"/>
+      <path d="M43 57.8 Q50 64 57 57.8" stroke="${claro}" stroke-width="1.4" fill="none"/>
+      <path d="M41 66 Q44 70 47 68 M59 66 Q56 70 53 68" stroke="${escuro}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+    sobrePernas = `<path d="M37 81 L63 81 L71 106 Q50 111 29 106 Z" fill="${v}"/>
+      <path d="M43 84 L39 107 M50 84 L50 109 M57 84 L61 107" stroke="${escuro}" stroke-width=".9" fill="none"/>
+      <path d="M29.6 104.5 Q50 109.5 70.4 104.5" stroke="${claro}" stroke-width="1.6" fill="none"/>
+      <rect x="37" y="79.5" width="26" height="4" rx="1.5" fill="${escuro}"/>
+      <path d="M50 81.5 Q46 77 44 80 Q44.5 83.5 50 81.5 Q54 77 56 80 Q55.5 83.5 50 81.5 Z" fill="${claro}"/>`;
   }
   if (n.corrente) {
     const c = n.corrente === "ouro" ? "#e0b13a" : "#d4d4d8";

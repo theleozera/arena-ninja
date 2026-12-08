@@ -164,6 +164,7 @@ function aplicarEfeito(p, e) {
   const d = EFEITOS[e.efeito];
   flutuar(p, `${d.icone} ${nomeEfeito(e.efeito, v).toUpperCase()}`, d.cor);
   if (e.efeito === "atordoado") setTimeout(() => Som.tocar("atordoado"), 200);
+  if (e.efeito === "surdo") setTimeout(() => Som.tocar("zumbido"), 250);
   return true;
 }
 
@@ -680,7 +681,8 @@ function lancar(de, para, proj, dir, atraso) {
     el.className = "projetil";
     const tam = proj.tam || 1;
     if (proj.arte) {
-      el.innerHTML = ARTE[proj.arte](proj.cor);
+      el.innerHTML = ARTE[proj.arte](proj.cor, i);
+      if (proj.espelhar && dir < 0) el.firstElementChild.style.transform = "scaleX(-1)";
       el.style.width = `${u * 1.5 * tam}px`;
     } else {
       el.innerHTML = proj.emoji
@@ -869,6 +871,7 @@ function calcularDano(atk, alvo, golpe, mult) {
   if (tem(atk, "enfraquecido")) { m *= 1 - valorDe(atk, "enfraquecido") / 100; notas.push(`enfraquecido −${valorDe(atk, "enfraquecido")}%`); }
   if (tem(alvo, "vulneravel")) { m *= 1.25; notas.push("vulnerável +25%"); }
   if (tem(alvo, "defesaBaixa")) { m *= 1 + valorDe(alvo, "defesaBaixa") / 100; notas.push(`defesa −${valorDe(alvo, "defesaBaixa")}%`); }
+  if (tem(alvo, "surdo")) { m *= 1.1; notas.push("surdo +10%"); }
   let dano = Math.round(golpe.dano * m);
   if (alvo.vida === VIDA_MAX) dano = Math.min(dano, VIDA_MAX - 1); // nada mata de uma vez com vida cheia
   return { dano, notas };
@@ -890,6 +893,7 @@ function aplicarGolpeNoAlvo(atk, alvo, golpe, mult) {
   let dano = 0;
   if (golpe.dano > 0) {
     ({ dano, notas } = calcularDano(atk, alvo, golpe, mult));
+    if (tem(alvo, "surdo")) delete alvo.efeitos.surdo; // surdo vale só para o próximo golpe recebido
 
     if (tem(alvo, "escudo")) {
       const escudo = alvo.efeitos.escudo;

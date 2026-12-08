@@ -125,6 +125,24 @@ const Som = (() => {
     acelerar: () => { tom({ f: 300, fFim: 1600, dur: 0.35, tipo: "square", vol: 0.08 }); SONS.vento(); },
     ultimate: () => { tom({ f: 110, fFim: 880, dur: 0.5, tipo: "sawtooth", vol: 0.15, ataque: 0.05 }); ruido({ dur: 0.5, filtro: "bandpass", f: 400, fFim: 4000, q: 1, vol: 0.25, ataque: 0.3 }); },
     gigante: () => { [110, 165, 220].forEach(f => tom({ f, dur: 1.2, tipo: "sawtooth", vol: 0.09, ataque: 0.15 })); ruido({ dur: 1, filtro: "lowpass", f: 300, fFim: 900, vol: 0.3, ataque: 0.3 }); },
+    // miado: sobe e desce com um vibrato leve (dois gatos: um mais grave)
+    miau: () => {
+      tom({ f: 620, fFim: 1050, dur: 0.18, tipo: "sawtooth", vol: 0.07, ataque: 0.03 });
+      tom({ f: 1050, fFim: 520, dur: 0.32, tipo: "sawtooth", vol: 0.07, atraso: 0.17, vibrato: 11 });
+      tom({ f: 460, fFim: 820, dur: 0.16, tipo: "sawtooth", vol: 0.06, ataque: 0.03, atraso: 0.2 });
+      tom({ f: 820, fFim: 400, dur: 0.3, tipo: "sawtooth", vol: 0.06, atraso: 0.35, vibrato: 9 });
+      ruido({ dur: 0.25, filtro: "bandpass", f: 4000, q: 2, vol: 0.06, atraso: 0.05 });
+    },
+    arranhao: () => vezes(3, i => {
+      ruido({ dur: 0.07, filtro: "highpass", f: 3000, fFim: 6500, vol: 0.32, atraso: i * 0.07 });
+      ruido({ dur: 0.07, filtro: "highpass", f: 3200, fFim: 7000, vol: 0.28, atraso: 0.17 + i * 0.07 });
+    }),
+    grito: () => {
+      tom({ f: 520, fFim: 880, dur: 0.75, tipo: "sawtooth", vol: 0.14, ataque: 0.04, vibrato: 7 });
+      tom({ f: 1040, fFim: 1700, dur: 0.75, tipo: "square", vol: 0.05, ataque: 0.04, vibrato: 7 });
+      ruido({ dur: 0.75, filtro: "bandpass", f: 1500, fFim: 2500, q: 1.5, vol: 0.18, ataque: 0.05 });
+    },
+    zumbido: () => tom({ f: 3600, dur: 0.9, vol: 0.05, ataque: 0.1 }),
     atordoado: () => vezes(4, i => tom({ f: 2000, fFim: 2700, dur: 0.09, vol: 0.09, atraso: i * 0.13 })),
     sangramento: () => tom({ f: 900, fFim: 250, dur: 0.12, vol: 0.18 }),
     veneno: () => SONS.bolhas(),
@@ -146,10 +164,11 @@ const Som = (() => {
     picante: ["fogo"], investida: ["socoForte", "fogo"], quebra: ["vidro"], furiapimentao: ["fogo", "explosao"],
     semente: ["soco"], giro: ["vento"], geleia: ["respingo", "socoForte"], furia: ["fogo", "explosao"],
     sementes: ["graos", "bolhas"], seiva: ["respingo"], tropical: ["explosao", "respingo"],
+    presa: ["arranhao"], grito: ["vento"],
     sopro: ["fogo"], hipnose: ["hipnose"], gigante: ["corte", "explosao"],
   };
   // som ao arremessar (golpes à distância)
-  const LANCAR = { espirro: "spray", graos: "graos", nevoa: "gas", sopro: "sopro", hipnose: "hipnose", gigante: "gigante", sementes: "graos", molho: "spray" };
+  const LANCAR = { presa: "miau", grito: "grito", espirro: "spray", graos: "graos", nevoa: "gas", sopro: "sopro", hipnose: "hipnose", gigante: "gigante", sementes: "graos", molho: "spray" };
   // som de golpes de suporte
   const SUPORTE = { casca: "escudo", cascagrossa: "escudo", pele: "escudo", espectral: "espectral", aceleracao: "acelerar" };
   // movimento de cada pancada do corpo a corpo

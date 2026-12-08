@@ -28,11 +28,12 @@ const EFEITOS = {
   vulneravel:   { nome: "Vulnerável",      icone: "💔", cor: "#fb7185", gasta: "inicio", desc: () => "recebe 25% a mais de dano" },
   exausto:      { nome: "Exausto",         icone: "🥵", cor: "#a3a3a3", gasta: "fim",    desc: () => "causa 30% menos dano" },
   acelerado:    { nome: "Acelerado",       icone: "💨", cor: "#fde047", gasta: "inicio", bom: true, desc: () => "+30% de velocidade (joga antes)" },
+  surdo:        { nome: "Surdo",           icone: "🙉", cor: "#f9a8d4", gasta: "inicio", desc: () => "o próximo golpe que levar causa 10% a mais de dano" },
   escudo:       { nome: "Escudo",          icone: "🛡️", cor: "#60a5fa", gasta: "inicio", bom: true, desc: v => `absorve ${v} de dano`, rotulo: v => `Escudo ${v} HP` },
 };
 const DOTS = ["sangramento", "veneno", "queimadura"];
 // ordem de prioridade quando uma cura "remove um efeito negativo"
-const PRIORIDADE_LIMPEZA = ["atordoado", "veneno", "queimadura", "sangramento", "zonzo", "cego", "lentidao", "imprecisao", "enfraquecido", "defesaBaixa", "vulneravel", "exausto"];
+const PRIORIDADE_LIMPEZA = ["atordoado", "veneno", "queimadura", "sangramento", "zonzo", "cego", "lentidao", "imprecisao", "enfraquecido", "defesaBaixa", "vulneravel", "exausto", "surdo"];
 
 // Tipos de golpe:
 //  corpo     → corre até o alvo e bate (seq = movimentos)
@@ -150,6 +151,14 @@ const GOLPES = {
       desc: "Invoca um gigante espectral de armadura que desce a espada enorme sobre o rival.",
       efeitos: [{ efeito: "atordoado", turnos: 1 }] },
   ],
+  Mia: [
+    { id: "presa", nome: "Presa sobre Presa", icone: "🐈‍⬛", dano: 18, tipo: "distancia",
+      desc: "Solta um gato preto e um gato cinza que pulam no rival e arranham.",
+      efeitos: [{ efeito: "sangramento", turnos: 1 }] },
+    { id: "grito", nome: "Grito Caxiense", icone: "📢", dano: 12, tipo: "distancia",
+      desc: "Um grito tão alto que pode deixar o rival surdo: sem ouvir de onde vem o golpe, ele sofre mais dano no próximo ataque.",
+      efeitos: [{ efeito: "surdo", turnos: 2, chance: 0.5 }] },
+  ],
 };
 
 // Habilidades passivas (funcionam sozinhas, sem gastar a vez)
@@ -161,7 +170,7 @@ const PASSIVAS = {
 // Papel de cada um (aparece no aviso da vez)
 const PAPEIS = {
   Limão: "Ofensivo", Laranja: "Defensivo", Milho: "Controle", Abacate: "Suporte", Tangerina: "Ofensivo",
-  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado",
+  "Berry King": "Controle", Tomate: "Defensivo", Pimentão: "Ofensivo", Morango: "Equilibrado", "Mamão 69": "Controle", Rubro: "Equilibrado", Mia: "Controle",
 };
 
 function rotuloEfeito(e) {
