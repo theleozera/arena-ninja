@@ -1,0 +1,256 @@
+"use strict";
+
+// As 10 frutas lutadoras, desenhadas como bonecos articulados (braços e pernas se mexem).
+// A aparência segue as imagens de referência do usuário.
+//  cabeca: pimentao | tomate | mamao | limao | tangerina | milho | abacate | laranja | mirtilo | morango
+//  manga: curta | longa | nenhuma      sapato: { cor, sola, bota }
+//  extras: distintivo, cinto, relogio, estampa, corrente (prata|ouro), numero, jaqueta, colete, texto,
+//          coleteTatico, shorts, tatuagem, sementes, mascara, oculos (sol|aviador|redondo), gorro, barba,
+//          musculoso, grande, olhos (bravo|sorriso), boca (brava|sorriso|risada)
+const LUTADORES = [
+  { nome: "Pimentão",   titulo: "O Policial",          simbolo: "🫑", cor: "#22c55e", cabeca: "pimentao",  pele: "#3fa535", camisa: "#1f2b4d", manga: "curta",   calca: "#1f2b4d", sapato: { cor: "#111", bota: true }, distintivo: true, cinto: true, relogio: true, olhos: "bravo", boca: "brava" },
+  { nome: "Tomate",     titulo: "Surfista Bravo",      simbolo: "🍅", cor: "#ef4444", cabeca: "tomate",    pele: "#c8361d", camisa: "#d4d4d8", manga: "curta",   calca: "#141414", sapato: { cor: "#1a1a1a", sola: "#e5e7eb" }, estampa: true, corrente: "prata", olhos: "bravo", boca: "brava" },
+  { nome: "Mamão 69",   titulo: "O Presidiário",       simbolo: "🥭", cor: "#f97316", cabeca: "mamao",     pele: "#ee8a3a", camisa: "#e8732a", manga: "longa",   calca: "#e8732a", sapato: { cor: "#6b3f1f", bota: true }, numero: "69", barba: true, musculoso: true, grande: true, olhos: "bravo", boca: "risada" },
+  { nome: "Limão",      titulo: "Cara Fechada",        simbolo: "🍋", cor: "#eab308", cabeca: "limao",     pele: "#e6c619", camisa: "#4a3a2a", manga: "longa",   calca: "#2f4466", sapato: { cor: "#141414" }, jaqueta: "#4b4638", olhos: "bravo", boca: "brava" },
+  { nome: "Tangerina",  titulo: "Tatuado da Quebrada", simbolo: "🍊", cor: "#ea580c", cabeca: "tangerina", pele: "#e0451f", camisa: "#5b1a2a", manga: "nenhuma", calca: "#3a3a3a", sapato: { cor: "#b91c1c", sola: "#f5f5f5" }, colete: "#151515", tatuagem: "#7a2410", corrente: "prata", oculos: "sol", musculoso: true, boca: "brava" },
+  { nome: "Milho",      titulo: "O Estiloso",          simbolo: "🌽", cor: "#facc15", cabeca: "milho",     pele: "#6b9a3a", camisa: "#121212", manga: "curta",   calca: "#121212", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, corrente: "ouro", olhos: "sorriso", boca: "sorriso" },
+  { nome: "Abacate",    titulo: "Gangster Marombeiro", simbolo: "🥑", cor: "#84cc16", cabeca: "abacate",   pele: "#4a6a22", camisa: "#6b5560", manga: "nenhuma", calca: "#111111", sapato: { cor: "#1f1f1f" }, texto: "GANGSTER", shorts: true, musculoso: true, grande: true, olhos: "sorriso", boca: "sorriso" },
+  { nome: "Laranja",    titulo: "Boa Pinta",           simbolo: "🍊", cor: "#fb923c", cabeca: "laranja",   pele: "#f59a10", camisa: "#f5f5f5", manga: "longa",   calca: "#1c1c1c", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, jaqueta: "#121212", corrente: "prata", oculos: "aviador", boca: "sorriso" },
+  { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
+  { nome: "Morango",    titulo: "Forças Especiais",    simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#141414", manga: "nenhuma", calca: "#141414", sapato: { cor: "#111", bota: true }, coleteTatico: true, sementes: true, mascara: true, musculoso: true, olhos: "bravo" },
+];
+
+// Mistura uma cor com preto (q<0) ou branco (q>0)
+function tom(hex, q) {
+  const n = parseInt(hex.slice(1).padEnd(6, hex.slice(1)), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const alvo = q < 0 ? 0 : 255, k = Math.abs(q);
+  r = Math.round(r + (alvo - r) * k);
+  g = Math.round(g + (alvo - g) * k);
+  b = Math.round(b + (alvo - b) * k);
+  return `rgb(${r},${g},${b})`;
+}
+
+// Pontinhos de textura (casca de laranja, sementes, pintas)
+function pontos(lista, cor, r = 0.7, opacidade = 0.5) {
+  return lista.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cor}" opacity="${opacidade}"/>`).join("");
+}
+const TEXTURA = [[40, 27], [45, 23], [57, 22], [62, 28], [38, 35], [66, 36], [41, 45], [47, 50], [56, 52], [63, 46], [52, 25], [36, 41]];
+
+// ---------- Cabeças de fruta ----------
+const CABECAS = {
+  pimentao: () => `
+    <path d="M31 30 Q29 17 40 16 Q45 13 50 17 Q55 13 60 16 Q71 17 69 30 L69 47 Q68 57 59 57 Q54 59 50 56 Q46 59 41 57 Q32 57 31 47 Z" fill="#3fa535"/>
+    <path d="M50 18 Q49 32 50 55" stroke="#2d7d25" stroke-width="1.3" fill="none" opacity=".6"/>
+    <path d="M37 21 Q34 35 36 50" stroke="#8ee07a" stroke-width="2.2" fill="none" opacity=".45" stroke-linecap="round"/>
+    <path d="M50 17 Q49 9 55 5" stroke="#2f6b22" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+  tomate: () => `
+    <circle cx="50" cy="38" r="19" fill="#d63a1f"/>
+    <path d="M37 27 Q35 37 38 47" stroke="#f3937a" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round"/>
+    <path d="M31.5 33 Q32 19 50 18.5 Q68 19 68.5 31 L65 30 L62 27 L55 29.5 L49 27 L42 29.5 L36 28 L34 33 Z" fill="#141414"/>
+    <path d="M50 20 L42 13 L48.5 16.5 L49.5 8 L52 16 L59 11 L53.5 18 L63 17 Z" fill="#3f8a2c"/>`,
+  mamao: () => `
+    <path d="M35 24 Q39 11 50 11 Q61 11 65 24 L67 46 Q66 58 50 58 Q34 58 33 46 Z" fill="#f08a2a"/>
+    <path d="M36 22 Q40 12 50 12 Q60 12 64 22 Q50 17 36 22 Z" fill="#a8c43c"/>
+    <path d="M50 12 L50 6" stroke="#6b5a2a" stroke-width="2"/>
+    <path d="M50 8 Q40 0 34 7 Q42 10 50 9 Z M50 8 Q60 0 66 7 Q58 10 50 9 Z" fill="#4c9a2a"/>`,
+  limao: () => `
+    <path d="M50 13 Q52 15 55 16 Q68 20 68 38 Q68 58 50 59 Q32 58 32 38 Q32 20 45 16 Q48 15 50 13 Z" fill="#e6c619"/>
+    ${pontos(TEXTURA, "#b89a0c", 0.6)}
+    <path d="M50 13 L51 8" stroke="#5b4a1a" stroke-width="1.5"/>
+    <path d="M51 9 Q61 2 68 7 Q59 12 51 9 Z" fill="#5f7a3a"/>`,
+  tangerina: () => `
+    <circle cx="50" cy="38" r="19" fill="#e0451f"/>
+    ${pontos(TEXTURA, "#9a2a10", 0.7)}
+    <path d="M50 19 L50 12" stroke="#5b4a1a" stroke-width="1.8"/>
+    <path d="M50 14 Q40 7 34 12 Q42 16 50 14 Z M50 14 Q60 7 66 12 Q58 16 50 14 Z" fill="#4e7a2a"/>`,
+  milho: () => {
+    let graos = "";
+    for (let y = 12; y <= 54; y += 4.2) {
+      for (let x = 38; x <= 62; x += 4.2) {
+        const dentro = Math.abs(x - 50) < 12 - Math.max(0, 22 - y) * 0.45;
+        if (dentro) graos += `<rect x="${x - 1.8}" y="${y - 1.7}" width="3.6" height="3.4" rx="1.4" fill="#f6cd2a" stroke="#d9a30f" stroke-width=".6"/>`;
+      }
+    }
+    return `
+    <path d="M37 56 L36 24 Q38 9 50 8 Q62 9 64 24 L63 56 Z" fill="#efb918"/>
+    ${graos}
+    <path d="M44 31 Q50 27 60 30 L61 49 Q52 53 44 49 Z" fill="#f8d54a"/>
+    <path d="M50 8 Q46 0 39 2 Q46 4 48 9 Z" fill="#a1763a"/>
+    <path d="M37 57 Q25 46 27 29 Q34 44 43 57 Z M63 57 Q75 46 73 29 Q66 44 57 57 Z" fill="#5c9a35"/>`;
+  },
+  abacate: () => `
+    <path d="M50 12 Q61 12 63 28 Q70 44 63 55 Q50 63 37 55 Q30 44 37 28 Q39 12 50 12 Z" fill="#3b561c"/>
+    ${pontos(TEXTURA, "#24360f", 1, 0.6)}
+    <path d="M44 27 Q53 23 61 30 Q66 44 60 52 Q51 57 43 52 Q38 42 44 27 Z" fill="#7d9a38"/>`,
+  laranja: () => `
+    <circle cx="50" cy="38" r="19" fill="#f59a10"/>
+    ${pontos(TEXTURA, "#c46d06", 0.7)}
+    <path d="M51 19 L52 13" stroke="#4a3a1a" stroke-width="1.8"/>
+    <path d="M52 15 Q46 6 38 10 Q45 16 52 15 Z" fill="#3f9a3a"/>`,
+  mirtilo: () => `
+    <circle cx="50" cy="39" r="19" fill="#4f63b0"/>
+    ${pontos(TEXTURA.map(([x, y]) => [x, y + 4]), "#2c3a7a", 0.8, 0.6)}
+    <ellipse cx="42" cy="47" rx="4" ry="2.5" fill="#c084fc" opacity=".35"/>`,
+  morango: () => `
+    <path d="M31 28 Q31 18 50 18 Q69 18 69 28 Q69 46 50 61 Q31 46 31 28 Z" fill="#d0262b"/>
+    ${pontos([[38, 26], [45, 23], [55, 23], [62, 27], [36, 34], [64, 35], [41, 31], [59, 31], [40, 42], [60, 42], [46, 50], [54, 50], [50, 56]], "#f6d27a", 0.8, 0.9)}
+    <path d="M50 20 L39 14 L45.5 19.5 L35 21 L46 22.5 L50 26 L54 22.5 L65 21 L54.5 19.5 L61 14 Z" fill="#4e8a2a"/>
+    <rect x="48.8" y="11" width="2.4" height="7" rx="1" fill="#3f6b22"/>`,
+};
+
+// ---------- Rosto ----------
+function rosto(n) {
+  const sob = tom(n.pele, -0.6);
+  let olhos = "";
+  if (n.oculos === "sol") {
+    olhos = `<rect x="50" y="34" width="8.5" height="7" rx="2.5" fill="#1b1410" stroke="#a87b3f" stroke-width="1.1"/>
+             <rect x="60" y="34" width="8.5" height="7" rx="2.5" fill="#1b1410" stroke="#a87b3f" stroke-width="1.1"/>
+             <path d="M58.5 36 L60 36 M50 36 L33 33" stroke="#a87b3f" stroke-width="1.1"/>`;
+  } else if (n.oculos === "aviador") {
+    olhos = `<path d="M50 35 L58.5 35 Q59 42 54.5 42 Q50 42 50 35 Z M60 35 L68.5 35 Q68.5 42 64 42 Q60 42 60 35 Z" fill="#141414" stroke="#cbd5e1" stroke-width=".9"/>
+             <path d="M58.5 35.5 L60 35.5 M50 35.5 L33 32" stroke="#cbd5e1" stroke-width=".9"/>
+             <path d="M52 37 L55 36.5" stroke="#64748b" stroke-width="1" stroke-linecap="round"/>`;
+  } else {
+    const pupila = (x) => `<ellipse cx="${x}" cy="39" rx="2.7" ry="2.4" fill="#fff"/><circle cx="${x + 0.8}" cy="39.3" r="1.5" fill="#1a120b"/>`;
+    const sobrancelhas = n.olhos === "sorriso"
+      ? `<path d="M51.5 34.5 Q55 33 58 34.5 M60.5 34.5 Q63.5 33 67 34.5" stroke="${sob}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      : `<path d="M51.5 33.5 L58.5 36 M60.5 36 L67 33.5" stroke="${sob}" stroke-width="2" stroke-linecap="round"/>`;
+    olhos = sobrancelhas + pupila(55) + pupila(63.5);
+    if (n.oculos === "redondo") {
+      olhos += `<circle cx="55" cy="39" r="4.2" fill="#93c5fd" fill-opacity=".18" stroke="#e5e7eb" stroke-width=".8"/>
+                <circle cx="63.8" cy="39" r="4.2" fill="#93c5fd" fill-opacity=".18" stroke="#e5e7eb" stroke-width=".8"/>
+                <path d="M59.2 39 L59.6 39 M50.8 38.5 L33 35" stroke="#e5e7eb" stroke-width=".8"/>`;
+    }
+  }
+
+  let boca = "";
+  if (n.mascara) {
+    boca = `<path d="M33 40 Q50 45 68 38 Q68 47 50 61 Q35 50 33 40 Z" fill="#111"/><path d="M36 44 Q50 48 66 42" stroke="#2a2a2a" stroke-width="1" fill="none"/>`;
+  } else if (n.boca === "risada") {
+    boca = `<path d="M54 47 Q60 53 66 46 Z" fill="#fff" stroke="#5a2a0a" stroke-width="1"/>`;
+  } else if (n.boca === "sorriso") {
+    boca = `<path d="M55 48 Q60 51.5 66 47" stroke="#3b1f0a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  } else {
+    boca = `<path d="M56 49.5 Q60 47.5 65 49.5" stroke="#3b1f0a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  }
+
+  const barba = n.barba
+    ? `<path d="M35 44 Q37 61 50 64 Q63 61 65 44 Q61 51 57 50 Q50 55 43 50 Q39 51 35 44 Z" fill="#4f8f2a"/>
+       <path d="M39 52 L42 57 M45 55 L47 61 M53 56 L54 62 M59 53 L61 58" stroke="#3a6e1e" stroke-width="1"/>
+       <path d="M53 46.5 Q58 44 64 46 Q59 48.5 53 46.5 Z" fill="#4f8f2a"/>`
+    : "";
+
+  const gorro = n.gorro
+    ? `<path d="M30 33 Q29 13 50 13 Q71 13 70 33 Z" fill="#121212"/><rect x="29" y="28" width="42" height="7" rx="3" fill="#1c1c1c"/>
+       <path d="M53 31.5 L54.5 29 L56 31 L57.5 29 L59 31.5 Z" fill="#d4a72c"/>`
+    : "";
+
+  return gorro + olhos + boca + barba;
+}
+
+// ---------- Boneco completo ----------
+function bonecoSVG(n) {
+  const pele = n.pele, pele2 = tom(pele, -0.18);
+  const largura = n.musculoso ? 11 : 9;
+  const mangaCor = n.jaqueta || n.camisa;
+
+  const braco = (classe, x, frente) => {
+    const sombra = frente ? 0 : -0.25;
+    const manga = n.manga === "longa" ? 27 : n.manga === "curta" ? 11 : 0;
+    const cx = x + largura / 2;
+    let detalhes = "";
+    if (n.tatuagem) detalhes += `<path d="M${x + 2} 62 l${largura - 4} 3 l-${largura - 4} 3 l${largura - 4} 3 l-${largura - 4} 3 l${largura - 4} 3" stroke="${n.tatuagem}" stroke-width="1.3" fill="none"/><path d="M${x + 1.5} 77 h${largura - 3}" stroke="${n.tatuagem}" stroke-width="1.6"/>`;
+    if (n.sementes) detalhes += pontos([[x + 3, 63], [x + 7, 67], [x + 3.5, 72], [x + 7.5, 76], [x + 4, 81]], "#f6d27a", 0.7, 0.9);
+    if (n.detalheJaqueta) detalhes += `<rect x="${x}" y="80" width="${largura}" height="2" fill="${n.detalheJaqueta}"/><rect x="${x}" y="83" width="${largura}" height="1.4" fill="#111"/>`;
+    if (n.relogio && frente) detalhes += `<rect x="${x - 0.3}" y="83" width="${largura + 0.6}" height="3" rx="1" fill="#d4a72c"/>`;
+    return `
+    <g class="braco ${classe}">
+      <rect x="${x}" y="59" width="${largura}" height="28" rx="${largura / 2}" fill="${tom(pele, sombra)}"/>
+      ${manga ? `<rect x="${x - 0.4}" y="58.5" width="${largura + 0.8}" height="${manga}" rx="${largura / 2}" fill="${tom(mangaCor, sombra)}"/>` : ""}
+      ${detalhes}
+      <circle cx="${cx}" cy="90" r="${n.musculoso ? 6 : 5.2}" fill="${frente ? pele : pele2}"/>
+    </g>`;
+  };
+
+  const perna = (classe, x, frente) => {
+    const calca = tom(n.calca, frente ? 0 : -0.25);
+    const s = n.sapato;
+    const comprimento = n.shorts ? 13 : 26;
+    return `
+    <g class="perna ${classe}">
+      ${n.shorts ? `<rect x="${x}" y="100" width="9.5" height="20" rx="3.5" fill="${tom(pele, frente ? 0 : -0.25)}"/>` : ""}
+      <rect x="${x - 0.5}" y="93" width="10.5" height="${comprimento}" rx="3.5" fill="${calca}"/>
+      ${s.bota ? `<rect x="${x - 0.5}" y="112" width="11" height="9" rx="2" fill="${s.cor}"/>` : ""}
+      <rect x="${x - 1}" y="118.5" width="14.5" height="6.5" rx="3" fill="${s.cor}"/>
+      ${s.sola ? `<rect x="${x - 1}" y="123" width="14.5" height="2.2" rx="1" fill="${s.sola}"/>` : ""}
+    </g>`;
+  };
+
+  // Tronco e roupa
+  let roupa = `<rect x="36" y="56" width="28" height="40" rx="9" fill="${n.camisa}"/>`;
+  if (n.texto) {
+    roupa = `<path d="M38 57 Q50 64 62 57 L64 96 L36 96 Z" fill="${n.camisa}"/>
+             <text x="50" y="74" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="4.6" fill="#f5f5f5">${n.texto}</text>`;
+  }
+  if (n.estampa) {
+    roupa += `<rect x="43" y="66" width="14" height="12" fill="#38bdf8"/><rect x="43" y="73" width="14" height="5" fill="#f59e0b"/>
+              <path d="M45 74 L49 70 L55 70 L56 74 Z" fill="#ea580c"/><path d="M44 66 L46 62 L48 66" stroke="#16a34a" stroke-width="1.5" fill="none"/>
+              <text x="44" y="64.5" font-family="Arial" font-weight="700" font-size="2.6" fill="#1f2937">SURFING</text>`;
+  }
+  if (n.numero) {
+    roupa += `<rect x="52" y="62" width="10" height="7.5" rx="1" fill="#d97a3a" stroke="#7c3a10" stroke-width=".7"/>
+              <text x="57" y="68" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="5.4" fill="#1a1a1a">${n.numero}</text>
+              <path d="M50 58 L50 96" stroke="#b9561a" stroke-width="1"/>`;
+  }
+  if (n.distintivo) {
+    roupa += `<path d="M58 62 L61 61 L63.5 62.5 L63 66 L60.5 68 L58 66 Z" fill="#cbd5e1" stroke="#64748b" stroke-width=".6"/>
+              <rect x="39" y="62" width="9" height="2.6" rx=".6" fill="#e5e7eb"/>
+              <path d="M38 67 H48 M52 67 H62" stroke="#141c33" stroke-width="1"/>
+              <path d="M50 57 L50 86" stroke="#141c33" stroke-width=".9"/>`;
+  }
+  if (n.jaqueta) {
+    const j = n.jaqueta;
+    roupa += `<path d="M36 58 Q36 56 40 56 L46 56 L45 96 L36 96 Z" fill="${j}"/><path d="M64 58 Q64 56 60 56 L54 56 L55 96 L64 96 Z" fill="${j}"/>
+              <rect x="37.5" y="66" width="6" height="5" rx="1" fill="${tom(j, -0.3)}"/><rect x="56.5" y="66" width="6" height="5" rx="1" fill="${tom(j, -0.3)}"/>
+              ${n.detalheJaqueta ? `<path d="M46 56 L45 96 M54 56 L55 96" stroke="${n.detalheJaqueta}" stroke-width="1.2"/>
+              <text x="40.5" y="80" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="4" fill="${n.detalheJaqueta}">S</text>
+              <text x="59.5" y="80" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="4" fill="${n.detalheJaqueta}">K</text>
+              <rect x="36" y="92" width="28" height="4" fill="#111"/><rect x="36" y="93" width="28" height="1.2" fill="${n.detalheJaqueta}"/>` : ""}`;
+  }
+  if (n.colete) {
+    roupa += `<path d="M35 56 L46 56 L44 92 L35 92 Z" fill="${n.colete}"/><path d="M65 56 L54 56 L56 92 L65 92 Z" fill="${n.colete}"/>
+              <path d="M46 57 L44 70 M54 57 L56 70" stroke="#d4d4d8" stroke-width=".7"/>`;
+  }
+  if (n.coleteTatico) {
+    roupa += `<rect x="36" y="59" width="28" height="29" rx="3" fill="#0d0d0d"/>
+              <rect x="40" y="62" width="14" height="5" rx="1" fill="#2a2a2a"/>
+              ${[37.5, 44, 50.5, 57].map(x => `<rect x="${x}" y="75" width="5.5" height="9" rx="1" fill="#1c1c1c" stroke="#333" stroke-width=".5"/>`).join("")}
+              <rect x="59" y="61" width="3" height="7" rx=".6" fill="#262626"/>`;
+  }
+  if (n.cinto || n.coleteTatico || n.distintivo) {
+    roupa += `<rect x="36" y="87" width="28" height="4.5" fill="#0f0f0f"/><rect x="48" y="87.3" width="4" height="3.9" rx=".6" fill="#3a3a3a"/>
+              ${n.cinto ? `<rect x="37" y="85" width="5" height="8" rx="1" fill="#1a1a1a"/><rect x="58" y="85" width="5" height="8" rx="1" fill="#1a1a1a"/>` : ""}`;
+  }
+  if (n.corrente) {
+    const c = n.corrente === "ouro" ? "#e0b13a" : "#d4d4d8";
+    roupa += `<path d="M42 57 Q50 69 58 57" stroke="${c}" stroke-width="1.4" fill="none" stroke-dasharray="1.2 .6"/>`;
+  }
+
+  const cabeca = (CABECAS[n.cabeca] || CABECAS.laranja)();
+
+  return `
+<svg class="ninja" viewBox="0 0 100 132" aria-hidden="true">
+  <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
+  <g class="corpo">
+    ${perna("perna-tras", 40, false)}
+    ${braco("braco-tras", 33.5 - (largura - 9), false)}
+    ${roupa}
+    ${perna("perna-frente", 51, true)}
+    <rect x="46" y="51" width="8" height="8" fill="${pele2}"/>
+    ${cabeca}
+    ${rosto(n)}
+    ${braco("braco-frente", 57, true)}
+  </g>
+</svg>`;
+}
