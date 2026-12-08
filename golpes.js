@@ -54,7 +54,7 @@ const GOLPES = {
   ],
   Laranja: [
     { id: "casca", nome: "Casca Reforçada", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
-      efeitos: [{ efeito: "escudo", turnos: 2, v: 20 }] },
+      efeitos: [{ efeito: "escudo", turnos: 2, v: 20, estilo: "laranja" }] },
     { id: "gomos", nome: "Lançamento de Gomos", icone: "🍊", dano: 18, tipo: "distancia", proj: { emoji: "🍊", qtd: 3 },
       efeitos: [{ efeito: "sangramento", turnos: 2 }] },
     { id: "vitamina", nome: "Vitamina C", icone: "💊", dano: 0, tipo: "suporte", alvoTipo: "proprio", cura: 18 },
@@ -73,7 +73,7 @@ const GOLPES = {
   Abacate: [
     { id: "oleo", nome: "Óleo Natural", icone: "🫒", dano: 0, tipo: "suporte", alvoTipo: "aliado", cura: 20 },
     { id: "cascagrossa", nome: "Casca Grossa", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "aliado",
-      efeitos: [{ efeito: "escudo", turnos: 2, v: 25 }] },
+      efeitos: [{ efeito: "escudo", turnos: 2, v: 25, estilo: "abacate" }] },
     { id: "esmagadora", nome: "Semente Esmagadora", icone: "🥑", dano: 24, tipo: "corpo", seq: ["queda"],
       efeitos: [{ efeito: "defesaBaixa", turnos: 2, v: 20 }] },
     { id: "regeneracao", nome: "Regeneração Total", icone: "💚", dano: 0, ultimate: true, tipo: "suporte", alvoTipo: "aliado", cura: 30, remove: "um" },
@@ -102,7 +102,7 @@ const GOLPES = {
     { id: "polpa", nome: "Arremesso de Polpa", icone: "🍅", dano: 18, tipo: "distancia", proj: { emoji: "🍅", qtd: 1 },
       efeitos: [{ efeito: "imprecisao", turnos: 2, v: 20 }] },
     { id: "pele", nome: "Pele Resistente", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
-      efeitos: [{ efeito: "escudo", turnos: 2, v: 25 }] },
+      efeitos: [{ efeito: "escudo", turnos: 2, v: 25, estilo: "tomate" }] },
     { id: "regenera", nome: "Regeneração Natural", icone: "💚", dano: 0, tipo: "suporte", alvoTipo: "proprio", cura: 18, remove: "sangramento" },
     { id: "molho", nome: "Chuvada de Molho", icone: "🥫", dano: 30, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#dc2626", qtd: 3 }, fx: "explosao",
       efeitos: [{ efeito: "lentidao", turnos: 2 }] },

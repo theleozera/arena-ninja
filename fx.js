@@ -1,0 +1,409 @@
+"use strict";
+// Efeitos visuais dos poderes: objetos desenhados (limão, gomos, milho...), respingos, fogo,
+// gás, explosões, armas na mão, auras e os efeitos de status aparecendo no corpo.
+
+// ---------- Degradês usados pelos desenhos (um só lugar, para não repetir ids) ----------
+document.body.insertAdjacentHTML("afterbegin", `
+<svg class="defs-globais" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <radialGradient id="g-limao" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fef9c3"/><stop offset=".45" stop-color="#facc15"/><stop offset="1" stop-color="#a16207"/></radialGradient>
+    <radialGradient id="g-tomate" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fca5a5"/><stop offset=".45" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient>
+    <radialGradient id="g-mirtilo" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#a5b4fc"/><stop offset=".45" stop-color="#4338ca"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient>
+    <radialGradient id="g-orbe" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#e9d5ff"/><stop offset=".6" stop-color="#9333ea"/><stop offset="1" stop-color="#3b0764" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="g-semente-preta" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#57534e"/><stop offset="1" stop-color="#0c0a09"/></radialGradient>
+    <radialGradient id="g-seiva" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+    <radialGradient id="g-caroco" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#d6a35c"/><stop offset=".5" stop-color="#92400e"/><stop offset="1" stop-color="#451a03"/></radialGradient>
+    <radialGradient id="g-nevoa" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bfdbfe" stop-opacity=".9"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-chama" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde047"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626" stop-opacity=".85"/></linearGradient>
+  </defs>
+</svg>`);
+
+// ---------- Desenhos ----------
+const ARTE = {
+  gota: (cor = "#fde047") => `<svg viewBox="0 0 20 28"><path d="M10 1 Q18 14 18 19 A8 8 0 0 1 2 19 Q2 14 10 1Z" fill="${cor}" fill-opacity=".9"/><ellipse cx="7" cy="18" rx="2" ry="3.2" fill="#fff" opacity=".6"/></svg>`,
+  limao: () => `<svg viewBox="0 0 44 32"><path d="M2 16 Q2 12 6 11 Q14 3 24 4 Q36 5 40 12 Q44 16 40 20 Q36 27 24 28 Q12 29 6 21 Q2 20 2 16Z" fill="url(#g-limao)"/><ellipse cx="18" cy="10" rx="8" ry="2.6" fill="#fff" opacity=".5"/><g fill="#a16207" opacity=".35"><circle cx="28" cy="18" r=".9"/><circle cx="22" cy="22" r=".9"/><circle cx="33" cy="13" r=".9"/><circle cx="14" cy="18" r=".9"/></g></svg>`,
+  fatiaLimao: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#eab308"/><circle cx="20" cy="20" r="15.6" fill="#fefce8"/><circle cx="20" cy="20" r="14" fill="#fde047"/>${Array.from({ length: 8 }, (_, i) => `<path d="M20 20 L${20 + 14 * Math.cos(i * Math.PI / 4)} ${20 + 14 * Math.sin(i * Math.PI / 4)}" stroke="#fefce8" stroke-width="1.6"/>`).join("")}<circle cx="20" cy="20" r="2.2" fill="#fefce8"/></svg>`,
+  gomo: (cor = "#fb923c", claro = "#fed7aa") => `<svg viewBox="0 0 40 30"><path d="M1 27 Q20 -10 39 27 Q20 24 1 27Z" fill="${cor}"/><path d="M5 25 Q20 -3 35 25 Q20 22 5 25Z" fill="${claro}" opacity=".75"/><path d="M12 20 Q16 11 20 8 M20 8 Q24 11 28 20" stroke="#fff" stroke-opacity=".55" stroke-width="1" fill="none"/></svg>`,
+  grao: () => `<svg viewBox="0 0 20 22"><path d="M3 5 Q10 0 17 5 L15 17 Q10 22 5 17Z" fill="#facc15" stroke="#ca8a04" stroke-width=".8"/><path d="M5 6 Q10 3 15 6 L14 9 Q10 7 6 9Z" fill="#fef9c3"/></svg>`,
+  pipoca: () => `<svg viewBox="0 0 30 28"><g fill="#fffbeb" stroke="#fcd34d" stroke-width=".8"><circle cx="10" cy="12" r="7"/><circle cx="19" cy="9" r="7"/><circle cx="15" cy="18" r="7"/><circle cx="23" cy="17" r="5"/></g><path d="M12 21 Q15 25 19 21" fill="#f59e0b"/></svg>`,
+  espiga: () => {
+    let graos = "";
+    for (let y = 8; y < 48; y += 4.2) for (let x = 6; x < 19; x += 4.2) graos += `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="1.7" fill="#fde047" stroke="#ca8a04" stroke-width=".5"/>`;
+    return `<svg viewBox="0 0 24 62"><path d="M4 50 Q0 30 4 10 Q12 -3 20 10 Q24 30 20 50 Z" fill="#eab308"/>${graos}<path d="M3 38 Q-3 54 9 61 Q6 50 10 42Z" fill="#65a30d"/><path d="M21 38 Q27 54 15 61 Q18 50 14 42Z" fill="#4d7c0f"/></svg>`;
+  },
+  tomate: () => `<svg viewBox="0 0 40 38"><circle cx="20" cy="21" r="16" fill="url(#g-tomate)"/><ellipse cx="13" cy="15" rx="5" ry="3" fill="#fff" opacity=".45"/><path d="M20 5 l3 4 5-1 -3 4 3 4 -5-1 -3 4 -3-4 -5 1 3-4 -3-4 5 1Z" fill="#15803d"/></svg>`,
+  mirtilo: () => `<svg viewBox="0 0 30 30"><circle cx="15" cy="16" r="12" fill="url(#g-mirtilo)"/><path d="M11 5 l4 3 4-3 -1 4 3 2 -4 0 -2 3 -2-3 -4 0 3-2Z" fill="#1e1b4b"/><ellipse cx="10" cy="13" rx="3.5" ry="2" fill="#e0e7ff" opacity=".45"/></svg>`,
+  orbe: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#g-orbe)"/><path d="M9 21 Q20 7 31 19 Q22 31 13 23" stroke="#f5f3ff" stroke-width="2" fill="none" opacity=".75"/><path d="M14 13 Q24 12 27 22" stroke="#c4b5fd" stroke-width="1.4" fill="none" opacity=".8"/></svg>`,
+  nevoa: () => `<svg viewBox="0 0 60 40"><ellipse cx="20" cy="22" rx="18" ry="13" fill="url(#g-nevoa)"/><ellipse cx="38" cy="18" rx="20" ry="15" fill="url(#g-nevoa)"/><ellipse cx="30" cy="27" rx="22" ry="11" fill="url(#g-nevoa)"/></svg>`,
+  sementeMamao: () => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fde68a" opacity=".35"/><circle cx="10" cy="10" r="6" fill="url(#g-semente-preta)"/><circle cx="8" cy="8" r="1.7" fill="#fff" opacity=".85"/></svg>`,
+  seiva: () => `<svg viewBox="0 0 40 34"><path d="M6 18 Q4 6 16 5 Q24 1 32 8 Q40 14 34 24 Q30 32 20 30 Q8 32 6 18Z" fill="url(#g-seiva)"/><ellipse cx="15" cy="11" rx="5" ry="2.5" fill="#fff" opacity=".6"/><path d="M14 30 Q15 36 17 30" fill="#d97706"/></svg>`,
+  sementeMorango: () => `<svg viewBox="0 0 12 16"><path d="M6 1 Q11 8 10 11 A4 4 0 0 1 2 11 Q1 8 6 1Z" fill="#fde047" stroke="#ca8a04" stroke-width=".6"/></svg>`,
+  casca: () => `<svg viewBox="0 0 40 18"><path d="M2 13 Q20 -5 38 11 Q20 3 2 13Z" fill="#ea580c" stroke="#fdba74" stroke-width="1.2"/><g fill="#c2410c" opacity=".6"><circle cx="14" cy="7" r=".8"/><circle cx="22" cy="5" r=".8"/><circle cx="29" cy="7" r=".8"/></g></svg>`,
+  cascaVerde: () => `<svg viewBox="0 0 40 18"><path d="M2 13 Q20 -5 38 11 Q20 3 2 13Z" fill="#365314" stroke="#65a30d" stroke-width="1.2"/><g fill="#1a2e05" opacity=".7"><circle cx="14" cy="7" r="1"/><circle cx="22" cy="5" r="1"/><circle cx="29" cy="7" r="1"/></g></svg>`,
+  folha: (cor = "#22c55e") => `<svg viewBox="0 0 24 24"><path d="M3 21 Q2 6 21 3 Q20 20 3 21Z" fill="${cor}"/><path d="M4 20 L18 6" stroke="#dcfce7" stroke-width="1"/></svg>`,
+  chama: () => `<svg viewBox="0 0 30 44"><path d="M15 2 Q22 14 26 22 Q30 34 22 40 Q15 45 8 40 Q0 33 5 22 Q8 28 11 27 Q8 16 15 2Z" fill="url(#g-chama)"/><path d="M15 20 Q20 28 19 34 Q17 40 15 40 Q11 40 11 34 Q11 28 15 20Z" fill="#fef9c3" opacity=".9"/></svg>`,
+  caroco: () => `<svg viewBox="0 0 30 32"><ellipse cx="15" cy="17" rx="12" ry="13" fill="url(#g-caroco)"/><ellipse cx="10" cy="11" rx="4" ry="2.5" fill="#fff" opacity=".3"/></svg>`,
+  pedacoMamao: () => `<svg viewBox="0 0 30 26"><path d="M3 20 L14 3 L27 18 Q15 26 3 20Z" fill="#f97316"/><path d="M7 18 L14 7 L23 17 Q15 22 7 18Z" fill="#fdba74"/><circle cx="14" cy="15" r="1.6" fill="#1c1917"/><circle cx="18" cy="17" r="1.4" fill="#1c1917"/></svg>`,
+  morango: () => `<svg viewBox="0 0 30 34"><path d="M3 12 Q15 5 27 12 Q29 24 15 33 Q1 24 3 12Z" fill="#e11d48"/><path d="M7 10 l4-7 4 5 4-5 4 7Z" fill="#16a34a"/><g fill="#fde047"><circle cx="10" cy="16" r=".9"/><circle cx="17" cy="15" r=".9"/><circle cx="22" cy="19" r=".9"/><circle cx="13" cy="22" r=".9"/><circle cx="18" cy="26" r=".9"/></g><ellipse cx="9" cy="14" rx="3" ry="1.6" fill="#fff" opacity=".35"/></svg>`,
+  vitamina: () => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#fb923c" stroke="#fed7aa" stroke-width="2"/><text x="15" y="21" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="16" fill="#fff">C</text></svg>`,
+  estilhaco: () => `<svg viewBox="0 0 20 20"><path d="M2 4 L18 2 L10 18Z" fill="#bfdbfe" stroke="#fff" stroke-width=".8" opacity=".9"/></svg>`,
+  pedra: () => `<svg viewBox="0 0 20 16"><path d="M2 10 L6 3 L14 2 L19 8 L15 15 L5 14Z" fill="#57534e" stroke="#292524" stroke-width=".8"/></svg>`,
+  mancha: cor => `<svg viewBox="0 0 60 60"><path d="M30 6 Q36 18 45 11 Q42 23 54 26 Q42 32 49 43 Q38 38 32 52 Q28 40 17 47 Q20 36 7 32 Q18 26 11 15 Q22 20 30 6Z" fill="${cor}"/><path d="M33 50 Q34 58 36 50" fill="${cor}"/></svg>`,
+};
+
+// ---------- Utilidades de posição ----------
+function pontoNoPalco(ref, fx, fy) {
+  const rP = $("#lutadores").getBoundingClientRect();
+  const r = ref.getBoundingClientRect();
+  return { x: r.left - rP.left + r.width * fx, y: r.top - rP.top + r.height * fy, w: r.width, h: r.height };
+}
+const sortear = (a, b) => a + Math.random() * (b - a);
+const unidade = () => Math.max(16, $("#palco").getBoundingClientRect().width * 0.02); // tamanho base dos objetos
+
+function criarNoPalco(classe, html, x, y, z) {
+  const el = document.createElement("div");
+  el.className = classe;
+  el.innerHTML = html;
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  if (z) el.style.zIndex = z;
+  $("#lutadores").appendChild(el);
+  return el;
+}
+
+// Solta pedaços (gotas, sementes, chamas...) que voam e caem a partir de um ponto do alvo.
+function emitir(ref, o) {
+  const { fx = 0.5, fy = 0.45, qtd = 8, arte, alcance = 80, gravidade = 50, dur = 800, dir = 1,
+          angulos = [-180, 180], tam = [0.6, 1.1], giro = 360, z = 998, orientar = false } = o;
+  const p = pontoNoPalco(ref, fx, fy);
+  const u = unidade();
+  for (let i = 0; i < qtd; i++) {
+    const ang = (sortear(angulos[0], angulos[1]) * Math.PI) / 180;
+    const dist = alcance * sortear(0.45, 1.1);
+    const vx = Math.cos(ang) * dist * dir, vy = Math.sin(ang) * dist;
+    const s = sortear(tam[0], tam[1]);
+    const el = criarNoPalco("pedaco", arte(), p.x, p.y, z);
+    el.style.width = `${u * s}px`;
+    const rot0 = orientar ? (Math.atan2(vy, vx) * 180) / Math.PI - 90 + 180 : sortear(0, 360);
+    const rot1 = orientar ? rot0 : rot0 + sortear(-giro, giro);
+    el.animate(
+      [
+        { transform: `translate(-50%,-50%) rotate(${rot0}deg) scale(.4)`, opacity: 1 },
+        { transform: `translate(calc(-50% + ${vx * 0.6}px), calc(-50% + ${vy * 0.6 - gravidade * 0.1}px)) rotate(${(rot0 + rot1) / 2}deg) scale(1)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(calc(-50% + ${vx}px), calc(-50% + ${vy + gravidade}px)) rotate(${rot1}deg) scale(.85)`, opacity: 0 },
+      ],
+      { duration: dur * sortear(0.8, 1.2), easing: "cubic-bezier(.15,.7,.4,1)" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// mancha que gruda no alvo e escorre
+function mancha(ref, cor, tam = 1) {
+  const p = pontoNoPalco(ref, sortear(0.4, 0.6), sortear(0.3, 0.45));
+  const el = criarNoPalco("mancha", ARTE.mancha(cor), p.x, p.y, 996);
+  el.style.width = `${p.w * 0.75 * tam}px`;
+  el.animate(
+    [
+      { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0.95 },
+      { transform: "translate(-50%,-50%) scale(1.05) rotate(8deg)", opacity: 0.95, offset: 0.12 },
+      { transform: "translate(-50%,-42%) scale(1) rotate(8deg)", opacity: 0.85, offset: 0.6 },
+      { transform: "translate(-50%,-30%) scale(.95) rotate(8deg)", opacity: 0 },
+    ],
+    { duration: 1500, easing: "ease-out" }
+  ).finished.then(() => el.remove());
+}
+
+function respingo(ref, cor, { qtd = 12, dir = 1, alcance = 75, comMancha = true, tam = 1 } = {}) {
+  emitir(ref, { qtd, dir, alcance: alcance * tam, gravidade: 60, angulos: [-150, 60], tam: [0.35 * tam, 0.75 * tam], arte: () => ARTE.gota(cor), orientar: true, dur: 750 });
+  if (comMancha) mancha(ref, cor, tam);
+}
+
+function fumaca(ref, cor = "#9ca3af", qtd = 6, fy = 0.35, subir = 70) {
+  const p = pontoNoPalco(ref, 0.5, fy);
+  for (let i = 0; i < qtd; i++) {
+    const el = criarNoPalco("fumaca", "", p.x + sortear(-p.w * 0.3, p.w * 0.3), p.y + sortear(-10, 10), 995);
+    el.style.setProperty("--c", cor);
+    const t = sortear(0.6, 1.2) * p.w * 0.45;
+    el.style.width = el.style.height = `${t}px`;
+    el.animate(
+      [
+        { transform: "translate(-50%,-50%) scale(.4)", opacity: 0 },
+        { transform: "translate(-50%,-50%) scale(.9)", opacity: 0.75, offset: 0.2 },
+        { transform: `translate(calc(-50% + ${sortear(-20, 20)}px), calc(-50% - ${subir * sortear(0.6, 1.2)}px)) scale(1.6)`, opacity: 0 },
+      ],
+      { duration: sortear(900, 1400), delay: i * 60, easing: "ease-out", fill: "backwards" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+function onda(ref, cor, tam = 1, fy = 0.5) {
+  const p = pontoNoPalco(ref, 0.5, fy);
+  const el = criarNoPalco("onda", "", p.x, p.y, 994);
+  el.style.setProperty("--c", cor);
+  el.style.width = el.style.height = `${p.w * 1.6 * tam}px`;
+  el.animate([{ transform: "translate(-50%,-50%) scale(.1)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }],
+    { duration: 520, easing: "cubic-bezier(.2,.8,.3,1)" }).finished.then(() => el.remove());
+}
+
+function explosaoFogo(ref, dir, tam = 1) {
+  onda(ref, "#f97316", tam);
+  emitir(ref, { qtd: Math.round(10 * tam), dir, alcance: 70 * tam, gravidade: -50, tam: [0.6 * tam, 1.3 * tam], arte: ARTE.chama, giro: 40, dur: 700 });
+  fumaca(ref, "#57534e", Math.round(4 * tam), 0.3);
+  clarao("rgba(253, 186, 116, .35)");
+}
+
+// nuvem de gás/névoa que envolve o alvo
+function nuvem(ref, cor, dur = 1300, tam = 1) {
+  const p = pontoNoPalco(ref, 0.5, 0.42);
+  for (let i = 0; i < 7; i++) {
+    const el = criarNoPalco("nuvem", "", p.x + sortear(-p.w * 0.45, p.w * 0.45), p.y + sortear(-p.h * 0.3, p.h * 0.3), 997);
+    el.style.setProperty("--c", cor);
+    const t = p.w * sortear(0.6, 1) * tam;
+    el.style.width = el.style.height = `${t}px`;
+    el.animate(
+      [
+        { transform: "translate(-50%,-50%) scale(.2)", opacity: 0 },
+        { transform: "translate(-50%,-50%) scale(1)", opacity: 0.8, offset: 0.25 },
+        { transform: `translate(calc(-50% + ${sortear(-15, 15)}px), calc(-50% - 12px)) scale(1.35)`, opacity: 0 },
+      ],
+      { duration: dur * sortear(0.85, 1.15), delay: i * 50, easing: "ease-out", fill: "backwards" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// redemoinho de vento em volta do alvo
+function redemoinho(ref, cor) {
+  const p = pontoNoPalco(ref, 0.5, 0.5);
+  for (let i = 0; i < 3; i++) {
+    const el = criarNoPalco("redemoinho", "", p.x, p.y - i * p.h * 0.18, 998);
+    el.style.setProperty("--c", cor);
+    el.style.width = `${p.w * (1.5 - i * 0.2)}px`;
+    el.style.height = `${p.w * 0.45}px`;
+    el.animate(
+      [{ transform: "translate(-50%,-50%) rotate(0deg) scale(.4)", opacity: 0 },
+       { transform: "translate(-50%,-50%) rotate(260deg) scale(1)", opacity: 1, offset: 0.4 },
+       { transform: "translate(-50%,-60%) rotate(620deg) scale(1.1)", opacity: 0 }],
+      { duration: 850, delay: i * 70, easing: "ease-out", fill: "backwards" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// rachadura no chão e poeira
+function rachadura(ref) {
+  const p = pontoNoPalco(ref, 0.5, 0.98);
+  const el = criarNoPalco("rachadura", `<svg viewBox="0 0 120 30"><path d="M60 15 L40 8 L22 12 L6 6 M40 8 L34 22 M60 15 L82 6 L96 14 L116 9 M82 6 L88 24 M60 15 L58 28" stroke="#0c0a09" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`, p.x, p.y, 1);
+  el.style.width = `${p.w * 2}px`;
+  el.animate([{ opacity: 0, clipPath: "inset(0 50% 0 50%)" }, { opacity: 1, clipPath: "inset(0 0 0 0)", offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 1500 }).finished.then(() => el.remove());
+  emitir(ref, { fy: 0.95, qtd: 8, alcance: 60, gravidade: 30, angulos: [-170, -10], tam: [0.3, 0.6], arte: ARTE.pedra, dur: 700 });
+  fumaca(ref, "#a8a29e", 5, 0.92, 30);
+}
+
+// folhas subindo em espiral (cura)
+function folhasEspiral(ref, cor = "#22c55e") {
+  const p = pontoNoPalco(ref, 0.5, 0.95);
+  const u = unidade();
+  for (let i = 0; i < 9; i++) {
+    const el = criarNoPalco("pedaco", ARTE.folha(cor), p.x, p.y, 999);
+    el.style.width = `${u * 0.7}px`;
+    const lado = i % 2 ? 1 : -1;
+    el.animate(
+      [
+        { transform: `translate(-50%,-50%) translate(${lado * p.w * 0.5}px, 0) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(-50%,-50%) translate(${-lado * p.w * 0.5}px, ${-p.h * 0.35}px) rotate(180deg)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(-50%,-50%) translate(${lado * p.w * 0.4}px, ${-p.h * 0.75}px) rotate(320deg)`, opacity: 1, offset: 0.75 },
+        { transform: `translate(-50%,-50%) translate(0, ${-p.h * 1.05}px) rotate(420deg)`, opacity: 0 },
+      ],
+      { duration: 1300, delay: i * 70, easing: "ease-in-out", fill: "backwards" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// coluna de luz subindo do chão
+function colunaLuz(ref, cor) {
+  const p = pontoNoPalco(ref, 0.5, 1);
+  const el = criarNoPalco("coluna-luz", "", p.x, p.y, 993);
+  el.style.setProperty("--c", cor);
+  el.style.width = `${p.w * 1.1}px`;
+  el.style.height = `${p.h * 1.4}px`;
+  el.animate([{ opacity: 0, transform: "translate(-50%,-100%) scaleX(.2)" }, { opacity: 1, transform: "translate(-50%,-100%) scaleX(1)", offset: 0.3 }, { opacity: 0, transform: "translate(-50%,-100%) scaleX(1.2)" }],
+    { duration: 1100, easing: "ease-out" }).finished.then(() => el.remove());
+}
+
+// riscos de velocidade atrás do lutador
+function linhasVelocidade(ref, dir) {
+  const p = pontoNoPalco(ref, 0.5, 0.5);
+  for (let i = 0; i < 7; i++) {
+    const el = criarNoPalco("risco", "", p.x - dir * p.w * 0.3, p.y + sortear(-p.h * 0.4, p.h * 0.4), 997);
+    el.style.width = `${p.w * sortear(0.6, 1.3)}px`;
+    el.animate([{ transform: "translate(-50%,-50%) translateX(0)", opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: `translate(-50%,-50%) translateX(${-dir * p.w * 1.2}px)`, opacity: 0 }],
+      { duration: 420, delay: i * 50, easing: "ease-out", fill: "backwards" }).finished.then(() => el.remove());
+  }
+}
+
+// pedaços voando até o alvo e formando o escudo
+function cascasEnvolvendo(ref, arte) {
+  const p = pontoNoPalco(ref, 0.5, 0.5);
+  const u = unidade();
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2;
+    const el = criarNoPalco("pedaco", arte(), p.x, p.y, 999);
+    el.style.width = `${u * 1.1}px`;
+    const r0 = p.w * 1.6, r1 = p.w * 0.55;
+    el.animate(
+      [
+        { transform: `translate(-50%,-50%) translate(${Math.cos(ang) * r0}px, ${Math.sin(ang) * r0}px) rotate(${ang * 57}deg)`, opacity: 0 },
+        { transform: `translate(-50%,-50%) translate(${Math.cos(ang + 1) * r1}px, ${Math.sin(ang + 1) * r1 * 1.3}px) rotate(${ang * 57 + 200}deg)`, opacity: 1, offset: 0.7 },
+        { transform: `translate(-50%,-50%) translate(${Math.cos(ang + 1.3) * r1}px, ${Math.sin(ang + 1.3) * r1 * 1.3}px) rotate(${ang * 57 + 240}deg) scale(.6)`, opacity: 0 },
+      ],
+      { duration: 900, delay: i * 40, easing: "cubic-bezier(.3,.7,.4,1)", fill: "backwards" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// ---------- Armas na mão (desenhadas dentro do braço da frente, giram junto com ele) ----------
+const ARMAS = {
+  espiga: () => `<g transform="translate(55 86) scale(.55)">${ARTE.espiga().replace(/<\/?svg[^>]*>/g, "")}</g>`,
+  caroco: () => `<g transform="translate(55 84) scale(.5)">${ARTE.caroco().replace(/<\/?svg[^>]*>/g, "")}</g>`,
+  punhoFogo: () => {
+    const chama = ARTE.chama().replace(/<\/?svg[^>]*>/g, "");
+    return `<g class="arma-tremula"><circle cx="62" cy="91" r="13" fill="#f97316" opacity=".35"/><circle cx="62" cy="91" r="8" fill="#fde047" opacity=".35"/>
+      <g transform="translate(47 70) rotate(-8 15 44) scale(1)">${chama}</g><g transform="translate(55 76) rotate(18 15 44) scale(.75)">${chama}</g><g transform="translate(50 82) rotate(-30 15 44) scale(.6)">${chama}</g></g>`;
+  },
+  maoAcida: () => `<g class="arma-tremula"><circle cx="62" cy="91" r="13" fill="#bef264" opacity=".35"/><circle cx="62" cy="91" r="8" fill="#ecfccb" opacity=".45"/><path d="M59 100 Q60.5 107 62 100 M65 99 Q66 104 67 99" fill="#a3e635"/></g>`,
+};
+
+function colocarArma(atk, nome) {
+  if (!ARMAS[nome]) return () => {};
+  const braco = figuraDe(atk).querySelector(".braco-frente");
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("class", "arma");
+  g.innerHTML = ARMAS[nome]();
+  braco.appendChild(g);
+  return () => g.remove();
+}
+
+// Começa os visuais de um golpe no atacante (aura e arma). Devolve a função que limpa tudo.
+function fxComecar(atk, golpe) {
+  const v = VISUAIS[golpe.id] || {};
+  const fig = figuraDe(atk);
+  const limpar = [];
+  if (v.aura) {
+    fig.classList.add(`aura-${v.aura}`);
+    limpar.push(() => fig.classList.remove(`aura-${v.aura}`));
+  }
+  if (v.arma) limpar.push(colocarArma(atk, v.arma));
+  return () => limpar.forEach(f => f());
+}
+
+// ---------- Visual de cada golpe ----------
+// proj: objeto arremessado (arte, qtd, tam, giro, modo arco/jato/chuva, intervalo, aoChegar)
+// impacto(figuraDoAlvo, dir): o que acontece quando acerta
+// suporte(figuraDeQuemUsa, figuraDoAlvo, dir): visual de cura/escudo/buff
+// aura: classe no atacante durante o golpe (fogo, acido, sol, roxo, calor, velocidade, verde)
+// arma: objeto na mão (espiga, caroco, punhoFogo, maoAcida); rastro: fumaça enquanto corre
+const VISUAIS = {
+  // ----- Limão -----
+  espirro: { arma: "maoAcida", proj: { arte: "gota", cor: "#fde047", qtd: 16, tam: 0.45, modo: "jato", intervalo: 22, orientar: true },
+    impacto: (f, d) => { respingo(f, "#fde047", { dir: d, qtd: 14 }); fumaca(f, "#ecfccb", 4); } },
+  acidez: { arma: "maoAcida", aura: "acido",
+    impacto: (f, d) => { corte(f, d, "#bef264"); respingo(f, "#a3e635", { dir: d, qtd: 12 }); fumaca(f, "#d9f99d", 5); } },
+  rajada: { aura: "acido", proj: { arte: "fatiaLimao", qtd: 5, tam: 0.8, giro: 900 },
+    impacto: (f, d) => { redemoinho(f, "#bef264"); respingo(f, "#d9f99d", { dir: d, qtd: 10, comMancha: false }); emitir(f, { qtd: 4, dir: d, arte: ARTE.fatiaLimao, tam: [0.5, 0.8], alcance: 90 }); } },
+  explosao: { aura: "acido",
+    impacto: (f, d) => { onda(f, "#fde047", 1.5); emitir(f, { qtd: 6, dir: d, arte: ARTE.limao, alcance: 120, tam: [0.8, 1.2] }); emitir(f, { qtd: 6, dir: d, arte: ARTE.fatiaLimao, alcance: 110 }); respingo(f, "#fde047", { dir: d, qtd: 20, tam: 1.4 }); clarao("rgba(254, 240, 138, .5)"); } },
+
+  // ----- Laranja -----
+  casca: { suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.casca); brilho(fB, "#fb923c"); } },
+  gomos: { proj: { arte: "gomo", qtd: 3, tam: 1, giro: 720 },
+    impacto: (f, d) => { respingo(f, "#fb923c", { dir: d, qtd: 12 }); } },
+  vitamina: { aura: "sol",
+    suporte: (fA, fB) => { emitir(fB, { fy: 0.9, qtd: 8, arte: ARTE.vitamina, gravidade: -90, alcance: 40, angulos: [-150, -30], giro: 30, dur: 1200, tam: [0.5, 0.8] }); brilho(fB, "#fb923c"); } },
+  supercitrico: { aura: "sol",
+    impacto: (f, d) => { onda(f, "#fb923c", 1.4); emitir(f, { qtd: 10, dir: d, arte: ARTE.gomo, alcance: 120, tam: [0.7, 1.1] }); respingo(f, "#fb923c", { dir: d, qtd: 18, tam: 1.3 }); clarao("rgba(253, 186, 116, .45)"); } },
+
+  // ----- Milho -----
+  graos: { proj: { arte: "grao", qtd: 12, tam: 0.42, modo: "jato", intervalo: 38, giro: 540 },
+    impacto: (f, d) => { emitir(f, { qtd: 8, dir: d, arte: ARTE.grao, alcance: 60, tam: [0.3, 0.5] }); } },
+  espiga: { arma: "espiga",
+    impacto: (f, d) => { onda(f, "#facc15", 1); emitir(f, { qtd: 12, dir: d, arte: ARTE.grao, alcance: 80, tam: [0.3, 0.55] }); } },
+  barragem: { proj: { arte: "espiga", qtd: 1, tam: 1.3, modo: "chuva", giro: 220 },
+    impacto: (f, d) => { onda(f, "#facc15", 0.9, 0.95); emitir(f, { fy: 0.6, qtd: 12, dir: d, arte: ARTE.grao, alcance: 80, tam: [0.3, 0.55] }); fumaca(f, "#a8a29e", 4, 0.9, 30); } },
+  pipocada: { proj: { arte: "grao", qtd: 10, tam: 0.45, intervalo: 45, giro: 360,
+      aoChegar: f => emitir(f, { qtd: 2, arte: ARTE.pipoca, alcance: 40, tam: [0.6, 0.9], gravidade: 10 }) },
+    impacto: (f, d) => { emitir(f, { qtd: 16, dir: d, arte: ARTE.pipoca, alcance: 120, tam: [0.6, 1] }); onda(f, "#fef3c7", 1.2); clarao("rgba(255, 251, 235, .45)"); } },
+
+  // ----- Abacate -----
+  oleo: { proj: { arte: "gota", cor: "#bef264", qtd: 5, tam: 0.6, orientar: true },
+    suporte: (fA, fB) => { brilho(fB, "#d9f99d"); emitir(fB, { qtd: 8, arte: () => ARTE.gota("#d9f99d"), gravidade: 60, alcance: 30, angulos: [-160, -20], tam: [0.3, 0.5], dur: 1000 }); folhasEspiral(fB, "#65a30d"); } },
+  cascagrossa: { proj: { arte: "cascaVerde", qtd: 3, tam: 0.9, giro: 540 },
+    suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.cascaVerde); brilho(fB, "#65a30d"); } },
+  esmagadora: { arma: "caroco",
+    impacto: (f, d) => { rachadura(f); onda(f, "#92400e", 1.2, 0.9); emitir(f, { qtd: 3, dir: d, arte: ARTE.caroco, alcance: 70, tam: [0.4, 0.6] }); } },
+  regeneracao: { aura: "verde", proj: { arte: "folha", qtd: 6, tam: 0.6, giro: 360 },
+    suporte: (fA, fB) => { colunaLuz(fB, "#4ade80"); folhasEspiral(fB); brilho(fB, "#4ade80"); } },
+
+  // ----- Tangerina -----
+  rapido: { aura: "velocidade",
+    impacto: (f, d) => { onda(f, "#fdba74", 0.7); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.gota("#fed7aa"), alcance: 50, tam: [0.25, 0.4], orientar: true }); } },
+  cortante: { impacto: (f, d) => { corte(f, d, "#fdba74"); emitir(f, { qtd: 7, dir: d, arte: ARTE.casca, alcance: 100, tam: [0.6, 1], giro: 720 }); respingo(f, "#ef4444", { dir: d, qtd: 6, comMancha: false }); } },
+  aceleracao: { aura: "velocidade",
+    suporte: (fA, fB, d) => { linhasVelocidade(fB, d); fumaca(fB, "#d6d3d1", 4, 0.95, 20); brilho(fB, "#fde047"); } },
+  explosaogomos: { aura: "sol",
+    impacto: (f, d) => { onda(f, "#f97316", 1.5); emitir(f, { qtd: 14, dir: d, arte: () => ARTE.gomo("#f97316", "#fdba74"), alcance: 140, tam: [0.6, 1] }); respingo(f, "#f97316", { dir: d, qtd: 16, tam: 1.3 }); clarao("rgba(251, 146, 60, .45)"); } },
+
+  // ----- Berry King (mirtilo) -----
+  orbe: { proj: { arte: "orbe", qtd: 1, tam: 1.4, giro: 540, brilho: "#a855f7" },
+    impacto: (f, d) => { onda(f, "#a855f7", 1); nuvem(f, "#7c3aed", 1300); respingo(f, "#6d28d9", { dir: d, qtd: 8, comMancha: false }); } },
+  nevoa: { proj: { arte: "nevoa", qtd: 3, tam: 1.8, giro: 0, intervalo: 120 },
+    impacto: f => { nuvem(f, "#93c5fd", 1700, 1.2); } },
+  explosaomirtilo: { proj: { arte: "mirtilo", qtd: 2, tam: 0.9, giro: 540 },
+    impacto: (f, d) => { respingo(f, "#4338ca", { dir: d, qtd: 12 }); onda(f, "#818cf8", 1); emitir(f, { qtd: 3, dir: d, arte: ARTE.mirtilo, alcance: 60, tam: [0.4, 0.6] }); } },
+  antocianina: { aura: "roxo", proj: { arte: "orbe", qtd: 1, tam: 3, giro: 360, brilho: "#7c3aed" },
+    impacto: (f, d) => { onda(f, "#7c3aed", 1.8); nuvem(f, "#1e1b4b", 1600, 1.1); respingo(f, "#7c3aed", { dir: d, qtd: 14, comMancha: false }); clarao("rgba(167, 139, 250, .45)"); } },
+
+  // ----- Tomate -----
+  polpa: { proj: { arte: "tomate", qtd: 1, tam: 1.1, giro: 540 },
+    impacto: (f, d) => { respingo(f, "#dc2626", { dir: d, qtd: 18, tam: 1.2 }); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.gota("#fde68a"), alcance: 50, tam: [0.2, 0.3] }); } },
+  pele: { suporte: (fA, fB) => { brilho(fB, "#ef4444"); cascasEnvolvendo(fB, () => ARTE.gomo("#dc2626", "#fca5a5")); } },
+  regenera: { aura: "verde", suporte: (fA, fB) => { folhasEspiral(fB, "#16a34a"); brilho(fB, "#4ade80"); } },
+  molho: { proj: { arte: "gota", cor: "#b91c1c", qtd: 9, tam: 0.6, modo: "chuva", intervalo: 50, giro: 0 },
+    impacto: (f, d) => { respingo(f, "#b91c1c", { dir: d, qtd: 14, tam: 1.1 }); } },
+
+  // ----- Pimentão -----
+  picante: { arma: "punhoFogo", impacto: (f, d) => explosaoFogo(f, d, 0.7) },
+  investida: { aura: "calor", rastro: "fumaca",
+    impacto: (f, d) => { explosaoFogo(f, d, 0.6); onda(f, "#fca5a5", 1.2); fumaca(f, "#a8a29e", 4, 0.9, 20); } },
+  quebra: { arma: "punhoFogo",
+    impacto: (f, d) => { onda(f, "#e0f2fe", 1.2); emitir(f, { qtd: 12, dir: d, arte: ARTE.estilhaco, alcance: 100, tam: [0.4, 0.8], giro: 720 }); } },
+  furiapimentao: { aura: "fogo", rastro: "fogo", impacto: (f, d) => explosaoFogo(f, d, 1.5) },
+
+  // ----- Morango -----
+  semente: { impacto: (f, d) => { emitir(f, { qtd: 14, dir: d, arte: ARTE.sementeMorango, alcance: 80, tam: [0.25, 0.4], angulos: [-120, 60] }); respingo(f, "#e11d48", { dir: d, qtd: 8, comMancha: false }); } },
+  giro: { impacto: (f, d) => { redemoinho(f, "#fb7185"); onda(f, "#e11d48", 1); } },
+  geleia: { impacto: (f, d) => { geleia(f); respingo(f, "#be123c", { dir: d, qtd: 14, tam: 1.2 }); } },
+  furia: { aura: "fogo", rastro: "fogo",
+    impacto: (f, d) => { explosaoFogo(f, d, 1.3); emitir(f, { qtd: 8, dir: d, arte: ARTE.morango, alcance: 130, tam: [0.6, 1] }); geleia(f); } },
+
+  // ----- Mamão -----
+  sementes: { proj: { arte: "sementeMamao", qtd: 6, tam: 0.55, intervalo: 55, giro: 0 },
+    impacto: (f, d) => { respingo(f, "#fde68a", { dir: d, qtd: 8, comMancha: false }); nuvem(f, "#65a30d", 1100, 0.8); } },
+  digestao: { aura: "verde", suporte: (fA, fB) => { brilho(fB, "#facc15"); redemoinho(fB, "#bef264"); emitir(fB, { qtd: 8, arte: () => ARTE.gota("#d9f99d"), gravidade: -70, alcance: 30, angulos: [-150, -30], tam: [0.25, 0.4], dur: 1100 }); } },
+  seiva: { proj: { arte: "seiva", qtd: 1, tam: 1.4, giro: 200 },
+    impacto: (f, d) => { respingo(f, "#f59e0b", { dir: d, qtd: 10, tam: 1.2 }); } },
+  tropical: { aura: "sol",
+    impacto: (f, d) => { onda(f, "#f97316", 1.5); emitir(f, { qtd: 8, dir: d, arte: ARTE.pedacoMamao, alcance: 130, tam: [0.7, 1.1] }); emitir(f, { qtd: 6, dir: d, arte: () => ARTE.folha("#16a34a"), alcance: 110, tam: [0.6, 0.9] }); respingo(f, "#fb923c", { dir: d, qtd: 14, tam: 1.3 }); clarao("rgba(253, 186, 116, .45)"); } },
+};
+
+// ---------- Efeitos de status desenhados no corpo ----------
+function overlaysStatusHTML() {
+  // posições fixas (x%, y% a partir de baixo) das chamas, bolhas e gotas
+  const chamas = [[30, 8], [52, 14], [40, 26], [20, 34], [58, 40], [34, 50], [48, 60]];
+  const bolhas = [[30, 30], [55, 34], [42, 40], [62, 28], [36, 46], [50, 52]];
+  const gotas = [[34, 48], [56, 52], [44, 60], [62, 44]];
+  const estilo = (x, y, i) => `--i:${i};--x:${x}%;--y:${y}%`;
+  return `
+    <div class="fx-chamas">${chamas.map(([x, y], i) => `<span style="${estilo(x, y, i)}">${ARTE.chama()}</span>`).join("")}</div>
+    <div class="fx-bolhas">${bolhas.map(([x, y], i) => `<span style="${estilo(x, y, i)}"></span>`).join("")}</div>
+    <div class="fx-gotas">${gotas.map(([x, y], i) => `<span style="${estilo(x, y, i)}">${ARTE.gota("#dc2626")}</span>`).join("")}</div>
+    <div class="fx-cego"><span></span><span></span><span></span></div>`;
+}

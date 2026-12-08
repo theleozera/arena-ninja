@@ -160,7 +160,7 @@ function aplicarEfeito(p, e) {
     return false;
   }
   const v = e.efeito === "escudo" ? Math.min(REGRAS.escudoMax, e.v) : e.v;
-  p.efeitos[e.efeito] = { t: e.turnos, v };
+  p.efeitos[e.efeito] = { t: e.turnos, v, estilo: e.estilo };
   const d = EFEITOS[e.efeito];
   flutuar(p, `${d.icone} ${nomeEfeito(e.efeito, v).toUpperCase()}`, d.cor);
   return true;
@@ -502,6 +502,7 @@ async function executarGolpe(atk, alvo, golpe) {
     await esperar(500);
   }
 
+  const limparFx = fxComecar(atk, golpe);
   if (golpe.tipo === "suporte") await golpeSuporte(atk, alvo, golpe);
   else {
     const acertou = rolarAcerto(atk, golpe);
@@ -514,10 +515,23 @@ async function executarGolpe(atk, alvo, golpe) {
     if (penal) registrar(`${nomeCor(atk)} ficou ${penal}.`, atk.lado);
   }
 
+  limparFx();
   fA.classList.remove("furia");
   if (idLuta !== estado.id) return;
   await esperar(200);
   encerrarTurno(atk);
+}
+
+// fumaça ou fogo saindo dos pés enquanto corre
+function rastro(atk, golpe) {
+  const tipo = (VISUAIS[golpe.id] || {}).rastro;
+  if (!tipo) return () => {};
+  const fig = figuraDe(atk);
+  const timer = setInterval(() => {
+    if (tipo === "fogo") emitir(fig, { fy: 0.85, qtd: 2, arte: ARTE.chama, alcance: 18, gravidade: -30, angulos: [-120, -60], tam: [0.5, 0.9], dur: 500, giro: 20 });
+    fumaca(fig, tipo === "fogo" ? "#57534e" : "#a8a29e", 1, 0.95, 25);
+  }, 70);
+  return () => clearInterval(timer);
 }
 
 // corre até o alvo, bate e volta
@@ -544,7 +558,9 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
     ],
     { duration: golpe.empurra ? 360 : 460, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" }
   );
+  const pararRastro = rastro(atk, golpe);
   await ida.finished;
+  pararRastro();
   fA.classList.remove("pose-corrida");
 
   for (let i = 0; i < golpe.seq.length; i++) {
@@ -577,13 +593,15 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
 async function golpeDistancia(atk, alvo, golpe, acertou) {
   const fA = figuraDe(atk);
   const dir = atk.lado === "azul" ? 1 : -1;
+  const v = VISUAIS[golpe.id] || {};
+  const proj = v.proj || golpe.proj;
   const alvos = golpe.area ? [alvo, ...vivos(alvo.lado).filter(p => p !== alvo)] : [alvo];
   const mov = MOVIMENTOS.arremesso;
   const fim = animarPartes(fA, mov.trilhas(dir), mov.duracao);
   await esperar(mov.duracao * mov.acerto);
 
   await Promise.all(alvos.map(async (p, i) => {
-    await lancar(fA, figuraDe(p), golpe.proj, dir, i * 90);
+    await lancar(fA, figuraDe(p), proj, dir, i * 90);
     if (!acertou) {
       if (i === 0) esquiva(atk, p, dir, golpe);
       else animarPartes(figuraDe(p), trilhasEsquiva(dir), 520);
@@ -598,19 +616,23 @@ async function golpeDistancia(atk, alvo, golpe, acertou) {
 
 // cura, escudo ou aceleração
 async function golpeSuporte(atk, alvo, golpe) {
-  const fA = figuraDe(atk);
+  const fA = figuraDe(atk), fB = figuraDe(alvo);
+  const dir = atk.lado === "azul" ? 1 : -1;
+  const v = VISUAIS[golpe.id] || {};
   const mov = MOVIMENTOS.poder;
   const fim = animarPartes(fA, mov.trilhas(), mov.duracao);
   brilho(fA, golpe.cura ? "#4ade80" : "#60a5fa");
   await esperar(mov.duracao * mov.acerto);
-  if (alvo !== atk) await lancar(fA, figuraDe(alvo), { cor: golpe.cura ? "#4ade80" : "#60a5fa", qtd: 3, tam: 0.9 }, atk.lado === "azul" ? 1 : -1, 0);
+  if (alvo !== atk) await lancar(fA, fB, v.proj || { cor: golpe.cura ? "#4ade80" : "#60a5fa", qtd: 3, tam: 0.9 }, dir, 0);
+
+  if (v.suporte) v.suporte(fA, fB, dir);
+  else brilho(fB, golpe.cura ? "#4ade80" : "#60a5fa");
 
   const partes = [];
   if (golpe.cura) {
     const ganho = curar(alvo, golpe.cura);
     partes.push(`+${ganho} de vida → ${alvo.vida}/${VIDA_MAX}`);
-    brilho(figuraDe(alvo), "#4ade80");
-    particulas(figuraDe(alvo), 1, 0.5, 0.6, 8, () => `<span class="faisca"></span>`, 60);
+    if (!v.suporte) particulas(fB, 1, 0.5, 0.6, 8, () => `<span class="faisca"></span>`, 60);
   }
   if (golpe.remove) {
     const removido = limparEfeito(alvo, golpe.remove);
@@ -628,38 +650,51 @@ async function golpeSuporte(atk, alvo, golpe) {
   await fim;
 }
 
-// projéteis voando em arco de uma figura até outra
+// Projéteis de uma figura até outra.
+//  modo "arco" (padrão): voa em curva · "jato": reto e rápido · "chuva": cai do alto em cima do alvo
 function lancar(de, para, proj, dir, atraso) {
   const rP = $("#lutadores").getBoundingClientRect();
   const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
-  const x0 = a.left - rP.left + a.width * (0.5 + 0.35 * dir), y0 = a.top - rP.top + a.height * 0.45;
+  const modo = proj.modo || "arco";
   const x1 = b.left - rP.left + b.width * 0.5, y1 = b.top - rP.top + b.height * 0.45;
   const qtd = proj.qtd || 1;
+  const u = unidade();
   const voos = [];
   for (let i = 0; i < qtd; i++) {
+    let x0 = a.left - rP.left + a.width * (0.5 + 0.35 * dir), y0 = a.top - rP.top + a.height * 0.45;
+    if (modo === "chuva") { x0 = x1 + (Math.random() - 0.5) * b.width * 1.2; y0 = -40 - Math.random() * 40; }
     const el = document.createElement("div");
     el.className = "projetil";
     const tam = proj.tam || 1;
-    el.innerHTML = proj.emoji
-      ? `<span style="font-size:${tam}em">${proj.emoji}</span>`
-      : `<span class="orbe" style="--c:${proj.cor};--t:${tam}"></span>`;
+    if (proj.arte) {
+      el.innerHTML = ARTE[proj.arte](proj.cor);
+      el.style.width = `${u * 1.5 * tam}px`;
+    } else {
+      el.innerHTML = proj.emoji
+        ? `<span style="font-size:${tam}em">${proj.emoji}</span>`
+        : `<span class="orbe" style="--c:${proj.cor};--t:${tam}"></span>`;
+    }
+    if (proj.brilho) el.style.filter = `drop-shadow(0 0 6px ${proj.brilho}) drop-shadow(0 0 14px ${proj.brilho})`;
     el.style.left = `${x0}px`;
     el.style.top = `${y0}px`;
     $("#lutadores").appendChild(el);
-    const espalha = qtd > 1 ? (Math.random() - 0.5) * 26 : 0;
-    const dx = x1 - x0, dy = y1 - y0 + espalha;
-    const altura = -40 - Math.abs(dx) * 0.12;
-    const giro = proj.emoji ? 540 * dir : 0;
+
+    const espalha = qtd > 1 ? (Math.random() - 0.5) * (modo === "jato" ? 14 : 26) : 0;
+    const dx = (modo === "chuva" ? x1 + (Math.random() - 0.5) * b.width * 0.6 - x0 : x1 - x0), dy = y1 - y0 + espalha;
+    const altura = modo === "arco" ? -40 - Math.abs(dx) * 0.12 : modo === "jato" ? -8 : 0;
+    const giro = (proj.giro ?? (proj.arte || proj.emoji ? 540 : 0)) * dir;
+    const rot = proj.orientar ? (Math.atan2(dy, dx) * 180) / Math.PI + 90 : 0;
+    const duracao = modo === "jato" ? 280 : modo === "chuva" ? 520 : 420;
     const anim = el.animate(
       [
-        { transform: "translate(-50%,-50%) translate(0px,0px) rotate(0deg) scale(.6)", opacity: 0 },
-        { transform: `translate(-50%,-50%) translate(${dx * 0.1}px,${dy * 0.1 + altura * 0.3}px) rotate(${giro * 0.1}deg) scale(1)`, opacity: 1, offset: 0.1 },
-        { transform: `translate(-50%,-50%) translate(${dx * 0.5}px,${dy * 0.5 + altura}px) rotate(${giro * 0.5}deg) scale(1.1)`, offset: 0.5 },
-        { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${giro}deg) scale(1)`, opacity: 1 },
+        { transform: `translate(-50%,-50%) translate(0px,0px) rotate(${rot}deg) scale(.6)`, opacity: 0 },
+        { transform: `translate(-50%,-50%) translate(${dx * 0.1}px,${dy * 0.1 + altura * 0.3}px) rotate(${rot + giro * 0.1}deg) scale(1)`, opacity: 1, offset: 0.1 },
+        { transform: `translate(-50%,-50%) translate(${dx * 0.5}px,${dy * 0.5 + altura}px) rotate(${rot + giro * 0.5}deg) scale(1.08)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${rot + giro}deg) scale(1)`, opacity: 1 },
       ],
-      { duration: 420, delay: atraso + i * 70, easing: "cubic-bezier(.3,.1,.6,1)", fill: "backwards" }
+      { duration: duracao, delay: atraso + i * (proj.intervalo || 70), easing: modo === "chuva" ? "cubic-bezier(.5,0,.9,.6)" : "cubic-bezier(.3,.1,.6,1)", fill: "backwards" }
     );
-    voos.push(anim.finished.then(() => el.remove()));
+    voos.push(anim.finished.then(() => { el.remove(); if (proj.aoChegar) proj.aoChegar(para); }));
   }
   return voos[voos.length - 1];
 }
@@ -694,7 +729,9 @@ function impacto(fB, dir, forte, golpe) {
     );
   }
 
-  if (!golpe || golpe.dano > 0) {
+  const visual = golpe && VISUAIS[golpe.id];
+  // golpes do meio de um combo: só o "POW!"; o golpe final mostra o poder de verdade
+  if (!golpe || (golpe.tipo === "corpo" && golpe.dano > 0)) {
     const boom = document.createElement("div");
     boom.className = "boom" + (forte ? " forte" : "");
     boom.textContent = ONOMATOPEIAS[Math.floor(Math.random() * ONOMATOPEIAS.length)];
@@ -702,25 +739,16 @@ function impacto(fB, dir, forte, golpe) {
     $("#lutadores").appendChild(boom);
     setTimeout(() => boom.remove(), 600);
   }
-
-  if (!golpe) return;
-  if (golpe.fx === "sementes") particulas(fB, dir, 0.5, 0.4, 9, () => `<span class="semente"></span>`, 70);
-  if (golpe.fx === "geleia") geleia(fB);
-  if (golpe.fx === "corte") corte(fB, dir);
-  if (golpe.fx === "fogo") particulas(fB, dir, 0.5, 0.45, 7, () => "🔥", 60);
-  if (golpe.fx === "explosao") {
-    clarao("rgba(255, 255, 255, .45)");
-    particulas(fB, dir, 0.5, 0.4, 9, () => golpe.particula || "✨", 110);
-  }
-  if (golpe.ultimate && golpe.seq && golpe.seq.includes("queda")) geleia(fB);
+  if (visual && visual.impacto) visual.impacto(fB, dir);
 }
 
-function corte(ref, dir) {
+function corte(ref, dir, cor = "#fef08a") {
   const el = document.createElement("div");
   el.className = "corte";
   posicionarNoPalco(el, ref, 0.5, 0.42);
-  el.style.width = `${ref.getBoundingClientRect().width * 1.1}px`;
+  el.style.width = `${ref.getBoundingClientRect().width * 1.2}px`;
   el.style.setProperty("--giro", `${dir * -35}deg`);
+  el.style.setProperty("--c", cor);
   $("#lutadores").appendChild(el);
   setTimeout(() => el.remove(), 450);
 }
@@ -883,7 +911,7 @@ function lutadorHTML(p) {
          style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
       <div class="anel"></div>
       <div class="seta">▼</div>
-      <div class="figura${p.grande ? " grande" : ""}"><div class="boneco">${bonecoSVG(p)}</div><div class="estrelas">💫</div></div>
+      <div class="figura${p.grande ? " grande" : ""}"><div class="fx-gosma"></div><div class="boneco">${bonecoSVG(p)}${overlaysStatusHTML()}</div><div class="estrelas">💫</div></div>
       <div class="placa">
         <div class="placa-nome">${p.nome}</div>
         <div class="barra"><div class="barra-vida"></div></div>
@@ -927,6 +955,7 @@ function atualizar() {
     el.classList.toggle("alvo", validos.includes(p));
     el.classList.toggle("alvo-aliado", validos.includes(p) && p.lado === "azul");
     for (const nome of Object.keys(EFEITOS)) el.classList.toggle(`st-${nome}`, p.vida > 0 && tem(p, nome));
+    for (const estilo of ["laranja", "abacate", "tomate"]) el.classList.toggle(`escudo-${estilo}`, tem(p, "escudo") && p.efeitos.escudo.estilo === estilo);
     el.querySelector(".efeitos").innerHTML = p.vida > 0
       ? Object.entries(p.efeitos).map(([nome, { t, v }]) => {
           const d = EFEITOS[nome];
