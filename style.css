@@ -160,7 +160,12 @@ body {
   height: 100px;
   z-index: 2;
 }
-.figura .ninja { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+.figura .ninja {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--cor) 70%, white)) drop-shadow(0 0 10px color-mix(in srgb, var(--cor) 35%, transparent));
+}
 .time-vermelho .figura .ninja { transform: scaleX(-1); }
 .figura.grande .ninja { transform: scale(1.1); transform-origin: 50% 95%; }
 .time-vermelho .figura.grande .ninja { transform: scale(-1.1, 1.1); }

@@ -1,24 +1,20 @@
 "use strict";
 
-// Elenco original. Cada ninja é desenhado em SVG a partir destas características.
+// Elenco original de 10 ninjas, estilo sombrio. Cada um é desenhado em SVG a partir destas características.
 //  cabelo: espetado | baguncado | rabo | longo | curto | careca | capuz | coque | selvagem | moicano
 //  olhos:  normal | brancos | oculos | tapa
-//  extras: mascara, cachecol, colete, espada, cicatriz, grande, bandana (cor)
+//  extras: mascara, cachecol, colete, manto, ombreira, espada, cicatriz, grande, bandana (cor)
 const NINJAS = [
-  { nome: "Kaito",    titulo: "Punho do Vento",     cor: "#f97316", pele: "#f1c7a1", cabelo: "espetado",  corCabelo: "#ef4444", roupa: "#f97316", calca: "#1f2937", olhos: "normal", cachecol: "#1f2937" },
-  { nome: "Ren",      titulo: "Sombra Rápida",      cor: "#3b82f6", pele: "#e8b48a", cabelo: "rabo",      corCabelo: "#111827", roupa: "#1e3a8a", calca: "#0f172a", olhos: "normal", mascara: "#0f172a" },
-  { nome: "Hayate",   titulo: "Lâmina Prateada",    cor: "#94a3b8", pele: "#f1d2b4", cabelo: "rabo",      corCabelo: "#e2e8f0", roupa: "#7f1d1d", calca: "#1e293b", olhos: "tapa",   colete: "#57534e", espada: true },
-  { nome: "Sora",     titulo: "Olho do Céu",        cor: "#a78bfa", pele: "#f5d5bd", cabelo: "longo",     corCabelo: "#5b3a29", roupa: "#6d28d9", calca: "#2e1065", olhos: "brancos" },
-  { nome: "Daichi",   titulo: "Muralha de Pedra",   cor: "#84cc16", pele: "#c98b5e", cabelo: "careca",    bandana: "#65a30d",   roupa: "#78350f", calca: "#3f1d0b", olhos: "normal", grande: true, cicatriz: true },
-  { nome: "Kurogane", titulo: "Névoa Assassina",    cor: "#64748b", pele: "#d6b39a", cabelo: "capuz",     corCabelo: "#475569", roupa: "#334155", calca: "#111827", olhos: "normal", mascara: "#cbd5e1", espada: true },
-  { nome: "Akane",    titulo: "Areia Rubra",        cor: "#ef4444", pele: "#f3d0b5", cabelo: "curto",     corCabelo: "#b91c1c", roupa: "#7f1d1d", calca: "#3b0a0a", olhos: "normal", cachecol: "#d6a35c" },
-  { nome: "Ryuuji",   titulo: "Dragão de Ferro",    cor: "#eab308", pele: "#e8b48a", cabelo: "curto",     corCabelo: "#a16207", roupa: "#1f2937", calca: "#111827", olhos: "oculos", cachecol: "#eab308" },
-  { nome: "Shin",     titulo: "Enxame Silencioso",  cor: "#14b8a6", pele: "#e9c3a3", cabelo: "capuz",     corCabelo: "#0f766e", roupa: "#115e59", calca: "#042f2e", olhos: "oculos" },
-  { nome: "Tetsu",    titulo: "Gigante de Aço",     cor: "#ec4899", pele: "#b97a52", cabelo: "moicano",   corCabelo: "#ec4899", roupa: "#374151", calca: "#111827", olhos: "normal", grande: true, cicatriz: true, colete: "#6b7280" },
-  { nome: "Yumi",     titulo: "Flor de Cerejeira",  cor: "#f472b6", pele: "#f7d9c4", cabelo: "coque",     corCabelo: "#f9a8d4", roupa: "#be185d", calca: "#500724", olhos: "normal" },
-  { nome: "Goro",     titulo: "Lobo da Montanha",   cor: "#22c55e", pele: "#d99c6f", cabelo: "selvagem",  corCabelo: "#78350f", roupa: "#14532d", calca: "#052e16", olhos: "normal", cicatriz: true },
-  { nome: "Mizuki",   titulo: "Lua d'Água",         cor: "#38bdf8", pele: "#f5d5bd", cabelo: "longo",     corCabelo: "#2563eb", roupa: "#0e7490", calca: "#083344", olhos: "normal", colete: "#155e75" },
-  { nome: "Raiden",   titulo: "Trovão Violeta",     cor: "#a855f7", pele: "#e8b48a", cabelo: "baguncado", corCabelo: "#7c3aed", roupa: "#4c1d95", calca: "#1e1b4b", olhos: "normal", cachecol: "#c084fc" },
+  { nome: "Kaito",    titulo: "Punho Carmesim",    cor: "#ef4444", pele: "#e8b48a", cabelo: "espetado",  corCabelo: "#991b1b", roupa: "#1c1917", calca: "#0c0a09", olhos: "normal", colete: "#3f3f46", cachecol: "#7f1d1d" },
+  { nome: "Ren",      titulo: "Sombra Rápida",     cor: "#6366f1", pele: "#d6b39a", cabelo: "rabo",      corCabelo: "#0a0a0a", roupa: "#111827", calca: "#030712", olhos: "normal", mascara: "#111827", manto: "#1e1b4b" },
+  { nome: "Hayate",   titulo: "Lâmina Prateada",   cor: "#a1a1aa", pele: "#f1d2b4", cabelo: "rabo",      corCabelo: "#78716c", roupa: "#3f3f46", calca: "#18181b", olhos: "tapa",   colete: "#27272a", ombreira: "#71717a", espada: true },
+  { nome: "Kurogane", titulo: "Névoa Assassina",   cor: "#dc2626", pele: "#d6b39a", cabelo: "capuz",     corCabelo: "#450a0a", roupa: "#1c1917", calca: "#0c0a09", olhos: "normal", mascara: "#0a0a0a", manto: "#450a0a", espada: true },
+  { nome: "Daichi",   titulo: "Muralha de Pedra",  cor: "#84cc16", pele: "#b97a52", cabelo: "careca",    bandana: "#365314",   roupa: "#292524", calca: "#1c1917", olhos: "normal", colete: "#44403c", ombreira: "#57534e", grande: true, cicatriz: true },
+  { nome: "Goro",     titulo: "Lobo da Montanha",  cor: "#22c55e", pele: "#c98b5e", cabelo: "selvagem",  corCabelo: "#292524", roupa: "#14281a", calca: "#052e16", olhos: "normal", manto: "#3b2f22", cicatriz: true },
+  { nome: "Raiden",   titulo: "Trovão Violeta",    cor: "#a855f7", pele: "#e8b48a", cabelo: "baguncado", corCabelo: "#5b21b6", roupa: "#1e1b4b", calca: "#0f0a2e", olhos: "normal", cachecol: "#6d28d9", ombreira: "#3f3f46" },
+  { nome: "Mizuki",   titulo: "Lua d'Água",        cor: "#38bdf8", pele: "#f5d5bd", cabelo: "longo",     corCabelo: "#1e3a8a", roupa: "#0c2a3d", calca: "#051622", olhos: "brancos", manto: "#082f49" },
+  { nome: "Tetsu",    titulo: "Gigante de Aço",    cor: "#f43f5e", pele: "#a86b45", cabelo: "moicano",   corCabelo: "#be123c", roupa: "#262626", calca: "#0a0a0a", olhos: "oculos", colete: "#404040", ombreira: "#737373", grande: true },
+  { nome: "Yumi",     titulo: "Flor de Cerejeira", cor: "#f472b6", pele: "#f7d9c4", cabelo: "coque",     corCabelo: "#9d174d", roupa: "#2a0a1c", calca: "#14050e", olhos: "normal", manto: "#500724", mascara: "#1c0a14" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -113,7 +109,9 @@ function ninjaSVG(n) {
     <g class="braco ${classe}">
       <rect x="${x}" y="59" width="9" height="27" rx="4.5" fill="${cor}"/>
       <rect x="${x}" y="81" width="9" height="5" fill="#e5e7eb"/>
+      <rect x="${x - 0.5}" y="84" width="10" height="5" rx="2" fill="#18181b"/>
       <circle cx="${x + 4.5}" cy="90" r="5.2" fill="${maoCor}"/>
+      ${n.ombreira ? `<path d="M${x - 3} 64 Q${x + 4.5} 53 ${x + 12} 64 L${x + 10} 68 L${x - 1} 68 Z" fill="${n.ombreira}" stroke="${tom(n.ombreira, -0.4)}" stroke-width=".8"/>` : ""}
     </g>`;
 
   return `
@@ -123,13 +121,16 @@ function ninjaSVG(n) {
     ${n.espada ? '<g><rect x="45" y="40" width="5" height="58" rx="1.5" fill="#94a3b8" transform="rotate(-35 47 69)"/><rect x="44" y="34" width="7" height="12" rx="2" fill="#3f2a1d" transform="rotate(-35 47 69)"/></g>' : ""}
     ${n.cachecol ? `<path d="M40 56 L20 62 L23 70 L42 61 Z" fill="${tom(n.cachecol, -0.15)}"/>` : ""}
     ${cab.tras ? `<path d="${cab.tras}" fill="${tom(corCab, -0.12)}"/>` : ""}
+    ${n.manto ? `<path d="M36 56 Q28 90 20 121 Q34 117 42 121 Q50 116 58 121 Q68 117 80 121 Q72 90 64 56 Z" fill="${tom(n.manto, -0.2)}"/>` : ""}
     ${perna("perna-tras", 40, calca2)}
     ${braco("braco-tras", 33.5, roupa2, pele2)}
     <rect x="36" y="56" width="28" height="40" rx="9" fill="${roupa}"/>
     ${n.colete ? `<path d="M37 60 Q50 55 63 60 L63 87 L37 87 Z" fill="${n.colete}"/><path d="M50 58 L50 87" stroke="${tom(n.colete, -0.35)}" stroke-width="1.2"/><rect x="40" y="70" width="7" height="6" rx="1.5" fill="${tom(n.colete, -0.2)}"/><rect x="53" y="70" width="7" height="6" rx="1.5" fill="${tom(n.colete, -0.2)}"/>` : ""}
     <rect x="36" y="86" width="28" height="5" fill="${tom(roupa, -0.55)}"/>
     ${perna("perna-frente", 51, calca)}
+    ${n.manto ? `<path d="M36 58 Q50 54 64 58 L62 96 L54 96 L50 66 L46 96 L38 96 Z" fill="${n.manto}"/>` : ""}
     <rect x="46" y="50" width="8" height="9" fill="${pele2}"/>
+    ${n.manto ? `<path d="M39 49 L61 49 L65 60 Q50 55 35 60 Z" fill="${tom(n.manto, 0.08)}"/>` : ""}
     <circle cx="50" cy="38" r="18" fill="${pele}"/>
     <path d="M40 38 Q41 50 50 55" stroke="${pele2}" stroke-width="1.2" fill="none" opacity=".6"/>
     ${cab.frente ? `<path d="${cab.frente}" fill="${corCab}"/>` : ""}
