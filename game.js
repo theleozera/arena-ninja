@@ -27,7 +27,7 @@ const embaralhar = lista => {
 // ---------- Início da luta ----------
 
 function novaLuta() {
-  const sorteio = embaralhar(NINJAS).slice(0, 10);
+  const sorteio = embaralhar(LUTADORES).slice(0, 10);
   const criar = (lista, lado) =>
     lista.map((p, i) => ({ ...p, id: `${lado}-${i}`, lado, vida: VIDA_MAX }));
 
@@ -208,7 +208,7 @@ function verificarFim() {
   titulo.textContent = venceu ? "VITÓRIA!" : "DERROTA";
   titulo.className = venceu ? "vitoria" : "derrota";
   document.getElementById("fim-texto").textContent = venceu
-    ? `Seu time venceu em ${estado.rodada} rodada(s) com ${azuis} ninja(s) de pé.`
+    ? `Seu time venceu em ${estado.rodada} rodada(s) com ${azuis} lutador(es) de pé.`
     : `O time rival venceu em ${estado.rodada} rodada(s). Tente de novo!`;
   setTimeout(() => document.getElementById("fim").classList.remove("escondido"), 700);
   return true;
@@ -218,10 +218,10 @@ function verificarFim() {
 
 function cardHTML(p) {
   return `
-    <div class="lutador" data-id="${p.id}" style="--cor:${p.cor}">
+    <div class="lutador" data-id="${p.id}" style="--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
       <span class="selo-vez">${p.lado === "azul" ? "SUA VEZ" : "VEZ DELE"}</span>
       <div class="retrato">
-        <div class="figura${p.grande ? " grande" : ""}">${ninjaSVG(p)}</div>
+        <div class="figura"><img src="${p.arte}" alt="${p.nome}" draggable="false"></div>
         <span class="cla" title="Clã">${p.simbolo}</span>
       </div>
       <div class="info">
@@ -292,4 +292,5 @@ document.getElementById("golpes").addEventListener("click", e => {
 document.getElementById("reiniciar").addEventListener("click", novaLuta);
 document.getElementById("jogar-de-novo").addEventListener("click", novaLuta);
 
-novaLuta();
+avisar("Preparando os lutadores...");
+artesProntas.then(novaLuta);

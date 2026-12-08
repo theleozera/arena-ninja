@@ -154,11 +154,11 @@ body {
 .time-vermelho .lutador { flex-direction: row-reverse; text-align: right; padding: 6px 8px 6px 14px; }
 .lutador.atacando { z-index: 20; }
 
-/* Retrato: moldura escura com aura na cor do ninja e símbolo do clã */
+/* Retrato: moldura escura com aura na cor do lutador e símbolo da fruta */
 .retrato {
   position: relative;
-  flex: 0 0 84px;
-  height: 108px;
+  flex: 0 0 90px;
+  height: 118px;
   border-radius: 12px;
   background:
     radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--cor) 38%, transparent), transparent 70%),
@@ -199,48 +199,38 @@ body {
 
 .figura {
   position: relative;
-  width: 76px;
-  height: 100px;
+  width: 84px;
+  height: 112px;
   z-index: 2;
 }
-.figura .ninja {
+
+/* Lutador (imagem). --dir = 1 no seu time, -1 no rival: os golpes vão na direção do adversário */
+.figura img {
   width: 100%;
   height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--cor) 70%, white)) drop-shadow(0 0 10px color-mix(in srgb, var(--cor) 35%, transparent));
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--cor) 70%, white)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+  transition: transform 0.09s ease-out, filter 0.1s;
+  animation: respirar 2.4s ease-in-out infinite;
+  user-select: none;
 }
-.time-vermelho .figura .ninja { transform: scaleX(-1); }
-.figura.grande .ninja { transform: scale(1.1); transform-origin: 50% 95%; }
-.time-vermelho .figura.grande .ninja { transform: scale(-1.1, 1.1); }
-
-/* Partes que se mexem */
-.ninja .corpo, .ninja .braco, .ninja .perna { transform-box: fill-box; transition: transform 0.08s ease-out; }
-.ninja .corpo { transform-origin: 50% 100%; animation: respirar 2.2s ease-in-out infinite; }
-.ninja .braco { transform-origin: 50% 6%; }
-.ninja .perna { transform-origin: 50% 4%; }
 @keyframes respirar { 50% { transform: translateY(1.5px) scaleY(0.985); } }
 
-.pose-corrida .corpo { animation: none; transform: rotate(14deg); }
-.pose-corrida .braco { transform: rotate(65deg); }
-.pose-corrida .perna-frente { transform: rotate(-40deg); }
-.pose-corrida .perna-tras { transform: rotate(35deg); }
-
-.pose-soco .corpo { animation: none; transform: rotate(8deg); }
-.pose-soco .braco-frente { transform: rotate(-95deg) scaleY(1.15); }
-.pose-soco .braco-tras { transform: rotate(40deg); }
-
-.pose-soco2 .corpo { animation: none; transform: rotate(6deg); }
-.pose-soco2 .braco-tras { transform: rotate(-90deg) scaleY(1.2); }
-.pose-soco2 .braco-frente { transform: rotate(35deg); }
-
-.pose-chute .corpo { animation: none; transform: rotate(-18deg); }
-.pose-chute .perna-frente { transform: rotate(-100deg) scaleY(1.1); }
-.pose-chute .braco-frente { transform: rotate(-150deg); }
-.pose-chute .braco-tras { transform: rotate(50deg); }
-
-.pose-dano .corpo { animation: none; transform: rotate(-16deg) translateX(-4px); }
-.pose-dano .ninja { filter: brightness(2.2) drop-shadow(0 0 10px #ef4444); }
-.pose-dano .braco { transform: rotate(30deg); }
+.pose-corrida img { animation: correr 0.18s ease-in-out infinite alternate; }
+@keyframes correr {
+  from { transform: rotate(calc(10deg * var(--dir))) translateY(0); }
+  to   { transform: rotate(calc(14deg * var(--dir))) translateY(-6px); }
+}
+.pose-soco img  { animation: none; transform: translateX(calc(18px * var(--dir))) rotate(calc(12deg * var(--dir))) scale(1.08); }
+.pose-soco2 img { animation: none; transform: translateX(calc(12px * var(--dir))) rotate(calc(-8deg * var(--dir))) scale(1.05); }
+.pose-chute img { animation: none; transform: translate(calc(16px * var(--dir)), -16px) rotate(calc(-28deg * var(--dir))) scale(1.06); }
+.pose-dano img  {
+  animation: none;
+  transform: translateX(calc(-6px * var(--dir))) rotate(calc(-14deg * var(--dir)));
+  filter: brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4) drop-shadow(0 0 10px #ef4444);
+}
 
 /* Info */
 .info { flex: 1; min-width: 0; }
@@ -309,8 +299,7 @@ body {
 .lutador.caido { border-color: rgba(255, 255, 255, 0.05); }
 .lutador.caido .info { opacity: 0.35; }
 .lutador.caido .figura { filter: grayscale(1) brightness(0.6); }
-.lutador.caido .corpo { animation: none; transform: translate(95%, 0) rotate(-88deg) scale(0.85); transition: transform 0.5s ease-in; }
-.lutador.caido .sombra { opacity: 0; }
+.lutador.caido .figura img { animation: none; transform-origin: 50% 50%; transform: translateY(22%) rotate(calc(-90deg * var(--dir))) scale(0.8); transition: transform 0.5s ease-in; }
 .ko-marca {
   display: none;
   position: absolute;
