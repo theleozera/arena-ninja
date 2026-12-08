@@ -1,0 +1,301 @@
+:root {
+  --fundo: #07080d;
+  --card: rgba(255, 255, 255, 0.04);
+  --borda: rgba(255, 255, 255, 0.09);
+  --texto: #e5e7eb;
+  --suave: #9ca3af;
+  --azul: #38bdf8;
+  --vermelho: #f43f5e;
+  --vida-alta: linear-gradient(90deg, #22c55e, #4ade80);
+  --vida-media: linear-gradient(90deg, #eab308, #facc15);
+  --vida-baixa: linear-gradient(90deg, #dc2626, #f87171);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--texto);
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(56, 189, 248, 0.13), transparent 55%),
+    radial-gradient(ellipse at 85% 0%, rgba(244, 63, 94, 0.13), transparent 55%),
+    var(--fundo);
+  min-height: 100vh;
+  padding: 20px clamp(12px, 3vw, 36px) 40px;
+}
+
+/* ---------- Topo ---------- */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.topo h1 {
+  font-family: "Bangers", cursive;
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: 2px;
+  font-weight: 400;
+}
+.topo h1 span { color: #f97316; }
+.topo h1 small { font-size: 0.5em; color: var(--suave); margin-left: 6px; }
+
+.placar { font-weight: 600; color: var(--suave); }
+.placar .p-azul, .placar .p-vermelho { font-family: "Bangers", cursive; font-size: 30px; vertical-align: middle; }
+.placar .p-azul { color: var(--azul); }
+.placar .p-vermelho { color: var(--vermelho); }
+.placar em { margin-left: 12px; font-style: normal; font-size: 13px; padding: 3px 10px; border: 1px solid var(--borda); border-radius: 99px; }
+
+.btn {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35); }
+.btn-grande { font-size: 18px; padding: 14px 30px; margin-top: 18px; }
+
+/* ---------- Arena ---------- */
+.arena {
+  display: grid;
+  grid-template-columns: 1fr 150px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.time h2 {
+  font-family: "Bangers", cursive;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.time-azul h2 { color: var(--azul); }
+.time-vermelho h2 { color: var(--vermelho); text-align: right; }
+
+.lutadores { display: flex; flex-direction: column; gap: 12px; }
+
+.centro {
+  position: sticky;
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 160px;
+}
+.vs {
+  font-family: "Bangers", cursive;
+  font-size: 64px;
+  background: linear-gradient(180deg, var(--azul), var(--vermelho));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.35));
+}
+.aviso {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.aviso.rival { background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.3); }
+
+/* ---------- Card do lutador ---------- */
+.lutador {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(6px);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.3s;
+}
+.time-vermelho .lutador { flex-direction: row-reverse; text-align: right; }
+
+.avatar {
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cor) 85%, white), var(--cor) 55%, color-mix(in srgb, var(--cor) 40%, black));
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 22px color-mix(in srgb, var(--cor) 45%, transparent);
+}
+.avatar span { font-size: 28px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+
+.info { flex: 1; min-width: 0; }
+.nome { font-family: "Bangers", cursive; font-size: 24px; letter-spacing: 1px; line-height: 1; }
+.titulo { font-size: 12px; color: var(--suave); margin: 2px 0 8px; }
+
+.barra {
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.barra-vida { height: 100%; border-radius: 99px; transition: width 0.45s ease; }
+.time-vermelho .barra { transform: scaleX(-1); }
+.vida-num { font-size: 12px; font-weight: 700; margin-top: 4px; color: var(--suave); }
+
+/* Quem está na vez */
+.lutador.na-vez {
+  border-color: var(--cor);
+  box-shadow: 0 0 0 1px var(--cor), 0 0 28px color-mix(in srgb, var(--cor) 40%, transparent);
+  transform: scale(1.03);
+}
+.time-azul .lutador.na-vez { transform: translateX(8px) scale(1.03); }
+.time-vermelho .lutador.na-vez { transform: translateX(-8px) scale(1.03); }
+
+.selo-vez {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--cor);
+  color: #000;
+}
+.time-vermelho .selo-vez { left: auto; right: 14px; }
+
+/* Rivais que podem ser socados */
+.lutador.alvo { cursor: pointer; border-color: rgba(244, 63, 94, 0.45); }
+.lutador.alvo:hover {
+  border-color: var(--vermelho);
+  box-shadow: 0 0 26px rgba(244, 63, 94, 0.45);
+  transform: translateX(-6px);
+}
+.mira {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.lutador.alvo:hover .mira { opacity: 1; }
+
+/* Nocauteado */
+.lutador.caido { opacity: 0.35; filter: grayscale(1); }
+.ko-marca {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Bangers", cursive;
+  font-size: 40px;
+  letter-spacing: 4px;
+  color: #ef4444;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+/* ---------- Animações ---------- */
+.golpe-dir { animation: golpeDir 0.35s ease; }
+.golpe-esq { animation: golpeEsq 0.35s ease; }
+@keyframes golpeDir { 50% { transform: translateX(40px) scale(1.06); } }
+@keyframes golpeEsq { 50% { transform: translateX(-40px) scale(1.06); } }
+
+.atingido { animation: tremer 0.4s ease; }
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); background: rgba(239, 68, 68, 0.25); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.dano {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  font-family: "Bangers", cursive;
+  font-size: 34px;
+  color: #ef4444;
+  text-shadow: 0 2px 0 #000, 0 0 14px rgba(239, 68, 68, 0.7);
+  pointer-events: none;
+  animation: subir 0.9s ease forwards;
+}
+@keyframes subir {
+  from { opacity: 1; transform: translate(-50%, 0) scale(1.3); }
+  to { opacity: 0; transform: translate(-50%, -40px) scale(1); }
+}
+
+/* ---------- Histórico ---------- */
+.painel-log {
+  margin-top: 28px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--borda);
+}
+.painel-log h3 { font-size: 14px; color: var(--suave); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.log { list-style: none; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.log li { padding: 5px 10px; border-radius: 8px; border-left: 3px solid transparent; background: rgba(255, 255, 255, 0.02); }
+.log .log-azul { border-left-color: var(--azul); }
+.log .log-vermelho { border-left-color: var(--vermelho); }
+.log .log-sistema { color: var(--suave); font-style: italic; }
+.log .ko { color: #ef4444; }
+
+/* ---------- Tela de fim ---------- */
+.fim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.fim.escondido { display: none; }
+.fim-caixa {
+  text-align: center;
+  padding: 36px 48px;
+  border-radius: 22px;
+  background: #0f1117;
+  border: 1px solid var(--borda);
+  animation: aparecer 0.35s ease;
+}
+.fim-caixa h2 { font-family: "Bangers", cursive; font-weight: 400; font-size: 64px; letter-spacing: 3px; }
+.fim-caixa p { color: var(--suave); }
+.vitoria { color: #4ade80; }
+.derrota { color: #ef4444; }
+@keyframes aparecer { from { opacity: 0; transform: scale(0.9); } }
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+  .arena { grid-template-columns: 1fr 1fr; }
+  .centro { grid-column: 1 / -1; grid-row: 1; position: static; margin: 0; flex-direction: row; justify-content: center; }
+  .vs { font-size: 40px; }
+  .lutador, .time-vermelho .lutador { flex-direction: column; text-align: center; padding: 12px 8px; }
+  .avatar { flex-basis: auto; width: 52px; height: 52px; }
+  .nome { font-size: 18px; }
+  .titulo { display: none; }
+  .mira { display: none; }
+  .time-vermelho h2 { text-align: left; }
+}

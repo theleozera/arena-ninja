@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena Ninja 5 vs 5</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>ARENA <span>NINJA</span> <small>5 vs 5</small></h1>
+    <div id="placar" class="placar"></div>
+    <button id="reiniciar" class="btn">↻ Nova luta</button>
+  </header>
+
+  <main class="arena">
+    <section class="time time-azul">
+      <h2>Seu time</h2>
+      <div id="time-azul" class="lutadores"></div>
+    </section>
+
+    <div class="centro">
+      <div class="vs">VS</div>
+      <div id="aviso" class="aviso"></div>
+    </div>
+
+    <section class="time time-vermelho">
+      <h2>Time rival</h2>
+      <div id="time-vermelho" class="lutadores"></div>
+    </section>
+  </main>
+
+  <section class="painel-log">
+    <h3>Histórico da luta</h3>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <div id="fim" class="fim escondido">
+    <div class="fim-caixa">
+      <h2 id="fim-titulo"></h2>
+      <p id="fim-texto"></p>
+      <button id="jogar-de-novo" class="btn btn-grande">Jogar de novo</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
