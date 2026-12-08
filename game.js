@@ -4,11 +4,57 @@ const VIDA_MAX = 100;
 const DANO = 20;
 const ESPERA_RIVAL = 700;
 
-const GOLPES = {
-  soco:  { nome: "Soco",            icone: "👊" },
-  chute: { nome: "Chute voador",    icone: "🦶" },
-  combo: { nome: "Combo relâmpago", icone: "⚡" },
+const DANO_SANGRAMENTO = 8;
+
+// Efeitos de status. "gasta" diz quando o contador de turnos diminui:
+//  - "inicio": no começo da vez de quem está com o efeito
+//  - "fim": no fim da vez (vale para o golpe daquela vez)
+const EFEITOS = {
+  sangramento: { nome: "Sangramento", icone: "🩸", cor: "#ef4444", gasta: "inicio", desc: `perde ${DANO_SANGRAMENTO} de vida no começo de cada vez` },
+  atordoado:   { nome: "Atordoado",   icone: "💫", cor: "#facc15", gasta: "inicio", desc: "perde a próxima vez" },
+  zonzo:       { nome: "Zonzo",       icone: "😵", cor: "#c084fc", gasta: "fim",    desc: "50% de chance de errar o próximo golpe" },
+  lentidao:    { nome: "Lentidão",    icone: "🐌", cor: "#38bdf8", gasta: "inicio", desc: "perde 30% da velocidade e joga por último na rodada" },
+  vulneravel:  { nome: "Vulnerável",  icone: "💔", cor: "#fb7185", gasta: "inicio", desc: "recebe 25% a mais de dano" },
+  exausto:     { nome: "Exausto",     icone: "🥵", cor: "#a3a3a3", gasta: "fim",    desc: "causa 30% menos dano" },
 };
+
+// Golpes de quem ainda não tem golpes próprios
+const GOLPES_PADRAO = [
+  { id: "soco",  nome: "Soco",            icone: "👊", dano: 20, seq: ["soco"] },
+  { id: "chute", nome: "Chute voador",    icone: "🦶", dano: 20, seq: ["chute"] },
+  { id: "combo", nome: "Combo relâmpago", icone: "⚡", dano: 20, seq: ["jab", "direto", "gancho", "chute"] },
+];
+
+// Golpes próprios de cada lutador (pelo nome)
+const GOLPES_PROPRIOS = {
+  Morango: [
+    { id: "semente", nome: "Soco de Semente", icone: "🍓", dano: 18, seq: ["soco"], fx: "sementes",
+      alvo: { efeito: "sangramento", turnos: 2 } },
+    { id: "giro", nome: "Giro Morangoso", icone: "🌀", dano: 24, precisao: 0.75, seq: ["giro"],
+      alvo: { efeito: "atordoado", turnos: 1 }, seErrar: { efeito: "vulneravel", turnos: 1 } },
+    { id: "geleia", nome: "Queda de Geleia", icone: "🍯", dano: 28, seq: ["queda"], fx: "geleia",
+      alvo: { efeito: "lentidao", turnos: 2 }, proprio: { efeito: "vulneravel", turnos: 1 } },
+    { id: "furia", nome: "Fúria do Morangão", icone: "🔥", dano: 36, ultimate: true, seq: ["jab", "direto", "gancho", "queda"], fx: "furia",
+      alvo: { efeito: "zonzo", turnos: 1 }, proprio: { efeito: "exausto", turnos: 2 } },
+  ],
+};
+// Enquanto só o Morango tem golpes próprios, ele sempre cai no seu time para testar
+const SEMPRE_NO_SEU_TIME = "Morango";
+
+const golpesDe = p => GOLPES_PROPRIOS[p.nome] || GOLPES_PADRAO;
+const golpeDisponivel = (p, g) => !(g.ultimate && p.ultimateUsada);
+
+function descricaoGolpe(g) {
+  const ef = e => `${EFEITOS[e.efeito].icone} ${EFEITOS[e.efeito].nome} ${e.turnos}t`;
+  const partes = [`${g.dano} de dano`];
+  if (g.precisao) partes.push(`${Math.round(g.precisao * 100)}% de acerto`);
+  if (g.alvo) partes.push(`Inimigo: ${ef(g.alvo)}`);
+  if (g.seErrar) partes.push(`Se errar: você fica ${ef(g.seErrar)}`);
+  if (g.proprio) partes.push(`Você: ${ef(g.proprio)}`);
+  if (g.ultimate) partes.push("ULTIMATE · 1x por luta");
+  return partes;
+}
+
 const ONOMATOPEIAS = ["POW!", "PÁ!", "TUM!", "BAM!", "KRAK!"];
 
 // Posições na arena (em % da largura/altura). y = onde ficam os pés; quanto maior, mais perto da câmera.
@@ -22,7 +68,7 @@ const POSICOES = [
 ];
 
 let estado;
-let golpeEscolhido = "soco";
+let golpeEscolhido = null;
 
 const $ = sel => document.querySelector(sel);
 const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -103,9 +149,15 @@ function montarCenario() {
 // ---------- Início da luta ----------
 
 function novaLuta() {
-  const sorteio = embaralhar(LUTADORES).slice(0, 10);
+  let sorteio = embaralhar(LUTADORES).slice(0, 10);
+  // garante o lutador em teste no seu time
+  const iTeste = sorteio.findIndex(p => p.nome === SEMPRE_NO_SEU_TIME);
+  if (iTeste >= 5) {
+    const troca = Math.floor(Math.random() * 5);
+    [sorteio[troca], sorteio[iTeste]] = [sorteio[iTeste], sorteio[troca]];
+  }
   const criar = (lista, lado) =>
-    lista.map((p, i) => ({ ...p, id: `${lado}-${i}`, lado, vida: VIDA_MAX, pos: i }));
+    lista.map((p, i) => ({ ...p, id: `${lado}-${i}`, lado, vida: VIDA_MAX, pos: i, efeitos: {}, pendentes: [] }));
 
   estado = {
     azul: criar(sorteio.slice(0, 5), "azul"),
@@ -118,7 +170,7 @@ function novaLuta() {
     rodada: 1,
     id: Date.now(),
   };
-  for (let i = 0; i < 5; i++) estado.ordem.push(estado.azul[i], estado.vermelho[i]);
+  estado.ordem = calcularOrdem();
 
   $("#log").innerHTML = "";
   $("#fim").classList.add("escondido");
@@ -130,14 +182,43 @@ function novaLuta() {
 const vivos = lado => estado[lado].filter(p => p.vida > 0);
 const elDe = p => document.querySelector(`.lutador[data-id="${p.id}"]`);
 
+// ---------- Efeitos de status ----------
+
+const tem = (p, efeito) => (p.efeitos[efeito] || 0) > 0;
+const nomeCor = p => `<b style="color:${p.cor}">${p.nome}</b>`;
+const textoEfeito = e => `${EFEITOS[e.efeito].icone} <b style="color:${EFEITOS[e.efeito].cor}">${EFEITOS[e.efeito].nome}</b> (${e.turnos} turno${e.turnos > 1 ? "s" : ""})`;
+
+function aplicarEfeito(p, e) {
+  if (p.vida <= 0) return;
+  p.efeitos[e.efeito] = Math.max(p.efeitos[e.efeito] || 0, e.turnos);
+  flutuar(p, `${EFEITOS[e.efeito].icone} ${EFEITOS[e.efeito].nome.toUpperCase()}`, EFEITOS[e.efeito].cor);
+}
+
+function gastarEfeitos(p, fase) {
+  for (const nome of Object.keys(p.efeitos)) {
+    if (EFEITOS[nome].gasta === fase && p.efeitos[nome] > 0) p.efeitos[nome]--;
+    if (!p.efeitos[nome]) delete p.efeitos[nome];
+  }
+}
+
+// Velocidade: lentidão tira 30%. Quem é mais rápido joga antes na rodada;
+// empatados seguem a ordem alternada (azul, rival, azul, rival...).
+const velocidade = p => (tem(p, "lentidao") ? 70 : 100);
+function calcularOrdem() {
+  const base = [];
+  for (let i = 0; i < 5; i++) base.push(estado.azul[i], estado.vermelho[i]);
+  return base.sort((a, b) => velocidade(b) - velocidade(a));
+}
+
 function proximoTurno() {
   if (verificarFim()) return;
 
-  for (let t = 0; t < estado.ordem.length; t++) {
+  for (;;) {
     estado.indice++;
     if (estado.indice >= estado.ordem.length) {
       estado.indice = 0;
       estado.rodada++;
+      estado.ordem = calcularOrdem();
       registrar(`— Rodada ${estado.rodada} —`, "sistema");
     }
     if (estado.ordem[estado.indice].vida > 0) {
@@ -146,31 +227,75 @@ function proximoTurno() {
     }
   }
 
-  if (estado.atual.lado === "azul") {
+  const p = estado.atual;
+  const idLuta = estado.id;
+  const pularVez = (msg, espera = 1300) => {
+    estado.bloqueado = true;
+    avisar(msg, p.lado === "vermelho");
+    atualizar();
+    setTimeout(() => idLuta === estado.id && encerrarTurno(p), espera);
+  };
+
+  // começo da vez: sangramento, atordoado, zonzo
+  if (tem(p, "sangramento")) {
+    sofrer(p, DANO_SANGRAMENTO, "#ef4444");
+    registrar(`🩸 ${nomeCor(p)} sangrou e perdeu ${DANO_SANGRAMENTO} de vida → ${p.vida}/${VIDA_MAX}` +
+      (p.vida === 0 ? ` · <b class="ko">${p.nome} foi nocauteado!</b>` : ""), p.lado);
+  }
+  const atordoado = tem(p, "atordoado");
+  p.zonzoAgora = tem(p, "zonzo");
+  gastarEfeitos(p, "inicio");
+
+  if (p.vida === 0) return pularVez(`${nomeCor(p)} caiu por causa do sangramento!`);
+  if (atordoado) {
+    flutuar(p, "💫 PERDEU A VEZ", EFEITOS.atordoado.cor);
+    registrar(`💫 ${nomeCor(p)} está atordoado e perdeu a vez.`, p.lado);
+    return pularVez(`${nomeCor(p)} está atordoado e perdeu a vez!`);
+  }
+
+  if (p.lado === "azul") {
     estado.bloqueado = false;
-    avisar(`Vez de <b style="color:${estado.atual.cor}">${estado.atual.nome}</b> — escolha o golpe e clique num rival na arena.`);
+    const golpes = golpesDe(p);
+    if (!golpes.some(g => g.id === golpeEscolhido && golpeDisponivel(p, g))) golpeEscolhido = golpes[0].id;
+    avisar(`Vez de ${nomeCor(p)} — escolha o golpe e clique num rival na arena.` +
+      (p.zonzoAgora ? ` <span style="color:${EFEITOS.zonzo.cor}">😵 Zonzo: 50% de chance de errar.</span>` : ""));
   } else {
     estado.bloqueado = true;
-    avisar(`<b style="color:${estado.atual.cor}">${estado.atual.nome}</b> vai atacar...`, true);
-    const idLuta = estado.id;
+    avisar(`${nomeCor(p)} vai atacar...`, true);
     setTimeout(() => idLuta === estado.id && turnoRival(), ESPERA_RIVAL);
   }
   atualizar();
 }
 
+function encerrarTurno(p) {
+  gastarEfeitos(p, "fim");
+  p.zonzoAgora = false;
+  // penalidades do próprio golpe começam a valer só depois da vez dele
+  p.pendentes.forEach(e => aplicarEfeito(p, e));
+  p.pendentes = [];
+  atualizar();
+  proximoTurno();
+}
+
 function turnoRival() {
   if (estado.acabou) return;
+  const atk = estado.atual;
   const alvos = vivos("azul");
   const alvo = alvos[Math.floor(Math.random() * alvos.length)];
-  const golpe = Object.keys(GOLPES)[Math.floor(Math.random() * 3)];
-  atacar(estado.atual, alvo, golpe);
+  const disponiveis = golpesDe(atk).filter(g => golpeDisponivel(atk, g));
+  const ult = disponiveis.find(g => g.ultimate);
+  const normais = disponiveis.filter(g => !g.ultimate);
+  const golpe = ult && Math.random() < 0.35 ? ult : normais[Math.floor(Math.random() * normais.length)];
+  atacar(atk, alvo, golpe);
 }
 
 function escolherAlvo(id) {
   if (estado.bloqueado || estado.acabou || estado.atual.lado !== "azul") return;
   const alvo = estado.vermelho.find(p => p.id === id);
   if (!alvo || alvo.vida <= 0) return;
-  atacar(estado.atual, alvo, golpeEscolhido);
+  const golpe = golpesDe(estado.atual).find(g => g.id === golpeEscolhido);
+  if (!golpe || !golpeDisponivel(estado.atual, golpe)) return;
+  atacar(estado.atual, alvo, golpe);
 }
 
 // ---------- Animação quadro a quadro ----------
@@ -244,7 +369,43 @@ const MOVIMENTOS = {
       "braco-tras":   q([[0, R(0)], [0.2, R(-20)], [0.42, R(50)], [0.55, R(65), EASE_SEGURA], [0.86, R(10), EASE_VOLTA], [1, R(0)]]),
     }),
   },
+  // Giro: o corpo inteiro dá uma volta (achata e espelha) e acerta com a perna esticada
+  giro: {
+    duracao: 900, acerto: 0.64,
+    trilhas: d => ({
+      boneco: q([
+        [0, T(0, 0, "scaleX(1)"), EASE_PREPARA], [0.14, T(-6 * d, 5, "scaleX(1)"), "ease-in"],
+        [0.26, T(0, -8, "scaleX(.08)")], [0.38, T(6 * d, -12, "scaleX(-1)")], [0.5, T(12 * d, -10, "scaleX(.08)")],
+        [0.64, T(18 * d, -4, "scaleX(1)"), EASE_SEGURA], [0.8, T(14 * d, 0, "scaleX(1)"), EASE_VOLTA], [1, T(0, 0, "scaleX(1)")],
+      ]),
+      corpo:          q([[0, R(0), EASE_PREPARA], [0.14, R(8, "scaleY(.9)")], [0.38, R(-6)], [0.64, R(-22), EASE_SEGURA], [0.8, R(-8), EASE_VOLTA], [1, R(0)]]),
+      "braco-frente": q([[0, R(0), EASE_PREPARA], [0.14, R(30)], [0.3, R(-100, "scaleY(1.15)")], [0.64, R(-120, "scaleY(1.1)"), EASE_SEGURA], [0.84, R(-20), EASE_VOLTA], [1, R(0)]]),
+      "braco-tras":   q([[0, R(0)], [0.14, R(-30)], [0.3, R(90)], [0.64, R(70), EASE_SEGURA], [0.84, R(10), EASE_VOLTA], [1, R(0)]]),
+      "perna-frente": q([[0, R(0), EASE_PREPARA], [0.14, R(-15)], [0.38, R(-40, "scaleY(.85)")], [0.64, R(-108, "scaleY(1.15)"), EASE_SEGURA], [0.78, R(-96, "scaleY(1.1)"), EASE_VOLTA], [0.9, R(-8)], [1, R(0)]]),
+      "perna-tras":   q([[0, R(0)], [0.14, R(15)], [0.38, R(20)], [0.64, R(14)], [0.9, R(0)], [1, R(0)]]),
+    }),
+  },
+  // Queda: agacha, pula alto com os punhos juntos acima da cabeça e despenca em cima do alvo
+  queda: {
+    duracao: 1000, acerto: 0.6,
+    trilhas: d => ({
+      boneco:         q([[0, T(0, 0), EASE_PREPARA], [0.18, T(-6 * d, 7), "cubic-bezier(.15,.8,.35,1)"], [0.44, T(6 * d, -78), "cubic-bezier(.6,0,.9,.4)"], [0.6, T(12 * d, 5), EASE_SEGURA], [0.74, T(12 * d, 0), EASE_VOLTA], [1, T(0, 0)]]),
+      corpo:          q([[0, R(0, "scaleY(1)"), EASE_PREPARA], [0.18, R(6, "scaleY(.8)")], [0.44, R(-12, "scaleY(1.06)")], [0.6, R(14, "scaleY(.8)"), EASE_SEGURA], [0.76, R(6, "scaleY(.95)"), EASE_VOLTA], [1, R(0, "scaleY(1)")]]),
+      "braco-frente": q([[0, R(0), EASE_PREPARA], [0.18, R(40)], [0.44, R(-170, "scaleY(1.1)"), "ease-in"], [0.6, R(-55, "scaleY(1.15)"), EASE_SEGURA], [0.8, R(-30), EASE_VOLTA], [1, R(0)]]),
+      "braco-tras":   q([[0, R(0), EASE_PREPARA], [0.18, R(40)], [0.44, R(-165, "scaleY(1.1)"), "ease-in"], [0.6, R(-50, "scaleY(1.1)"), EASE_SEGURA], [0.8, R(-20), EASE_VOLTA], [1, R(0)]]),
+      "perna-frente": q([[0, R(0)], [0.18, R(-30, "scaleY(.85)")], [0.44, R(-55, "scaleY(.75)")], [0.6, R(-25)], [0.8, R(-8)], [1, R(0)]]),
+      "perna-tras":   q([[0, R(0)], [0.18, R(25, "scaleY(.85)")], [0.44, R(40, "scaleY(.75)")], [0.6, R(25)], [0.8, R(6)], [1, R(0)]]),
+    }),
+  },
 };
+
+// Esquiva de quem não foi atingido
+function trilhasEsquiva(d) {
+  return {
+    boneco: q([[0, T(0, 0), "cubic-bezier(.2,.9,.3,1)"], [0.35, T(22 * d, -6), EASE_SEGURA], [0.65, T(20 * d, 0), EASE_VOLTA], [1, T(0, 0)]]),
+    corpo:  q([[0, R(0), "cubic-bezier(.2,.9,.3,1)"], [0.35, R(-24)], [0.65, R(-18), EASE_VOLTA], [1, R(0)]]),
+  };
+}
 
 // Reação de quem apanha. d = direção do atacante (empurra para longe dele); f = força.
 function trilhasDano(d, f) {
@@ -271,6 +432,12 @@ async function atacar(atk, alvo, golpe) {
   estado.bloqueado = true;
   atualizar();
   const idLuta = estado.id;
+  if (golpe.ultimate) atk.ultimateUsada = true;
+
+  // acerta ou erra? (precisão do golpe e zonzo)
+  let errou = false;
+  if (golpe.precisao && Math.random() > golpe.precisao) errou = true;
+  if (atk.zonzoAgora && Math.random() < 0.5) errou = true;
 
   const elA = elDe(atk), elB = elDe(alvo);
   const fA = elA.querySelector(".figura");
@@ -283,6 +450,13 @@ async function atacar(atk, alvo, golpe) {
   const dx = (rB.left + rB.width / 2) - (rA.left + rA.width / 2) - dir * rB.width * 0.62;
   const dy = rB.bottom - rA.bottom;
   const longe = `translate(${dx}px, ${dy}px) scale(${escala})`;
+
+  if (golpe.fx === "furia") {
+    fA.classList.add("furia");
+    flutuar(atk, `🔥 ${golpe.nome.toUpperCase()}!`, "#f97316");
+    clarao("rgba(239, 68, 68, .35)");
+    await esperar(450);
+  }
 
   // 1) corre até o alvo
   elA.classList.add("atacando");
@@ -300,19 +474,25 @@ async function atacar(atk, alvo, golpe) {
   fA.classList.remove("pose-corrida");
 
   // 2) golpeia
-  const sequencia =
-    golpe === "combo" ? ["jab", "direto", "gancho", "chute"] :
-    golpe === "chute" ? ["chute"] : ["soco"];
-
-  for (let i = 0; i < sequencia.length; i++) {
-    const ultimo = i === sequencia.length - 1;
-    const mov = MOVIMENTOS[sequencia[i]];
+  for (let i = 0; i < golpe.seq.length; i++) {
+    const ultimo = i === golpe.seq.length - 1;
+    const mov = MOVIMENTOS[golpe.seq[i]];
     const fim = animarPartes(fA, mov.trilhas(dir), mov.duracao);
     await esperar(mov.duracao * mov.acerto);
-    impacto(fB, dir, ultimo);
-    if (ultimo) aplicarDano(atk, alvo, golpe);
+    if (errou) {
+      if (ultimo) esquiva(atk, alvo, fB, dir, golpe);
+    } else {
+      impacto(fB, dir, ultimo || golpe.ultimate, golpe);
+      if (ultimo) aplicarDano(atk, alvo, golpe);
+    }
     await fim;
   }
+
+  // penalidades para quem atacou (valem a partir do fim da vez)
+  if (golpe.proprio) atk.pendentes.push(golpe.proprio);
+  if (errou && golpe.seErrar) atk.pendentes.push(golpe.seErrar);
+  const penal = atk.pendentes.map(textoEfeito).join(" e ");
+  if (penal) registrar(`${nomeCor(atk)} ficou ${penal}.`, atk.lado);
 
   // 3) volta para o lugar
   fA.classList.add("pose-corrida");
@@ -322,16 +502,23 @@ async function atacar(atk, alvo, golpe) {
   await volta.finished;
   ida.cancel();
   volta.cancel();
-  fA.classList.remove("pose-corrida");
+  fA.classList.remove("pose-corrida", "furia");
   elA.classList.remove("atacando");
   elA.style.zIndex = POSICOES[atk.pos].y;
 
   if (idLuta !== estado.id) return;
   await esperar(180);
-  proximoTurno();
+  encerrarTurno(atk);
 }
 
-function impacto(fB, dir, forte) {
+function esquiva(atk, alvo, fB, dir, golpe) {
+  animarPartes(fB, trilhasEsquiva(dir), 520);
+  flutuar(alvo, "ERROU!", "#e5e7eb");
+  registrar(`${nomeCor(atk)} usou ${golpe.icone} <b>${golpe.nome}</b> em ${nomeCor(alvo)} e <b>errou</b>!` +
+    (atk.zonzoAgora ? " (estava zonzo)" : ""), atk.lado);
+}
+
+function impacto(fB, dir, forte, golpe) {
   fB.classList.remove("pose-dano");
   void fB.offsetWidth;
   fB.classList.add("pose-dano");
@@ -351,6 +538,52 @@ function impacto(fB, dir, forte) {
   posicionarNoPalco(boom, fB, 0.5 - dir * 0.15, 0.3 + Math.random() * 0.15);
   $("#lutadores").appendChild(boom);
   setTimeout(() => boom.remove(), 600);
+
+  if (!forte || !golpe) return;
+  if (golpe.fx === "sementes") particulas(fB, dir, 0.5, 0.4, 9, () => `<span class="semente"></span>`, 70);
+  if (golpe.fx === "geleia" || golpe.fx === "furia") geleia(fB);
+  if (golpe.fx === "furia") {
+    clarao("rgba(255, 255, 255, .5)");
+    particulas(fB, dir, 0.5, 0.35, 8, () => "🍓", 110);
+  }
+}
+
+// partículas que voam a partir de um ponto do alvo
+function particulas(ref, dir, fx, fy, qtd, html, alcance) {
+  for (let i = 0; i < qtd; i++) {
+    const el = document.createElement("div");
+    el.className = "particula";
+    el.innerHTML = html();
+    posicionarNoPalco(el, ref, fx, fy);
+    $("#lutadores").appendChild(el);
+    const ang = (Math.random() - 0.5) * Math.PI * 1.2;
+    const dist = alcance * (0.5 + Math.random() * 0.6);
+    const x = Math.cos(ang) * dist * dir, y = Math.sin(ang) * dist - 20;
+    el.animate(
+      [{ transform: "translate(-50%,-50%) scale(1) rotate(0deg)", opacity: 1 },
+       { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y + 40}px)) scale(.6) rotate(${Math.random() * 360}deg)`, opacity: 0 }],
+      { duration: 650 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)" }
+    ).finished.then(() => el.remove());
+  }
+}
+
+// onda de geleia no chão, nos pés do alvo
+function geleia(ref) {
+  const poca = document.createElement("div");
+  poca.className = "geleia";
+  posicionarNoPalco(poca, ref, 0.5, 0.97);
+  poca.style.width = `${ref.getBoundingClientRect().width * 2.2}px`;
+  $("#lutadores").appendChild(poca);
+  setTimeout(() => poca.remove(), 1300);
+  particulas(ref, 1, 0.5, 0.95, 10, () => `<span class="gota"></span>`, 80);
+}
+
+function clarao(cor) {
+  const el = document.createElement("div");
+  el.className = "clarao";
+  el.style.background = cor;
+  $("#palco").appendChild(el);
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-out" }).finished.then(() => el.remove());
 }
 
 function posicionarNoPalco(el, ref, fx, fy) {
@@ -360,23 +593,52 @@ function posicionarNoPalco(el, ref, fx, fy) {
   el.style.top = `${r.top - rP.top + r.height * fy}px`;
 }
 
-function aplicarDano(atk, alvo, golpe) {
-  alvo.vida = Math.max(0, alvo.vida - DANO);
+// texto curto que sobe da cabeça do lutador (efeitos, "ERROU!")
+function flutuar(p, texto, cor) {
+  const el = document.createElement("div");
+  el.className = "flutua";
+  el.style.color = cor;
+  el.textContent = texto;
+  const fig = elDe(p).querySelector(".figura");
+  const ja = document.querySelectorAll(`.flutua[data-de="${p.id}"]`).length;
+  el.dataset.de = p.id;
+  posicionarNoPalco(el, fig, 0.5, -0.05 - ja * 0.16);
+  $("#lutadores").appendChild(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+// tira vida e mostra o número
+function sofrer(p, dano, cor) {
+  p.vida = Math.max(0, p.vida - dano);
   const numero = document.createElement("div");
   numero.className = "dano";
-  numero.textContent = `-${DANO}`;
-  posicionarNoPalco(numero, elDe(alvo).querySelector(".figura"), 0.5, 0.05);
+  if (cor) numero.style.color = cor;
+  numero.textContent = `-${dano}`;
+  posicionarNoPalco(numero, elDe(p).querySelector(".figura"), 0.5, 0.05);
   $("#lutadores").appendChild(numero);
   setTimeout(() => numero.remove(), 900);
+  atualizar();
+}
+
+function aplicarDano(atk, alvo, golpe) {
+  let mult = 1;
+  const notas = [];
+  if (tem(atk, "exausto")) { mult *= 0.7; notas.push("exausto −30%"); }
+  if (tem(alvo, "vulneravel")) { mult *= 1.25; notas.push("vulnerável +25%"); }
+  const dano = Math.round(golpe.dano * mult);
+  sofrer(alvo, dano);
+  if (golpe.alvo && alvo.vida > 0) aplicarEfeito(alvo, golpe.alvo);
 
   registrar(
-    `<b style="color:${atk.cor}">${atk.nome}</b> usou ${GOLPES[golpe].icone} <b>${GOLPES[golpe].nome}</b> em ` +
-      `<b style="color:${alvo.cor}">${alvo.nome}</b> (−${DANO}) → ${alvo.vida}/${VIDA_MAX}` +
+    `${nomeCor(atk)} usou ${golpe.icone} <b>${golpe.nome}</b> em ${nomeCor(alvo)} ` +
+      `(−${dano}${notas.length ? `, ${notas.join(", ")}` : ""}) → ${alvo.vida}/${VIDA_MAX}` +
+      (golpe.alvo && alvo.vida > 0 ? ` · ${textoEfeito(golpe.alvo)}` : "") +
       (alvo.vida === 0 ? ` · <b class="ko">${alvo.nome} foi nocauteado!</b>` : ""),
     atk.lado
   );
   atualizar();
 }
+
 
 function verificarFim() {
   const azuis = vivos("azul").length;
@@ -415,11 +677,12 @@ function lutadorHTML(p) {
          style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
       <div class="anel"></div>
       <div class="seta">▼</div>
-      <div class="figura${p.grande ? " grande" : ""}"><div class="boneco">${bonecoSVG(p)}</div></div>
+      <div class="figura${p.grande ? " grande" : ""}"><div class="boneco">${bonecoSVG(p)}</div><div class="estrelas">💫</div></div>
       <div class="placa">
         <div class="placa-nome">${p.nome}</div>
         <div class="barra"><div class="barra-vida"></div></div>
         <div class="vida-num"></div>
+        <div class="efeitos"></div>
       </div>
       <div class="ko-marca">K.O.</div>
     </div>`;
@@ -433,13 +696,11 @@ function montar() {
 function proximosTurnos(qtd) {
   const lista = [];
   if (estado.acabou) return lista;
-  let i = Math.max(estado.indice, 0);
-  for (let passos = 0; lista.length < qtd && passos < 40; passos++) {
-    const p = estado.ordem[i % estado.ordem.length];
-    if (p.vida > 0) lista.push(p);
-    i++;
-  }
-  return lista;
+  const resto = estado.ordem.slice(Math.max(estado.indice, 0)).filter(p => p.vida > 0);
+  lista.push(...resto);
+  const proxima = calcularOrdem().filter(p => p.vida > 0);
+  while (lista.length < qtd && proxima.length) lista.push(...proxima);
+  return lista.slice(0, qtd);
 }
 
 function atualizar() {
@@ -455,6 +716,11 @@ function atualizar() {
     el.classList.toggle("caido", p.vida === 0);
     el.classList.toggle("na-vez", !!estado.atual && estado.atual.id === p.id);
     el.classList.toggle("alvo", vezDoJogador && p.lado === "vermelho" && p.vida > 0);
+    for (const nome of Object.keys(EFEITOS)) el.classList.toggle(`st-${nome}`, p.vida > 0 && tem(p, nome));
+    el.querySelector(".efeitos").innerHTML = p.vida > 0
+      ? Object.entries(p.efeitos).map(([nome, t]) =>
+          `<span class="efeito" style="--c:${EFEITOS[nome].cor}" title="${EFEITOS[nome].nome}: ${EFEITOS[nome].desc} (${t} turno${t > 1 ? "s" : ""})">${EFEITOS[nome].icone}<small>${t}</small></span>`).join("")
+      : "";
   });
 
   $("#ordem").innerHTML = proximosTurnos(8)
@@ -462,7 +728,21 @@ function atualizar() {
     .join("");
 
   $("#golpes").classList.toggle("escondido", !vezDoJogador);
-  document.querySelectorAll(".golpe").forEach(b => b.classList.toggle("ativo", b.dataset.golpe === golpeEscolhido));
+  if (vezDoJogador) {
+    const p = estado.atual;
+    $("#golpes").innerHTML = golpesDe(p).map(g => {
+      const usada = !golpeDisponivel(p, g);
+      const [dano, ...resto] = descricaoGolpe(g);
+      return `<button class="golpe${g.id === golpeEscolhido ? " ativo" : ""}${g.ultimate ? " ultimate" : ""}" data-golpe="${g.id}" ${usada ? "disabled" : ""}>
+        <span class="golpe-icone">${g.icone}</span>
+        <span class="golpe-texto">
+          <b>${g.nome}${usada ? " · usada" : ""}</b>
+          <em>${dano}</em>
+          ${resto.map(t => `<small>${t}</small>`).join("")}
+        </span>
+      </button>`;
+    }).join("");
+  }
 
   $("#placar").innerHTML =
     `De pé: <span class="p-azul">${vivos("azul").length}</span> × <span class="p-vermelho">${vivos("vermelho").length}</span>` +
@@ -490,7 +770,7 @@ $("#lutadores").addEventListener("click", e => {
 });
 $("#golpes").addEventListener("click", e => {
   const b = e.target.closest(".golpe");
-  if (!b) return;
+  if (!b || b.disabled) return;
   golpeEscolhido = b.dataset.golpe;
   atualizar();
 });

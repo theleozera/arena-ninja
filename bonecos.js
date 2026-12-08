@@ -17,7 +17,7 @@ const LUTADORES = [
   { nome: "Abacate",    titulo: "Gangster Marombeiro", simbolo: "🥑", cor: "#84cc16", cabeca: "abacate",   pele: "#4a6a22", camisa: "#6b5560", manga: "nenhuma", calca: "#111111", sapato: { cor: "#1f1f1f" }, texto: "GANGSTER", shorts: true, musculoso: true, grande: true, olhos: "sorriso", boca: "sorriso" },
   { nome: "Laranja",    titulo: "Boa Pinta",           simbolo: "🍊", cor: "#fb923c", cabeca: "laranja",   pele: "#f59a10", camisa: "#f5f5f5", manga: "longa",   calca: "#1c1c1c", sapato: { cor: "#f3f4f6", sola: "#cbd5e1" }, jaqueta: "#121212", corrente: "prata", oculos: "aviador", boca: "sorriso" },
   { nome: "Berry King", titulo: "Rei da Rua",          simbolo: "🫐", cor: "#3b82f6", cabeca: "mirtilo",   pele: "#5a6fbf", camisa: "#f5f5f5", manga: "longa",   calca: "#141414", sapato: { cor: "#1d4ed8", sola: "#f5f5f5" }, jaqueta: "#1e3a8a", detalheJaqueta: "#d4a72c", corrente: "ouro", gorro: true, oculos: "redondo", boca: "sorriso" },
-  { nome: "Morango",    titulo: "Forças Especiais",    simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#141414", manga: "nenhuma", calca: "#141414", sapato: { cor: "#111", bota: true }, coleteTatico: true, sementes: true, mascara: true, musculoso: true, olhos: "bravo" },
+  { nome: "Morango",    titulo: "Morango Fighter",     simbolo: "🍓", cor: "#e11d48", cabeca: "morango",   pele: "#d0262b", camisa: "#d0262b", manga: "nenhuma", calca: "#1a1414", sapato: { cor: "#141010", bota: true }, peitoNu: true, cachecol: "#121212", luvas: "#d61f2b", fivela: "#d4a72c", sementes: true, musculoso: true, olhos: "bravo", boca: "brava" },
 ];
 
 // Mistura uma cor com preto (q<0) ou branco (q>0)
@@ -169,7 +169,11 @@ function bonecoSVG(n) {
       <rect x="${x}" y="59" width="${largura}" height="28" rx="${largura / 2}" fill="${tom(pele, sombra)}"/>
       ${manga ? `<rect x="${x - 0.4}" y="58.5" width="${largura + 0.8}" height="${manga}" rx="${largura / 2}" fill="${tom(mangaCor, sombra)}"/>` : ""}
       ${detalhes}
-      <circle cx="${cx}" cy="90" r="${n.musculoso ? 6 : 5.2}" fill="${frente ? pele : pele2}"/>
+      ${n.luvas
+        ? `<rect x="${cx - 6.5}" y="82.5" width="13" height="5" rx="1.5" fill="#f3f4f6"/>
+           <rect x="${cx - 7.2}" y="85.5" width="14.4" height="12.5" rx="6" fill="${tom(n.luvas, sombra)}"/>
+           <path d="M${cx - 4} 88 Q${cx} 86.5 ${cx + 3.5} 88.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="${cx}" cy="90" r="${n.musculoso ? 6 : 5.2}" fill="${frente ? pele : pele2}"/>`}
     </g>`;
   };
 
@@ -189,6 +193,14 @@ function bonecoSVG(n) {
 
   // Tronco e roupa
   let roupa = `<rect x="36" y="56" width="28" height="40" rx="9" fill="${n.camisa}"/>`;
+  if (n.peitoNu) {
+    const p = n.pele, linha = tom(p, -0.35);
+    roupa = `<rect x="35" y="56" width="30" height="40" rx="9" fill="${p}"/>
+             <path d="M38 67 Q44 71 49.5 66 M50.5 66 Q56 71 62 67" stroke="${linha}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+             <path d="M50 67 L50 88 M44.5 74 H55.5 M44.5 80 H55.5" stroke="${linha}" stroke-width="1" stroke-linecap="round"/>
+             <path d="M41 59 Q45 61 47 64" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>
+             ${pontos([[40, 73], [58, 75], [41, 83], [59, 84], [53.5, 61], [46, 60]], "#f6d27a", 0.7, 0.9)}`;
+  }
   if (n.texto) {
     roupa = `<path d="M38 57 Q50 64 62 57 L64 96 L36 96 Z" fill="${n.camisa}"/>
              <text x="50" y="74" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="4.6" fill="#f5f5f5">${n.texto}</text>`;
@@ -228,6 +240,10 @@ function bonecoSVG(n) {
               ${[37.5, 44, 50.5, 57].map(x => `<rect x="${x}" y="75" width="5.5" height="9" rx="1" fill="#1c1c1c" stroke="#333" stroke-width=".5"/>`).join("")}
               <rect x="59" y="61" width="3" height="7" rx=".6" fill="#262626"/>`;
   }
+  if (n.fivela) {
+    roupa += `<rect x="35" y="87" width="30" height="5" fill="#111"/><rect x="46.5" y="86.5" width="7" height="6" rx="1" fill="none" stroke="${n.fivela}" stroke-width="1.4"/>
+              <path d="M50 87.5 V91.5" stroke="${n.fivela}" stroke-width="1"/>`;
+  }
   if (n.cinto || n.coleteTatico || n.distintivo) {
     roupa += `<rect x="36" y="87" width="28" height="4.5" fill="#0f0f0f"/><rect x="48" y="87.3" width="4" height="3.9" rx=".6" fill="#3a3a3a"/>
               ${n.cinto ? `<rect x="37" y="85" width="5" height="8" rx="1" fill="#1a1a1a"/><rect x="58" y="85" width="5" height="8" rx="1" fill="#1a1a1a"/>` : ""}`;
@@ -248,7 +264,9 @@ function bonecoSVG(n) {
     ${roupa}
     ${perna("perna-frente", 51, true)}
     <rect x="46" y="51" width="8" height="8" fill="${pele2}"/>
+    ${n.cachecol ? `<path d="M42 56 Q33 63 29 72 L33.5 73 Q37 66 45 60 Z" fill="${tom(n.cachecol, 0.15)}"/>` : ""}
     ${cabeca}
+    ${n.cachecol ? `<path d="M37 52 Q50 60 64 52 L65 58.5 Q50 66 36 58.5 Z" fill="${n.cachecol}"/><path d="M40 56 Q50 61 61 56" stroke="#2c2c2c" stroke-width=".8" fill="none"/>` : ""}
     ${rosto(n)}
     ${braco("braco-frente", 57, true)}
   </g>
