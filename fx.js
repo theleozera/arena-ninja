@@ -625,3 +625,81 @@ Object.assign(VISUAIS, {
   avalanche: { proj: { arte: "rocha", qtd: 6, tam: 1.3, modo: "chuva", intervalo: 70, giro: 360 },
     impacto: (f, d) => { rachadura(f); onda(f, "#a8a29e", 1.7, 0.9); emitir(f, { qtd: 10, dir: d, arte: ARTE.pedra, alcance: 120, tam: [0.4, 0.8], giro: 720 }); fumaca(f, "#d6d3d1", 6, 0.8, 40); clarao("rgba(214, 211, 209, .4)"); } },
 });
+
+// =====================================================================
+// Arena dos Elementos: Ventania (vento), Gaia (terra), Maré (água),
+// Caldeira (vapor), Gosma e Fuligem (fumaça). As partículas de brilho,
+// faíscas e fumaça de cada elemento ficam em particulas.js.
+// =====================================================================
+Object.assign(ARTE, {
+  laminaVento: () => `<svg viewBox="0 0 30 60"><path d="M4 58 Q30 30 6 2 Q22 30 4 58Z" fill="#ccfbf1" fill-opacity=".85" stroke="#f0fdfa" stroke-width="1.2"/><path d="M9 50 Q22 30 10 10" stroke="#fff" stroke-width="1.2" fill="none" opacity=".9"/><path d="M2 46 Q14 30 3 14" stroke="#5eead4" stroke-width="1" fill="none" opacity=".7"/></svg>`,
+  tornado: () => `<svg viewBox="0 0 60 80"><g fill="none" stroke-linecap="round">
+    <path d="M6 8 Q30 2 54 8" stroke="#f0fdfa" stroke-width="5" opacity=".85"/><path d="M10 20 Q30 15 50 20" stroke="#ccfbf1" stroke-width="4.5" opacity=".8"/>
+    <path d="M15 32 Q30 28 45 32" stroke="#99f6e4" stroke-width="4" opacity=".8"/><path d="M20 44 Q30 41 40 44" stroke="#5eead4" stroke-width="3.5" opacity=".8"/>
+    <path d="M24 56 Q30 54 36 56" stroke="#2dd4bf" stroke-width="3" opacity=".8"/><path d="M27 67 Q30 66 33 67" stroke="#14b8a6" stroke-width="2.5" opacity=".8"/>
+    <path d="M8 10 Q20 30 26 60 Q28 72 30 78" stroke="#fff" stroke-width="1.2" opacity=".5"/></g>
+    <path d="M48 14 Q53 11 56 15 Q52 18 48 14Z M12 40 Q16 37 19 41 Q15 43 12 40Z" fill="#4ade80"/></svg>`,
+  raiz: () => `<svg viewBox="0 0 20 64"><path d="M10 64 Q4 48 10 34 Q16 20 9 2" stroke="#57341b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 64 Q4 48 10 34 Q16 20 9 2" stroke="#a16207" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M8 44 L2 41 M12 28 L18 25 M9 14 L4 10" stroke="#57341b" stroke-width="1.6" stroke-linecap="round"/><path d="M12 28 Q20 22 18 18 Q13 21 12 28Z M8 44 Q0 42 1 37 Q6 39 8 44Z" fill="#65a30d"/></svg>`,
+  torrao: () => `<svg viewBox="0 0 40 34"><path d="M3 20 L7 8 L19 3 L32 6 L38 17 L34 29 L19 32 L6 28Z" fill="#8a5a2b" stroke="#3f2a14" stroke-width="1.2"/><path d="M7 8 L19 3 L32 6 L26 12 L12 13Z" fill="#c79a63" opacity=".7"/><path d="M5 12 Q12 6 22 4 Q30 3 34 8" stroke="#65a30d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="21" r="1.4" fill="#3f2a14"/><circle cx="27" cy="24" r="1.1" fill="#3f2a14"/></svg>`,
+  bolhaAgua: () => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#7dd3fc" fill-opacity=".35" stroke="#e0f2fe" stroke-width="1.4"/><path d="M8 10 Q11 6 16 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#fff" opacity=".6"/></svg>`,
+  nucleoVapor: () => `<svg viewBox="0 0 50 50"><g fill="#f5f5f4" opacity=".75"><circle cx="14" cy="22" r="10"/><circle cx="34" cy="18" r="11"/><circle cx="26" cy="33" r="12"/></g><circle cx="25" cy="25" r="9" fill="#fb923c"/><circle cx="25" cy="25" r="5.5" fill="#fde68a"/><circle cx="25" cy="25" r="2.5" fill="#fff"/><path d="M14 10 Q18 4 24 6 M34 40 Q40 44 44 38" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
+  gosmaBola: () => `<svg viewBox="0 0 40 40"><path d="M6 20 Q5 7 19 5 Q33 4 35 17 Q37 27 31 32 Q30 38 27 34 Q22 37 18 33 Q14 38 11 32 Q5 29 6 20Z" fill="url(#gh-gosma)" stroke="#365314" stroke-width="1"/><ellipse cx="15" cy="12" rx="5" ry="2.4" fill="#fff" opacity=".6"/><circle cx="25" cy="23" r="2.2" fill="#ecfccb" opacity=".6"/><circle cx="13" cy="24" r="1.4" fill="#ecfccb" opacity=".6"/></svg>`,
+  fumacaBola: () => `<svg viewBox="0 0 60 44"><g fill="#374151" opacity=".85"><circle cx="18" cy="24" r="13"/><circle cx="34" cy="17" r="14"/><circle cx="44" cy="27" r="12"/><circle cx="28" cy="30" r="12"/></g><g fill="#6b7280" opacity=".6"><circle cx="30" cy="13" r="7"/><circle cx="16" cy="19" r="5"/></g><g fill="#fb923c"><circle cx="22" cy="30" r="1.2"/><circle cx="40" cy="22" r="1"/><circle cx="33" cy="33" r=".9"/></g></svg>`,
+  cinza: () => `<svg viewBox="0 0 30 30"><path d="M3 16 L8 6 L18 3 L27 9 L26 21 L16 27 L6 24Z" fill="#1f2937" stroke="#f97316" stroke-width="1.6"/><path d="M10 12 L15 16 L12 21 M18 9 L20 15" stroke="#fdba74" stroke-width="1.2" fill="none"/></svg>`,
+});
+
+// respingo de gosma verde que gruda
+const respingoGosma = (f, d, tam = 1) => { respingo(f, "#84cc16", { dir: d, qtd: 14, tam }); emitir(f, { qtd: 5, dir: d, arte: ARTE.gosmaBola, alcance: 60 * tam, tam: [0.3, 0.5], gravidade: 70 }); };
+const folhasVoando = (f, d, qtd = 8) => emitir(f, { qtd, dir: d, arte: () => ARTE.folha(Math.random() < 0.5 ? "#4ade80" : "#a3e635"), alcance: 90, gravidade: 30, tam: [0.35, 0.6], giro: 720 });
+
+Object.assign(VISUAIS, {
+  // ----- Ventania -----
+  laminavento: { aura: "vento", proj: { arte: "laminaVento", qtd: 2, tam: 1.1, modo: "jato", intervalo: 70, giro: 0, orientar: true, brilho: "#5eead4" },
+    impacto: (f, d) => { corte(f, d, "#ccfbf1"); corte(f, -d, "#99f6e4"); redemoinho(f, "#99f6e4"); } },
+  rajadavento: { aura: "vento", proj: { arte: "laminaVento", qtd: 4, tam: 0.8, modo: "jato", intervalo: 45, giro: 0, orientar: true, brilho: "#99f6e4" },
+    impacto: (f, d) => { redemoinho(f, "#ccfbf1"); folhasVoando(f, d, 6); } },
+  ventofavor: { aura: "vento", proj: { arte: "folha", cor: "#4ade80", qtd: 4, tam: 0.6, giro: 720 },
+    suporte: (fA, fB, d) => { redemoinho(fB, "#5eead4"); folhasEspiral(fB, "#4ade80"); linhasVelocidade(fB, d || 1); } },
+  furacao: { aura: "vento", proj: { arte: "tornado", qtd: 1, tam: 2.6, modo: "jato", giro: 0, brilho: "#5eead4" },
+    impacto: (f, d) => { redemoinho(f, "#f0fdfa"); redemoinho(f, "#5eead4"); folhasVoando(f, d, 12); onda(f, "#99f6e4", 1.5); clarao("rgba(153, 246, 228, .35)"); } },
+  // ----- Gaia -----
+  brotar: { aura: "verde", proj: { arte: "folha", cor: "#4ade80", qtd: 4, tam: 0.6, giro: 360 },
+    suporte: (fA, fB) => { folhasEspiral(fB, "#4ade80"); colunaLuz(fB, "#4ade80"); } },
+  raizes: { aura: "terra", proj: { arte: "raiz", qtd: 3, tam: 1.2, modo: "jato", intervalo: 70, giro: 0, orientar: true },
+    impacto: (f, d) => { rachadura(f); emitir(f, { fy: 0.9, qtd: 6, arte: ARTE.raiz, alcance: 40, gravidade: 0, angulos: [-120, -60], tam: [0.5, 0.8], orientar: true, dur: 900 }); } },
+  muralha: { aura: "terra", suporte: (fA, fB) => { rachadura(fB); cascasEnvolvendo(fB, ARTE.torrao); brilho(fB, "#a16207"); } },
+  renascer: { aura: "verde", proj: { arte: "folha", cor: "#a3e635", qtd: 8, tam: 0.6, giro: 720, intervalo: 50 },
+    suporte: (fA, fB) => { folhasEspiral(fB, "#4ade80"); folhasEspiral(fB, "#a3e635"); colunaLuz(fB, "#bef264"); clarao("rgba(190, 242, 100, .3)"); } },
+  // ----- Maré -----
+  jatoagua: { aura: "agua", proj: { arte: "gota", cor: "#38bdf8", qtd: 16, tam: 0.55, modo: "jato", intervalo: 20, giro: 0, orientar: true, brilho: "#0ea5e9" },
+    impacto: (f, d) => { respingoAgua(f, d); onda(f, "#7dd3fc", 0.9); } },
+  chicoteagua: { aura: "agua", impacto: (f, d) => { corte(f, d, "#7dd3fc"); respingoAgua(f, d, 1.1); } },
+  ressaca: { aura: "agua", proj: { arte: "ondaAgua", qtd: 1, tam: 2.2, modo: "jato", giro: 0, espelhar: true, brilho: "#38bdf8" },
+    impacto: (f, d) => { respingoAgua(f, d, 1.2); emitir(f, { qtd: 6, dir: d, arte: ARTE.bolhaAgua, alcance: 50, gravidade: -60, tam: [0.3, 0.6], giro: 0 }); } },
+  tsunami: { aura: "agua", proj: { arte: "ondaAgua", qtd: 3, tam: 3.2, modo: "jato", intervalo: 120, giro: 0, espelhar: true, brilho: "#0284c7" },
+    impacto: (f, d) => { respingoAgua(f, d, 1.6); onda(f, "#38bdf8", 1.6); emitir(f, { qtd: 10, dir: d, arte: ARTE.bolhaAgua, alcance: 80, gravidade: -80, tam: [0.3, 0.7], giro: 0 }); clarao("rgba(56, 189, 248, .35)"); } },
+  // ----- Caldeira -----
+  escaldante: { aura: "vapor", proj: { arte: "gas", cor: "#f5f5f4", qtd: 7, tam: 1.2, modo: "jato", intervalo: 55, giro: 0, brilho: "#fdba74" },
+    impacto: (f, d) => { nuvem(f, "#f5f5f4", 1000); fumaca(f, "#f5f5f4", 5, 0.4, 60); } },
+  pressao: { aura: "vapor", rastro: "fumaca", impacto: (f, d) => { onda(f, "#f5f5f4", 1.2); fumaca(f, "#f5f5f4", 6, 0.5, 50); } },
+  nevoaquente: { aura: "vapor", proj: { arte: "gas", cor: "#e7e5e4", qtd: 3, tam: 1.9, intervalo: 110, giro: 0 },
+    impacto: (f, d) => { nuvem(f, "#f5f5f4", 1500, 1.2); } },
+  explosaocaldeira: { aura: "calor", proj: { arte: "nucleoVapor", qtd: 1, tam: 1.6, giro: 360, brilho: "#fb923c" },
+    impacto: (f, d) => { explosaoFogo(f, d, 1.1); nuvem(f, "#f5f5f4", 1300, 1.3); clarao("rgba(253, 186, 116, .45)"); } },
+  // ----- Gosma -----
+  cuspeacido: { aura: "gosma", proj: { arte: "gosmaBola", qtd: 1, tam: 0.9, giro: 360, brilho: "#a3e635" },
+    impacto: (f, d) => { respingoGosma(f, d); } },
+  grude: { aura: "gosma", proj: { arte: "gosmaBola", qtd: 1, tam: 1.4, giro: 200, brilho: "#84cc16" },
+    impacto: (f, d) => { respingoGosma(f, d, 1.3); mancha(f, "#65a30d", 1.2); } },
+  corpomole: { aura: "gosma", suporte: (fA, fB) => { cascasEnvolvendo(fB, ARTE.gosmaBola); brilho(fB, "#84cc16"); } },
+  engolir: { aura: "gosma", impacto: (f, d) => { respingoGosma(f, d, 1.7); onda(f, "#a3e635", 1.4); clarao("rgba(163, 230, 53, .35)"); } },
+  // ----- Fuligem -----
+  cortina: { aura: "fumaca", proj: { arte: "fumacaBola", qtd: 3, tam: 1.6, intervalo: 100, giro: 0 },
+    impacto: (f, d) => { nuvem(f, "#374151", 1500, 1.2); } },
+  golpesombra: { aura: "fumaca", rastro: "fumaca", impacto: (f, d) => { corte(f, d, "#e5e7eb"); corte(f, -d, "#9ca3af"); respingo(f, "#dc2626", { dir: d, qtd: 8, comMancha: false }); } },
+  sufocar: { aura: "fumaca", proj: { arte: "fumacaBola", qtd: 1, tam: 1.3, giro: 0 },
+    impacto: (f, d) => { nuvem(f, "#1f2937", 1300); } },
+  cinzas: { aura: "fumaca", proj: { arte: "cinza", qtd: 6, tam: 0.9, modo: "chuva", intervalo: 70, giro: 360, brilho: "#f97316" },
+    impacto: (f, d) => { nuvem(f, "#374151", 1400, 1.2); explosaoFogo(f, d, 0.7); clarao("rgba(249, 115, 22, .3)"); } },
+});

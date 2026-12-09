@@ -932,3 +932,26 @@ body {
 @keyframes luz-pisca { 50% { fill: #7f1d1d; } }
 .ninja .olho-robo { animation: olho-robo 3.2s steps(1) infinite; }
 @keyframes olho-robo { 0%, 92%, 100% { opacity: 1; } 94%, 97% { opacity: .2; } }
+
+/* ---------- Arena dos Elementos: camada de partículas e auras novas ---------- */
+.camada-particulas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1001; }
+.figura.aura-vento .boneco { filter: drop-shadow(0 0 6px #ccfbf1) drop-shadow(0 0 16px #2dd4bf); }
+.figura.aura-terra .boneco { filter: drop-shadow(0 0 5px #a3e635) drop-shadow(0 0 14px #854d0e); }
+.figura.aura-agua .boneco { filter: drop-shadow(0 0 6px #7dd3fc) drop-shadow(0 0 16px #0284c7) saturate(1.1); }
+.figura.aura-vapor .boneco { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px #fdba74); }
+.figura.aura-gosma .boneco { filter: drop-shadow(0 0 6px #d9f99d) drop-shadow(0 0 16px #65a30d); }
+.figura.aura-fumaca .boneco { filter: drop-shadow(0 0 6px #6b7280) drop-shadow(0 0 16px #111827) contrast(1.1); }
+.ninja .vento-gira { transform-box: fill-box; transform-origin: 50% 50%; animation: vento-gira 2.4s linear infinite; }
+@keyframes vento-gira { to { transform: rotate(360deg); } }
+.ninja .agua-ondula { animation: agua-ondula 1.6s ease-in-out infinite alternate; }
+@keyframes agua-ondula { to { transform: translateX(2px); } }
+.ninja .bolhas-sobem { animation: bolhas-sobem 2.2s ease-in-out infinite; }
+@keyframes bolhas-sobem { 50% { transform: translateY(-2.5px); opacity: .5; } }
+.ninja .vapor-sobe, .ninja .fumaca-sobe { animation: vapor-sobe 1.8s ease-out infinite; }
+@keyframes vapor-sobe { from { transform: translateY(3px) scale(.7); opacity: 0; } 30% { opacity: .7; } to { transform: translateY(-7px) scale(1.25); opacity: 0; } }
+.ninja .gosma-balanca { transform-box: fill-box; transform-origin: 50% 100%; animation: gosma-balanca 1.3s ease-in-out infinite alternate; }
+@keyframes gosma-balanca { from { transform: scale(1.03, .97); } to { transform: scale(.97, 1.04); } }
+.ninja .gosma-pinga { animation: gosma-pinga 2s ease-in infinite; }
+@keyframes gosma-pinga { 0%, 40% { transform: scaleY(.3); opacity: 1; } 90% { transform: translateY(3px) scaleY(1.2); opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+.ninja .brasa-pisca { animation: brasa-pisca 0.9s steps(2) infinite; }
+@keyframes brasa-pisca { 50% { opacity: .35; } }

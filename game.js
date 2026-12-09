@@ -128,6 +128,7 @@ function novaLuta(timeAzul, timeRival) {
   $("#log").innerHTML = "";
   $("#fim").classList.add("escondido");
   montar();
+  Particulas.ambiente(true);
   registrar("Times prontos! A luta começou.", "sistema");
   proximoTurno();
 }
@@ -226,6 +227,7 @@ function proximoTurno() {
     if (!tem(p, dot) || p.vida <= 0) continue;
     sofrer(p, REGRAS.danoPorTurno, EFEITOS[dot].cor);
     Som.tocar(dot);
+    Particulas.status(figuraDe(p), dot);
     if (p.vida === 0) setTimeout(() => Som.tocar("ko"), 250);
     registrar(`${EFEITOS[dot].icone} ${nomeCor(p)} sofreu ${EFEITOS[dot].nome.toLowerCase()} e perdeu ${REGRAS.danoPorTurno} de vida → ${p.vida}/${VIDA_MAX}` +
       (p.vida === 0 ? ` · <b class="ko">${p.nome} foi nocauteado!</b>` : ""), p.lado);
@@ -238,6 +240,7 @@ function proximoTurno() {
   if (atordoado) {
     p.imuneAtordoar = true; // não pode perder a vez duas vezes seguidas
     flutuar(p, "💫 PERDEU A VEZ", EFEITOS.atordoado.cor);
+    Particulas.status(figuraDe(p), "atordoado");
     registrar(`💫 ${nomeCor(p)} está atordoado e perdeu a vez.`, p.lado);
     return pularVez(`${nomeCor(p)} está atordoado e perdeu a vez!`);
   }
@@ -519,11 +522,14 @@ function rolarAcerto(atk, golpe) {
   return true;
 }
 
+let elementoAtual = "lua"; // elemento de quem está atacando (cor e jeito das partículas)
+
 async function executarGolpe(atk, alvo, golpe) {
   estado.bloqueado = true;
   atualizar();
   const idLuta = estado.id;
   const fA = figuraDe(atk);
+  elementoAtual = atk.elemento || "lua";
 
   if (golpe.ultimate) {
     atk.recarga = REGRAS.recargaUltimate;
@@ -532,7 +538,8 @@ async function executarGolpe(atk, alvo, golpe) {
     flutuar(atk, `${golpe.icone} ${golpe.nome.toUpperCase()}!`, atk.cor);
     Som.tocar("ultimate");
     clarao(`color-mix(in srgb, ${atk.cor} 35%, transparent)`);
-    await esperar(500);
+    Particulas.carregar(fA, elementoAtual, 0.55);
+    await esperar(650);
   }
 
   const limparFx = fxComecar(atk, golpe);
@@ -550,6 +557,7 @@ async function executarGolpe(atk, alvo, golpe) {
   }
 
   limparFx();
+  Particulas.clarear();
   fA.classList.remove("furia");
   if (idLuta !== estado.id) return;
   await esperar(200);
@@ -667,6 +675,7 @@ async function golpeSuporte(atk, alvo, golpe) {
   if (alvo !== atk) await lancar(fA, fB, v.proj || { cor: golpe.cura ? "#4ade80" : "#60a5fa", qtd: 3, tam: 0.9 }, dir, 0);
 
   Som.suporte(golpe);
+  Particulas.suporte(fB, elementoAtual, !!golpe.cura);
   if (v.suporte) v.suporte(fA, fB, dir);
   else brilho(fB, golpe.cura ? "#4ade80" : "#60a5fa");
 
@@ -721,6 +730,7 @@ function lancar(de, para, proj, dir, atraso) {
     el.style.left = `${x0}px`;
     el.style.top = `${y0}px`;
     $("#lutadores").appendChild(el);
+    const pararRastroP = Particulas.rastro(el, elementoAtual, dir);
 
     const espalha = qtd > 1 ? (Math.random() - 0.5) * (modo === "jato" ? 14 : 26) : 0;
     const dx = (modo === "chuva" ? x1 + (Math.random() - 0.5) * b.width * 0.6 - x0 : x1 - x0), dy = y1 - y0 + espalha;
@@ -737,7 +747,7 @@ function lancar(de, para, proj, dir, atraso) {
       ],
       { duration: duracao, delay: atraso + i * (proj.intervalo || 70), easing: modo === "chuva" ? "cubic-bezier(.5,0,.9,.6)" : "cubic-bezier(.3,.1,.6,1)", fill: "backwards" }
     );
-    voos.push(anim.finished.then(() => { el.remove(); if (proj.aoChegar) proj.aoChegar(para); }));
+    voos.push(anim.finished.then(() => { pararRastroP(); el.remove(); if (proj.aoChegar) proj.aoChegar(para); }));
   }
   return voos[voos.length - 1];
 }
@@ -752,6 +762,7 @@ function brilho(fig, cor) {
 
 function esquiva(atk, alvo, dir, golpe) {
   animarPartes(figuraDe(alvo), trilhasEsquiva(dir), 520);
+  Particulas.errou(figuraDe(alvo), dir);
   Som.tocar("esquiva");
   if (alvo.instintoAgora) {
     alvo.instintoAgora = false;
@@ -792,6 +803,7 @@ function impacto(fB, dir, forte, golpe) {
     setTimeout(() => boom.remove(), 600);
   }
   if (golpe) Som.impacto(golpe);
+  Particulas.impacto(fB, elementoAtual, dir, golpe && golpe.ultimate ? 1.6 : forte ? 1 : 0.5);
   if (visual && visual.impacto) visual.impacto(fB, dir);
 }
 

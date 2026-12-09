@@ -1,5 +1,5 @@
 "use strict";
-// Golpes, efeitos e regras de balanceamento da Arena das Frutas.
+// Golpes, efeitos e regras de balanceamento da Arena dos Elementos.
 
 const REGRAS = {
   vidaMax: 100,
@@ -73,53 +73,63 @@ const GOLPES = {
     { id: "erupcao", nome: "Erupção", icone: "🌋", dano: 30, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#ea580c", qtd: 1 },
       efeitos: [{ efeito: "queimadura", turnos: 2 }] },
   ],
-  Espinho: [
-    { id: "agulhas", nome: "Chuva de Agulhas", icone: "🌵", dano: 16, tipo: "distancia", proj: { cor: "#fef9c3", qtd: 6 },
-      efeitos: [{ efeito: "sangramento", turnos: 2 }] },
-    { id: "abraco", nome: "Abraço Espinhoso", icone: "🤗", dano: 22, tipo: "corpo", seq: ["direto", "gancho"],
-      efeitos: [{ efeito: "sangramento", turnos: 2 }] },
-    { id: "couro", nome: "Couro Grosso", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
+  Ventania: [
+    { id: "laminavento", nome: "Lâmina de Vento", icone: "🌀", dano: 20, tipo: "distancia", proj: { cor: "#ccfbf1", qtd: 1 },
+      efeitos: [{ efeito: "sangramento", turnos: 2, chance: 0.5 }] },
+    { id: "rajadavento", nome: "Rajada", icone: "💨", dano: 16, tipo: "distancia", area: true, proj: { cor: "#99f6e4", qtd: 1 },
+      efeitos: [{ efeito: "imprecisao", turnos: 2, v: 20 }] },
+    { id: "ventofavor", nome: "Vento a Favor", icone: "🍃", dano: 0, tipo: "suporte", alvoTipo: "aliado",
+      efeitos: [{ efeito: "acelerado", turnos: 2 }] },
+    { id: "furacao", nome: "Furacão", icone: "🌪️", dano: 28, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#5eead4", qtd: 1 },
+      efeitos: [{ efeito: "zonzo", turnos: 1 }, { efeito: "lentidao", turnos: 1 }] },
+  ],
+  Gaia: [
+    { id: "brotar", nome: "Brotar", icone: "🌱", dano: 0, tipo: "suporte", alvoTipo: "aliado", cura: 22 },
+    { id: "raizes", nome: "Raízes Presas", icone: "🌿", dano: 16, tipo: "distancia", proj: { cor: "#65a30d", qtd: 1 },
+      efeitos: [{ efeito: "lentidao", turnos: 2 }, { efeito: "atordoado", turnos: 1, chance: 0.3 }] },
+    { id: "muralha", nome: "Muralha de Terra", icone: "🧱", dano: 0, tipo: "suporte", alvoTipo: "aliado",
       efeitos: [{ efeito: "escudo", turnos: 2, v: 25 }] },
-    { id: "areia", nome: "Tempestade de Areia", icone: "🏜️", dano: 28, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#d6a35c", qtd: 1 },
-      efeitos: [{ efeito: "cego", turnos: 1 }] },
+    { id: "renascer", nome: "Renascer da Floresta", icone: "🌳", dano: 0, ultimate: true, tipo: "suporte", alvoTipo: "aliado", cura: 30, remove: "um" },
   ],
-  "Doutora Pena": [
-    { id: "penacura", nome: "Pena Curativa", icone: "🪶", dano: 0, tipo: "suporte", alvoTipo: "aliado", cura: 22 },
-    { id: "asas", nome: "Asas Protetoras", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "aliado",
-      efeitos: [{ efeito: "escudo", turnos: 2, v: 25 }] },
-    { id: "bicada", nome: "Bicada Certeira", icone: "🐦", dano: 18, tipo: "corpo", seq: ["jab", "jab"],
-      efeitos: [{ efeito: "defesaBaixa", turnos: 2, v: 20 }] },
-    { id: "madrugada", nome: "Canto da Madrugada", icone: "🌙", dano: 0, ultimate: true, tipo: "suporte", alvoTipo: "aliado", cura: 30, remove: "um" },
-  ],
-  Bigorna: [
-    { id: "hidraulico", nome: "Punho Hidráulico", icone: "🦾", dano: 24, tipo: "corpo", seq: ["direto", "gancho"],
-      efeitos: [{ efeito: "defesaBaixa", turnos: 2, v: 20 }] },
-    { id: "laser", nome: "Laser Ocular", icone: "🔴", dano: 20, tipo: "distancia", proj: { cor: "#ef4444", qtd: 1 },
-      efeitos: [{ efeito: "cego", turnos: 1, chance: 0.5 }] },
-    { id: "blindagem", nome: "Blindagem", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
-      efeitos: [{ efeito: "escudo", turnos: 2, v: 30 }] },
-    { id: "sobrecarga", nome: "Sobrecarga", icone: "💥", dano: 30, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#22d3ee", qtd: 1 },
-      efeitos: [{ efeito: "atordoado", turnos: 1, chance: 0.4 }], proprio: { efeito: "exausto", turnos: 1 } },
-  ],
-  Fungo: [
-    { id: "esporos", nome: "Esporos", icone: "🍄", dano: 14, tipo: "distancia", proj: { cor: "#a3e635", qtd: 5 },
-      efeitos: [{ efeito: "veneno", turnos: 2 }] },
-    { id: "nuvemtoxica", nome: "Nuvem Tóxica", icone: "☁️", dano: 14, tipo: "distancia", area: true, proj: { cor: "#84cc16", qtd: 1 },
-      efeitos: [{ efeito: "veneno", turnos: 2, chance: 0.6 }] },
-    { id: "pulochapeu", nome: "Pulo do Chapéu", icone: "🦘", dano: 22, tipo: "corpo", seq: ["queda"],
-      efeitos: [{ efeito: "zonzo", turnos: 1, chance: 0.5 }] },
-    { id: "floresta", nome: "Floresta Venenosa", icone: "☠️", dano: 26, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#65a30d", qtd: 1 },
-      efeitos: [{ efeito: "veneno", turnos: 2 }, { efeito: "enfraquecido", turnos: 2, v: 20 }] },
-  ],
-  Barbatana: [
-    { id: "mordida", nome: "Mordida", icone: "🦈", dano: 24, tipo: "corpo", seq: ["gancho"],
-      efeitos: [{ efeito: "sangramento", turnos: 2 }] },
-    { id: "investidamar", nome: "Investida das Ondas", icone: "💨", dano: 20, tipo: "corpo", seq: ["direto", "chute"],
-      efeitos: [{ efeito: "atordoado", turnos: 1, chance: 0.3 }] },
-    { id: "ondagigante", nome: "Onda Gigante", icone: "🌊", dano: 18, tipo: "distancia", area: true, proj: { cor: "#38bdf8", qtd: 1 },
+  "Maré": [
+    { id: "jatoagua", nome: "Jato d'Água", icone: "💦", dano: 20, tipo: "distancia", proj: { cor: "#38bdf8", qtd: 1 },
+      efeitos: [{ efeito: "imprecisao", turnos: 2, v: 20 }] },
+    { id: "chicoteagua", nome: "Chicote d'Água", icone: "🌊", dano: 22, tipo: "corpo", seq: ["jab", "direto"],
       efeitos: [{ efeito: "lentidao", turnos: 1 }] },
-    { id: "frenesi", nome: "Frenesi", icone: "🩸", dano: 36, ultimate: true, tipo: "corpo", seq: ["jab", "gancho", "giro", "queda"],
+    { id: "ressaca", nome: "Ressaca", icone: "🫧", dano: 18, tipo: "distancia", area: true, proj: { cor: "#0ea5e9", qtd: 1 },
+      efeitos: [{ efeito: "lentidao", turnos: 1 }] },
+    { id: "tsunami", nome: "Tsunami", icone: "🌊", dano: 30, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#0284c7", qtd: 1 },
+      efeitos: [{ efeito: "atordoado", turnos: 1, chance: 0.4 }] },
+  ],
+  Caldeira: [
+    { id: "escaldante", nome: "Jato Escaldante", icone: "♨️", dano: 18, tipo: "distancia", proj: { cor: "#f5f5f4", qtd: 1 },
+      efeitos: [{ efeito: "queimadura", turnos: 2 }] },
+    { id: "pressao", nome: "Soco de Pressão", icone: "🥊", dano: 24, tipo: "corpo", seq: ["direto", "gancho"],
+      efeitos: [{ efeito: "defesaBaixa", turnos: 2, v: 20 }] },
+    { id: "nevoaquente", nome: "Névoa Quente", icone: "🌫️", dano: 14, tipo: "distancia", area: true, proj: { cor: "#e7e5e4", qtd: 1 },
+      efeitos: [{ efeito: "cego", turnos: 1 }] },
+    { id: "explosaocaldeira", nome: "Explosão da Caldeira", icone: "💥", dano: 32, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#fb923c", qtd: 1 },
+      efeitos: [{ efeito: "queimadura", turnos: 2 }], proprio: { efeito: "exausto", turnos: 1 } },
+  ],
+  Gosma: [
+    { id: "cuspeacido", nome: "Cuspe Ácido", icone: "🤮", dano: 16, tipo: "distancia", proj: { cor: "#a3e635", qtd: 1 },
+      efeitos: [{ efeito: "veneno", turnos: 2 }] },
+    { id: "grude", nome: "Grude", icone: "🫠", dano: 14, tipo: "distancia", proj: { cor: "#84cc16", qtd: 1 },
+      efeitos: [{ efeito: "lentidao", turnos: 2 }, { efeito: "enfraquecido", turnos: 2, v: 20 }] },
+    { id: "corpomole", nome: "Corpo Mole", icone: "🛡️", dano: 0, tipo: "suporte", alvoTipo: "proprio",
+      efeitos: [{ efeito: "escudo", turnos: 2, v: 25 }] },
+    { id: "engolir", nome: "Engolir", icone: "🟢", dano: 34, ultimate: true, tipo: "corpo", seq: ["queda"],
+      efeitos: [{ efeito: "veneno", turnos: 2 }, { efeito: "atordoado", turnos: 1, chance: 0.5 }] },
+  ],
+  Fuligem: [
+    { id: "cortina", nome: "Cortina de Fumaça", icone: "🌫️", dano: 12, tipo: "distancia", area: true, proj: { cor: "#6b7280", qtd: 1 },
+      efeitos: [{ efeito: "cego", turnos: 1 }] },
+    { id: "golpesombra", nome: "Golpe na Fumaça", icone: "🗡️", dano: 24, tipo: "corpo", seq: ["jab", "gancho"],
       efeitos: [{ efeito: "sangramento", turnos: 2 }] },
+    { id: "sufocar", nome: "Sufocar", icone: "😶‍🌫️", dano: 16, tipo: "distancia", proj: { cor: "#4b5563", qtd: 1 },
+      efeitos: [{ efeito: "enfraquecido", turnos: 2, v: 25 }] },
+    { id: "cinzas", nome: "Tempestade de Cinzas", icone: "🌋", dano: 28, ultimate: true, tipo: "distancia", area: true, proj: { cor: "#374151", qtd: 1 },
+      efeitos: [{ efeito: "cego", turnos: 1 }, { efeito: "queimadura", turnos: 2 }] },
   ],
   Lunar: [
     { id: "luar", nome: "Raio de Luar", icone: "🌙", dano: 18, tipo: "distancia", proj: { cor: "#fde68a", qtd: 1 },
@@ -146,14 +156,14 @@ const GOLPES = {
 const PASSIVAS = {
   Lunar: { nome: "Passo Lunar", icone: "🌙", recarga: 3, chance: 0.25, danoMinimo: 18,
     desc: "Quando vai levar um golpe de 18 ou mais de dano, tem 25% de chance de flutuar para longe e esquivar. Só ativa uma vez a cada 3 turnos." },
-  Barbatana: { nome: "Pele de Lixa", icone: "🦈", recarga: 3, chance: 0.2, danoMinimo: 20,
-    desc: "Quando vai levar um golpe de 20 ou mais de dano, tem 20% de chance de escorregar e esquivar. Só ativa uma vez a cada 3 turnos." },
+  Fuligem: { nome: "Corpo de Fumaça", icone: "💨", recarga: 3, chance: 0.25, danoMinimo: 18,
+    desc: "Quando vai levar um golpe de 18 ou mais de dano, tem 25% de chance de virar fumaça e o golpe atravessar. Só ativa uma vez a cada 3 turnos." },
 };
 
 // Papel de cada um (aparece no aviso da vez)
 const PAPEIS = {
-  Faísca: "Controle", Geleira: "Controle", Brasa: "Ofensivo", Espinho: "Ofensivo", "Doutora Pena": "Suporte",
-  Bigorna: "Defensivo", Fungo: "Controle", Barbatana: "Ofensivo", Lunar: "Controle", Rochedo: "Defensivo",
+  Faísca: "Controle", Geleira: "Controle", Brasa: "Ofensivo", Ventania: "Controle", Gaia: "Suporte",
+  "Maré": "Ofensivo", Caldeira: "Ofensivo", Gosma: "Defensivo", Fuligem: "Ofensivo", Lunar: "Controle", Rochedo: "Defensivo",
 };
 
 function rotuloEfeito(e) {
