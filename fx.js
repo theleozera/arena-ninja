@@ -86,6 +86,39 @@ const ARTE = {
     <rect x="90" y="36" width="25" height="5" rx="2" fill="#fde68a"/><rect x="99.5" y="40" width="6" height="12" rx="2" fill="#7f1d1d"/></g></svg>`,
 };
 
+// ---------- Projéteis dos heróis elementais ----------
+// cada elemento vira algo com forma de verdade (em vez de uma bolinha): o desenho aponta para cima
+// e é girado na direção do voo quando "orientar" está ligado.
+Object.assign(ARTE, {
+  estacaGelo: () => `<svg viewBox="0 0 16 48"><path d="M8 0 L14 16 L11.5 46 L4.5 46 L2 16 Z" fill="url(#hr-gelo)" stroke="#e0f2fe" stroke-width=".8"/><path d="M8 0 L8 46 M8 3 L11.6 16" stroke="#fff" stroke-width=".8" opacity=".85"/><path d="M4 22 L2 30 M12 26 L14 33" stroke="#bae6fd" stroke-width=".8"/></svg>`,
+  laminaVento: () => `<svg viewBox="0 0 48 30"><path d="M2 26 Q24 -10 46 26 Q24 8 2 26 Z" fill="#ccfbf1" fill-opacity=".75" stroke="#fff" stroke-width="1"/><path d="M8 24 Q24 -2 40 24" stroke="#5eead4" stroke-width="1.4" fill="none" opacity=".8"/><path d="M14 25 Q24 10 34 25" stroke="#fff" stroke-width=".8" fill="none" opacity=".7"/></svg>`,
+  rocha: () => `<svg viewBox="0 0 30 26"><path d="M3 15 L8 4 L19 2 L28 10 L26 21 L14 25 L4 22 Z" fill="#78716c" stroke="#292524" stroke-width="1.2"/><path d="M8 4 L13 12 L19 2 M13 12 L26 21 M13 12 L4 22" stroke="#44403c" stroke-width=".9" fill="none"/><path d="M9 6 L17 4 L20 8" stroke="#d6d3d1" stroke-width="1" fill="none" opacity=".7"/></svg>`,
+  bolhaAcida: () => `<svg viewBox="0 0 24 32"><path d="M12 1 Q22 16 21 22 A9 9 0 0 1 3 22 Q2 16 12 1 Z" fill="#84cc16" fill-opacity=".9" stroke="#d9f99d" stroke-width="1"/><ellipse cx="8.5" cy="19" rx="2.4" ry="3.6" fill="#fff" opacity=".55"/><circle cx="15" cy="24" r="1.6" fill="#ecfccb" opacity=".6"/></svg>`,
+  bolaFogo: () => `<svg viewBox="0 0 40 40"><defs><radialGradient id="bf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fef08a"/><stop offset=".55" stop-color="#fb923c"/><stop offset=".8" stop-color="#ea580c" stop-opacity=".7"/><stop offset="1" stop-color="#7f1d1d" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="19" fill="url(#bf)"/></svg>`,
+  nuvemFumaca: () => `<svg viewBox="0 0 44 36"><defs><radialGradient id="nf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4b5563"/><stop offset=".6" stop-color="#1f2937" stop-opacity=".85"/><stop offset="1" stop-color="#111827" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="20" r="14" fill="url(#nf)"/><circle cx="28" cy="16" r="15" fill="url(#nf)"/><circle cx="24" cy="24" r="12" fill="url(#nf)"/><circle cx="30" cy="18" r="2" fill="#f97316" opacity=".8"/></svg>`,
+  vapor: () => `<svg viewBox="0 0 30 30"><defs><radialGradient id="vp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#f5f5f4" stop-opacity=".5"/><stop offset="1" stop-color="#e7e5e4" stop-opacity="0"/></radialGradient></defs><circle cx="15" cy="15" r="14" fill="url(#vp)"/></svg>`,
+});
+
+// como cada elemento é lançado: feixe (chega na hora), jato (muitas gotas seguidas) ou um objeto em voo
+const PROJ_ELEMENTO = {
+  faisca: { feixe: true },
+  lua: { feixe: true },
+  fogo: { arte: "bolaFogo", tam: 1.5, giro: 0, modo: "jato", brilho: "#f97316" },
+  gelo: { arte: "estacaGelo", tam: 0.45, giro: 0, modo: "jato", orientar: true, qtd: 3, intervalo: 70, brilho: "#7dd3fc" },
+  vento: { arte: "laminaVento", tam: 1.6, giro: 0, modo: "jato", orientar: true, qtd: 2, intervalo: 90 },
+  terra: { arte: "rocha", tam: 0.9, giro: 540, modo: "arco", qtd: 3, intervalo: 60 },
+  pedra: { arte: "rocha", tam: 1.3, giro: 420, modo: "arco", qtd: 2, intervalo: 80 },
+  agua: { arte: "gota", cor: "#7dd3fc", tam: 0.55, giro: 0, modo: "jato", orientar: true, qtd: 14, intervalo: 20, brilho: "#38bdf8" },
+  vapor: { arte: "vapor", tam: 1.2, giro: 0, modo: "jato", qtd: 10, intervalo: 26 },
+  gosma: { arte: "bolhaAcida", tam: 0.9, giro: 0, modo: "arco", orientar: true, qtd: 2, intervalo: 90 },
+  fumaca: { arte: "nuvemFumaca", tam: 1.8, giro: 90, modo: "jato", qtd: 2, intervalo: 110 },
+};
+function projetilDoElemento(nome, proj) {
+  if (proj.arte || proj.emoji) return proj; // golpes com desenho próprio continuam iguais
+  const e = PROJ_ELEMENTO[nome];
+  return e ? { ...proj, ...e, qtd: Math.max(proj.qtd || 1, e.qtd || 1) } : proj;
+}
+
 // ---------- Utilidades de posição ----------
 function pontoNoPalco(ref, fx, fy) {
   const rP = $("#lutadores").getBoundingClientRect();
@@ -385,7 +418,10 @@ function fxComecar(atk, golpe) {
     fig.classList.add(`aura-${v.aura}`);
     limpar.push(() => fig.classList.remove(`aura-${v.aura}`));
   }
-  if (v.arma) limpar.push(colocarArma(atk, v.arma));
+  const heroi = !!fig.querySelector(".heroi");
+  // heróis elementais: a energia do elemento sai do corpo em partículas (no lugar de chamas desenhadas)
+  if (heroi && v.aura) limpar.push(Particulas.aura(fig, atk.elemento || "lua"));
+  if (v.arma && !heroi) limpar.push(colocarArma(atk, v.arma));
   if (v.invocar) limpar.push(v.invocar(fig, atk.lado === "azul" ? 1 : -1));
   return () => limpar.forEach(f => f());
 }
@@ -546,7 +582,7 @@ Object.assign(ARTE, {
 });
 
 // faíscas elétricas soltas em volta do alvo
-const faiscas = (f, d, cor = "#fde047", qtd = 10) => emitir(f, { qtd, dir: d, arte: () => ARTE.raio(cor), alcance: 70, tam: [0.18, 0.35], gravidade: 0, giro: 200, dur: 550 });
+const faiscas = (f, d, cor = "#fde047", qtd = 10) => Particulas.choque(f, Math.max(4, Math.round(qtd * 0.6)));
 const respingoAgua = (f, d, tam = 1) => { respingo(f, "#38bdf8", { dir: d, qtd: 16, tam, comMancha: false }); emitir(f, { qtd: 8, dir: d, arte: () => ARTE.gota("#bae6fd"), alcance: 70 * tam, tam: [0.3, 0.5], orientar: true }); };
 
 Object.assign(VISUAIS, {
@@ -703,3 +739,14 @@ Object.assign(VISUAIS, {
   cinzas: { aura: "fumaca", proj: { arte: "cinza", qtd: 6, tam: 0.9, modo: "chuva", intervalo: 70, giro: 360, brilho: "#f97316" },
     impacto: (f, d) => { nuvem(f, "#374151", 1400, 1.2); explosaoFogo(f, d, 0.7); clarao("rgba(249, 115, 22, .3)"); } },
 });
+
+// ---------- Poderes mais reais nos heróis elementais ----------
+// raio e luar viram feixes de energia de verdade; gelo vira estacas de cristal; fogo vira uma bola de fogo que arde
+Object.assign(VISUAIS.raiocerto, { proj: { feixe: true } });
+Object.assign(VISUAIS.corrente, { proj: { feixe: true } });
+Object.assign(VISUAIS.tempestade, { proj: { feixe: true, modo: "chuva" } });
+Object.assign(VISUAIS.luar, { proj: { feixe: true } });
+Object.assign(VISUAIS.eclipse, { proj: { feixe: true, largo: 2.2 } });
+Object.assign(VISUAIS.estaca, { proj: { arte: "estacaGelo", qtd: 3, tam: 0.42, modo: "jato", intervalo: 60, giro: 0, orientar: true } });
+Object.assign(VISUAIS.eragelo, { proj: { arte: "estacaGelo", qtd: 6, tam: 0.6, modo: "chuva", intervalo: 60, giro: 0, orientar: true } });
+Object.assign(VISUAIS.bolafogo, { proj: { arte: "bolaFogo", qtd: 1, tam: 2.1, modo: "jato", giro: 0 } });

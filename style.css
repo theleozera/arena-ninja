@@ -1010,3 +1010,77 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cenario .neblina, .cenario .nuvem-ceu, .cenario .cintila { animation: none; }
 }
+
+/* ---------- Heróis em proporção de adulto ---------- */
+.lutador { width: calc(11.4cqw * var(--esc)); }
+.ninja.heroi { overflow: visible; }
+.heroi .capa-onda { transform-box: fill-box; transform-origin: 100% 0%; animation: capa-onda 3.4s ease-in-out infinite; }
+@keyframes capa-onda { 50% { transform: skewX(-4deg) scaleX(1.04); } }
+.pose-corrida .heroi .capa-onda { animation: capa-voa 0.3s ease-in-out infinite alternate; }
+@keyframes capa-voa { from { transform: skewX(-14deg) scaleX(1.15); } to { transform: skewX(-20deg) scaleX(1.25); } }
+/* cotovelo: dobrado em guarda; estica quando o herói parte para o golpe */
+.heroi .antebraco { transform: rotate(var(--dobra, -50deg)); transition: transform 0.14s ease-out; }
+.heroi .braco-frente .antebraco { --dobra: -112deg; }
+.heroi .braco-tras .antebraco { --dobra: -98deg; }
+.lutador.atacando .heroi .antebraco { --dobra: -6deg; }
+.lutador.caido .heroi .antebraco { --dobra: -10deg; }
+
+/* ---------- Disco de luz no chão e placa de herói ---------- */
+.lutador::before { display: none; }
+.anel {
+  width: 135%;
+  height: 22%;
+  border: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), color-mix(in srgb, var(--cor) 22%, transparent) 62%, color-mix(in srgb, var(--cor) 45%, transparent) 86%, transparent 100%);
+  box-shadow: none;
+  opacity: 0.75;
+  transition: opacity 0.2s, filter 0.2s;
+}
+.lutador.vermelho .anel { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), rgba(244, 63, 94, 0.16) 62%, rgba(244, 63, 94, 0.4) 86%, transparent 100%); }
+.lutador.na-vez .anel {
+  border: 0;
+  opacity: 1;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), color-mix(in srgb, var(--cor) 55%, transparent) 55%, color-mix(in srgb, var(--cor) 80%, transparent) 84%, transparent 100%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--cor) 60%, transparent);
+  animation: pulsar-disco 1.4s ease-in-out infinite;
+}
+@keyframes pulsar-disco { 50% { filter: brightness(1.35); } }
+/* rival que pode ser escolhido: disco dourado aceso, como um alvo */
+.lutador.alvo .anel, .lutador.alvo-aliado .anel {
+  border: 0;
+  opacity: 1;
+  background: radial-gradient(closest-side, rgba(255, 251, 220, 0.75), rgba(253, 230, 138, 0.45) 55%, rgba(250, 204, 21, 0.55) 84%, transparent 100%);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+}
+.lutador.alvo-aliado .anel { background: radial-gradient(closest-side, rgba(220, 252, 231, 0.7), rgba(134, 239, 172, 0.4) 55%, rgba(74, 222, 128, 0.55) 84%, transparent 100%); }
+.lutador.alvo:hover .anel, .lutador.alvo-aliado:hover .anel { filter: brightness(1.4); box-shadow: 0 0 30px rgba(250, 204, 21, 0.7); }
+.lutador.caido .anel { opacity: 0.15; animation: none; }
+
+/* placa: ícone do elemento num círculo + nome + vida */
+.placa {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.35cqw;
+  align-items: center;
+  width: max(78px, 9.6cqw);
+  text-align: left;
+}
+.placa-icone {
+  grid-row: 1 / 3;
+  width: max(20px, 2.1cqw);
+  height: max(20px, 2.1cqw);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: max(11px, 1.1cqw);
+  background: radial-gradient(circle at 40% 35%, #3b3f52, #0b0c12);
+  border: 2px solid var(--cor);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--cor) 60%, transparent), inset 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.lutador.vermelho .placa-icone { border-color: var(--vermelho); }
+.placa-nome { text-align: left; margin-bottom: 0.15cqw; }
+.placa .barra { grid-column: 2; height: max(6px, 0.7cqw); border-radius: 2px; border-color: rgba(255, 255, 255, 0.35); }
+.placa .barra-vida { border-radius: 1px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.placa .vida-num, .placa .efeitos { grid-column: 1 / 3; text-align: center; }
+/* nos heróis, o fogo da aura sai em partículas: some com as chamas desenhadas */
+.figura.aura-fogo:has(.heroi) .fx-chamas { display: none !important; }

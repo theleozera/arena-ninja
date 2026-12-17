@@ -831,6 +831,16 @@ async function golpeSuporte(atk, alvo, golpe) {
 // Projéteis de uma figura até outra.
 //  modo "arco" (padrão): voa em curva · "jato": reto e rápido · "chuva": cai do alto em cima do alvo
 function lancar(de, para, proj, dir, atraso) {
+  proj = projetilDoElemento(elementoAtual, proj);
+  // raio e luar: o feixe sai da mão e chega no alvo na hora
+  if (proj.feixe) {
+    return esperar(atraso).then(() => {
+      // "chuva": o raio desce do céu em cima do alvo
+      const origem = proj.modo === "chuva" ? { ref: para, fx: 0.5 + (Math.random() - 0.5) * 1.2, fy: -3 } : { ref: de, fx: 0.5 + 0.16 * dir, fy: 0.32 };
+      Particulas.feixe(origem, para, elementoAtual, 0.36, proj.largo || 1);
+      return esperar(220);
+    });
+  }
   const rP = $("#lutadores").getBoundingClientRect();
   const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
   const modo = proj.modo || "arco";
@@ -839,7 +849,7 @@ function lancar(de, para, proj, dir, atraso) {
   const u = unidade();
   const voos = [];
   for (let i = 0; i < qtd; i++) {
-    let x0 = a.left - rP.left + a.width * (0.5 + 0.35 * dir), y0 = a.top - rP.top + a.height * 0.45;
+    let x0 = a.left - rP.left + a.width * (0.5 + 0.2 * dir), y0 = a.top - rP.top + a.height * 0.32;
     if (modo === "chuva") { x0 = x1 + (Math.random() - 0.5) * b.width * 1.2; y0 = -40 - Math.random() * 40; }
     const el = document.createElement("div");
     el.className = "projetil";
@@ -1138,7 +1148,8 @@ function verificarFim() {
 
 // Retrato pequeno (só a cabeça) para a fila de turnos
 function retratoSVG(p) {
-  return bonecoSVG(p).replace('viewBox="0 0 100 132"', 'viewBox="27 0 48 64"').replace('class="ninja"', 'class="mini"');
+  const svg = bonecoSVG(p);
+  return svg.replace('viewBox="0 0 100 132"', svg.includes("heroi") ? 'viewBox="39 1 24 24"' : 'viewBox="27 0 48 64"').replace('class="ninja', 'class="mini');
 }
 
 function lutadorHTML(p) {
@@ -1153,6 +1164,7 @@ function lutadorHTML(p) {
       <div class="seta">▼</div>
       <div class="figura${p.grande ? " grande" : ""}"><div class="fx-gosma"></div><div class="boneco">${bonecoSVG(p)}${overlaysStatusHTML()}</div><div class="estrelas">💫</div></div>
       <div class="placa">
+        <div class="placa-icone">${p.simbolo || ""}</div>
         <div class="placa-nome">${p.nome}</div>
         <div class="barra"><div class="barra-vida"></div></div>
         <div class="vida-num"></div>

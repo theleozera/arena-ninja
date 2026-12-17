@@ -130,10 +130,10 @@ const Particulas = (() => {
   }
   function zigue(x0, y0, x1, y1, galhos) {
     const pts = [[x0, y0]];
-    const n = 9, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, n = Math.max(9, Math.round(len / 16));
     const nx = -dy / len, ny = dx / len;
     for (let i = 1; i < n; i++) {
-      const k = i / n, desvio = sort(-1, 1) * len * 0.12;
+      const k = i / n, desvio = sort(-1, 1) * Math.min(len * 0.12, 16) * Math.sin(k * Math.PI) ** 0.5;
       pts.push([x0 + dx * k + nx * desvio, y0 + dy * k + ny * desvio]);
     }
     pts.push([x1, y1]);
@@ -321,6 +321,31 @@ const Particulas = (() => {
         linha(p.pontos.pts, 4, p.cor);
         linha(p.pontos.pts, 1.6, "#fff");
         for (const r of p.pontos.ramos) { linha(r, 2.4, p.cor); linha(r, 0.9, "#fff"); }
+        break;
+      }
+      case "feixe": {
+        ctx.globalCompositeOperation = "lighter";
+        const entra = Math.min(1, p.t / 0.06), forca = entra * (k > 0.7 ? (1 - k) / 0.3 : 1);
+        const dx = p.x1 - p.x, dy = p.y1 - p.y, len = Math.hypot(dx, dy) || 1;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(Math.atan2(dy, dx));
+        const camada = (w, cor, a) => {
+          ctx.globalAlpha = a * forca;
+          const gr = ctx.createLinearGradient(0, -w, 0, w);
+          gr.addColorStop(0, hexA(cor, 0)); gr.addColorStop(0.5, cor); gr.addColorStop(1, hexA(cor, 0));
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.moveTo(0, -w * 0.45);
+          for (let x = 0; x <= len; x += len / 16) ctx.lineTo(x, -w * (0.75 + 0.25 * Math.sin(x * 0.08 - p.t * 40)));
+          for (let x = len; x >= 0; x -= len / 16) ctx.lineTo(x, w * (0.75 + 0.25 * Math.sin(x * 0.08 - p.t * 40 + 1)));
+          ctx.closePath();
+          ctx.fill();
+        };
+        camada(p.largura * 2.4, p.cor, 0.35);
+        camada(p.largura, p.cor, 0.8);
+        camada(p.largura * 0.35, "#ffffff", 1);
+        ctx.restore();
         break;
       }
       case "estrela": {
@@ -519,6 +544,82 @@ const Particulas = (() => {
     if (nome === "gelo" || nome === "pedra" || nome === "gosma") anel(p.x, p.y - p.h * 0.45, e.luz, p.w * 0.8, { largura: 5, vida: 0.7 });
   }
 
+  // feixe de energia da mão até o alvo: "faisca" vira descargas elétricas que mudam a cada instante;
+  // os outros viram um feixe de luz contínuo com brilho nas pontas
+  function feixe(de, para, nome, dur = 0.38, largo = 1) {
+    const a = ponto(de.ref, de.fx, de.fy), b = ponto(para, 0.5, 0.45);
+    if (!a || !b) return;
+    const e = el(nome);
+    const u = b.w / 60;
+    if (nome === "faisca") {
+      const n = Math.max(3, Math.round(dur / 0.045));
+      for (let i = 0; i < n; i++) setTimeout(() => {
+        raio(a.x, a.y, b.x, b.y, escolher(["#ffffff", "#fef9c3", "#fde047"]), 0.08, true);
+        if (Math.random() < 0.6) raio(a.x, a.y, b.x + sort(-12, 12) * u, b.y + sort(-12, 12) * u, "#a5b4fc", 0.07, Math.random() < 0.5);
+        flash(a.x, a.y, "#fef9c3", 9 * u, 0.09);
+        flash(b.x, b.y, e.luz, 14 * u, 0.1);
+        if (Math.random() < 0.5) explosao(b.x, b.y, { qtd: 4, vel: [120, 320], tipo: "faisca", cores: e.cores, vida: [0.12, 0.3], tam: [1, 2], g: 400 });
+      }, i * 45);
+    } else {
+      add({ tipo: "feixe", x: a.x, y: a.y, x1: b.x, y1: b.y, cor: e.luz, vida: dur, atrito: 1, largura: 7 * u * largo });
+      flash(a.x, a.y, "#ffffff", 12 * u, dur);
+      for (let i = 0; i < 18; i++) {
+        const t = Math.random();
+        add({ tipo: "brilho", x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, vx: sort(-20, 20), vy: sort(-30, 10), cor: escolher(e.cores), tam: sort(1, 2.2), vida: sort(0.3, 0.7), pisca: true });
+      }
+    }
+  }
+
+  // energia do elemento envolvendo o corpo enquanto o herói usa o poder; devolve a função que para
+  function aura(ref, nome) {
+    const e = el(nome);
+    let vivo = true, ult = performance.now(), acum = 0;
+    const passo = agora => {
+      if (!vivo || !ref.isConnected) return;
+      acum += (agora - ult) / 1000; ult = agora;
+      if (acum > 0.028) {
+        acum = 0;
+        const c = ponto(ref, 0.5, 0.55);
+        if (c) {
+          const x = c.x + sort(-0.24, 0.24) * c.w, y = c.y + sort(-0.45, 0.42) * c.h;
+          switch (nome) {
+            case "fogo":
+              add({ tipo: "brilho", x, y, vx: sort(-12, 12), vy: sort(-110, -45), cor: escolher(e.cores), tam: sort(2, 4.2), vida: sort(0.25, 0.55), pisca: true });
+              if (Math.random() < 0.15) add({ tipo: "fumaca", x, y: y - c.h * 0.2, vy: -35, cor: e.fumaca, tam: sort(3, 5), vida: 0.8, opac: 0.3 });
+              break;
+            case "faisca":
+              if (Math.random() < 0.4) raio(x, y, x + sort(-0.35, 0.35) * c.w, y + sort(-0.3, 0.3) * c.h, escolher(e.cores), 0.08, false);
+              break;
+            case "vento":
+              add({ tipo: "risco", cx: c.x, cy: c.y + sort(-0.3, 0.4) * c.h, raio: c.w * sort(0.45, 0.7), rot: sort(0, 6.28), giro: 9, arco: 1.4, cor: escolher(e.cores), tam: 1.4, vida: 0.5, opac: 0.6, atrito: 1 });
+              break;
+            case "agua": case "gosma":
+              add({ tipo: "gota", x, y, vx: sort(-25, 25), vy: sort(-60, -10), g: 300, cor: escolher(e.cores.slice(1)), tam: sort(1, 2), vida: 0.5 });
+              break;
+            case "vapor": case "fumaca":
+              add({ tipo: "fumaca", x, y, vx: sort(-10, 10), vy: sort(-40, -15), cor: nome === "vapor" ? "#f5f5f4" : "#1f2937", tam: sort(3, 5), vida: sort(0.6, 1), opac: 0.4 });
+              break;
+            default:
+              add({ tipo: "brilho", x, y, vx: sort(-15, 15), vy: sort(-45, -10), cor: escolher(e.cores), tam: sort(1, 2.2), vida: sort(0.4, 0.8), pisca: true });
+          }
+        }
+      }
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+    return () => { vivo = false; };
+  }
+
+  // choque elétrico em volta do alvo: arcos curtos que pulam pelo corpo
+  function choque(ref, qtd = 6) {
+    const c = ponto(ref, 0.5, 0.5);
+    if (!c) return;
+    for (let i = 0; i < qtd; i++) setTimeout(() => {
+      const x0 = c.x + sort(-0.35, 0.35) * c.w, y0 = c.y + sort(-0.4, 0.4) * c.h;
+      raio(x0, y0, x0 + sort(-0.5, 0.5) * c.w, y0 + sort(-0.4, 0.4) * c.h, escolher(["#ffffff", "#fde047", "#a5b4fc"]), 0.12, false);
+    }, i * 55);
+  }
+
   // golpe que errou: só uma lufada de ar
   function errou(ref, dir) {
     const p = ponto(ref, 0.5, 0.45);
@@ -543,5 +644,5 @@ const Particulas = (() => {
 
   window.addEventListener("resize", () => { if (cv) preparar(); });
 
-  return { impacto, rastro, carregar, clarear, suporte, errou, status, ambiente: ambienteLigar, EL };
+  return { impacto, rastro, feixe, choque, aura, carregar, clarear, suporte, errou, status, ambiente: ambienteLigar, EL };
 })();
