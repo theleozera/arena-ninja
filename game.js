@@ -44,10 +44,12 @@ function montarCenario() {
   const entre = (a, b) => a + aleatorio() * (b - a);
 
   // estrelas (algumas piscam)
-  let estrelas = "";
+  let estrelas = "", vivas = "";
   for (let i = 0; i < 140; i++) {
     const x = entre(0, 1600), y = entre(0, 300), r = entre(0.5, 1.6);
-    estrelas += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" fill="#fff" opacity="${entre(0.25, 0.9).toFixed(2)}"${aleatorio() < 0.2 ? ` class="cintila" style="animation-delay:-${entre(0, 4).toFixed(1)}s"` : ""}/>`;
+    const estrela = `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" fill="#fff" opacity="${entre(0.25, 0.9).toFixed(2)}"`;
+    if (aleatorio() < 0.2) vivas += estrela + ` class="cintila" style="animation-delay:-${entre(0, 4).toFixed(1)}s"/>`;
+    else estrelas += estrela + "/>";
   }
 
   // uma camada de prédios: quanto mais longe, mais baixa, mais clara e com janelas mais fracas
@@ -63,7 +65,8 @@ function montarCenario() {
         const sorte = aleatorio();
         if (sorte < 0.25) {
           const ax = x + entre(10, w - 10);
-          topo += `<rect x="${ax.toFixed(0)}" y="${(y - 46).toFixed(0)}" width="2.5" height="46" fill="${cor}"/><circle class="pisca" cx="${(ax + 1.2).toFixed(0)}" cy="${(y - 48).toFixed(0)}" r="3" fill="#ff3b3b" style="animation-delay:-${entre(0, 2).toFixed(1)}s"/>`;
+          topo += `<rect x="${ax.toFixed(0)}" y="${(y - 46).toFixed(0)}" width="2.5" height="46" fill="${cor}"/>`;
+          vivas += `<circle class="pisca" cx="${(ax + 1.2).toFixed(0)}" cy="${(y - 48).toFixed(0)}" r="3" fill="#ff3b3b" style="animation-delay:-${entre(0, 2).toFixed(1)}s"/>`;
         } else if (sorte < 0.45) {
           const tx = x + entre(8, w - 40);
           topo += `<rect x="${tx.toFixed(0)}" y="${(y - 22).toFixed(0)}" width="26" height="18" rx="3" fill="${cor}"/><path d="M${(tx + 3).toFixed(0)} ${(y - 4).toFixed(0)} v4 M${(tx + 23).toFixed(0)} ${(y - 4).toFixed(0)} v4" stroke="${cor}" stroke-width="2.5"/>`;
@@ -101,12 +104,13 @@ function montarCenario() {
       <rect x="${x - 4}" y="214" width="8" height="240" fill="#16141d"/>
       <rect x="${x - 2}" y="214" width="2" height="240" fill="#4b4358" opacity=".6"/>
       <rect x="${x - 20}" y="206" width="40" height="12" rx="4" fill="#24212d"/>
-      <rect class="lampada" x="${x - 15}" y="216" width="30" height="5" rx="2" fill="#fff4d6"/>
-      <circle class="lampada" cx="${x}" cy="222" r="95" fill="url(#luz)"/>
     </g>`;
 
-  $("#cenario").innerHTML = `
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  const lampada = x => `<rect class="lampada" x="${x - 15}" y="216" width="30" height="5" rx="2" fill="#fff4d6"/><circle class="lampada" cx="${x}" cy="222" r="95" fill="url(#luz)"/>`;
+
+  // desenho fixo: vira uma imagem, desenhada uma vez só
+  const fixo = `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#03040c"/><stop offset=".35" stop-color="#0b0e28"/>
@@ -160,11 +164,6 @@ function montarCenario() {
     <circle cx="1270" cy="118" r="190" fill="url(#halo)"/>
     <circle cx="1270" cy="118" r="44" fill="url(#lua)"/>
     <g fill="#bdb393" opacity=".35"><circle cx="1258" cy="104" r="7"/><circle cx="1284" cy="128" r="5"/><circle cx="1262" cy="136" r="3.5"/><circle cx="1290" cy="102" r="3"/></g>
-    <g class="nuvens" filter="url(#desfoque-grande)" opacity=".55">
-      <ellipse cx="380" cy="150" rx="260" ry="22" fill="#3a3560"/>
-      <ellipse cx="1150" cy="190" rx="300" ry="18" fill="#4a4370"/>
-      <ellipse cx="760" cy="90" rx="200" ry="14" fill="#2c2850"/>
-    </g>
 
     <rect x="0" y="220" width="1600" height="190" fill="url(#brilho-cidade)"/>
     ${longe}
@@ -196,12 +195,25 @@ function montarCenario() {
 
     ${poste(100, 1)}${poste(1500, -1)}
 
-    <g class="neblina" filter="url(#desfoque-grande)" opacity=".5">
-      <ellipse cx="300" cy="470" rx="420" ry="26" fill="#6b5f8f"/>
-      <ellipse cx="1250" cy="480" rx="460" ry="22" fill="#6b5f8f"/>
-    </g>
   </svg>`;
+
+  if (urlCenario) URL.revokeObjectURL(urlCenario);
+  urlCenario = URL.createObjectURL(new Blob([fixo], { type: "image/svg+xml" }));
+  // camada viva: só o que se mexe (estrelas piscando, luz das antenas e das lâmpadas)
+  const vivo = `
+  <svg class="vivo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs><radialGradient id="luz-viva" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe2a8" stop-opacity=".75"/><stop offset=".25" stop-color="#ffcf7a" stop-opacity=".25"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+    </radialGradient></defs>
+    ${vivas}${lampada(100)}${lampada(1500)}
+  </svg>`.replace(/url\(#luz\)/g, "url(#luz-viva)");
+  const mancha = (classe, x, y, w, h, cor, atraso) =>
+    `<div class="mancha ${classe}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:radial-gradient(closest-side, ${cor}, transparent);animation-delay:-${atraso}s"></div>`;
+  $("#cenario").innerHTML = `<img class="fixo" alt="" src="${urlCenario}">${vivo}` +
+    mancha("nuvem-ceu", 8, 13, 34, 7, "rgba(58,53,96,.5)", 10) + mancha("nuvem-ceu", 52, 18, 40, 6, "rgba(74,67,112,.45)", 40) + mancha("nuvem-ceu", 35, 7, 26, 4, "rgba(44,40,80,.45)", 25) +
+    mancha("neblina", -8, 48, 52, 8, "rgba(107,95,143,.4)", 5) + mancha("neblina", 50, 49, 58, 7, "rgba(107,95,143,.38)", 20);
 }
+let urlCenario = null;
 
 
 // ---------- Início da luta ----------
@@ -548,7 +560,7 @@ function trilhasEsquiva(d) {
 // Reação de quem apanha. d = direção do atacante (empurra para longe dele); f = força.
 function trilhasDano(d, f) {
   return {
-    boneco:         q([[0, T(0, 0), "ease-out"], [0.2, T(16 * d * f, -3 * f), EASE_VOLTA], [0.6, T(-3 * d * f, 0), EASE_VOLTA], [1, T(0, 0)]]),
+    boneco:         q([[0, T(0, 0, "scale(1, 1)"), "cubic-bezier(.1,.9,.3,1)"], [0.14, T(16 * d * f, -3 * f, `scale(${1 + 0.05 * f}, ${1 - 0.07 * f})`), EASE_VOLTA], [0.42, T(4 * d * f, -1, "scale(.98, 1.03)"), EASE_VOLTA], [0.7, T(-2 * d * f, 0, "scale(1, 1)"), EASE_VOLTA], [1, T(0, 0, "scale(1, 1)")]]),
     corpo:          q([[0, R(0), "ease-out"], [0.2, R(-17 * f), EASE_VOLTA], [0.6, R(4 * f), EASE_VOLTA], [1, R(0)]]),
     "braco-frente": q([[0, R(0), "ease-out"], [0.2, R(45 * f)], [0.6, R(-12 * f), EASE_VOLTA], [1, R(0)]]),
     "braco-tras":   q([[0, R(0), "ease-out"], [0.2, R(60 * f)], [0.6, R(-6 * f), EASE_VOLTA], [1, R(0)]]),
@@ -683,6 +695,17 @@ function rastro(atk, golpe) {
 }
 
 // corre até o alvo, bate e volta
+// trajetória em curva (pulinho em arco) de um ponto a outro, mudando de tamanho com a profundidade
+function arco(x0, y0, e0, x1, y1, e1, altura) {
+  const quadros = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - altura * 4 * t * (1 - t), e = e0 + (e1 - e0) * t;
+    quadros.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${e.toFixed(4)})`, offset: t });
+  }
+  return quadros;
+}
+
 async function golpeCorpo(atk, alvo, golpe, acertou) {
   const elA = elDe(atk), elB = elDe(alvo);
   const fA = figuraDe(atk), fB = figuraDe(alvo);
@@ -698,14 +721,9 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
   elA.classList.add("atacando");
   elA.style.zIndex = 200 + Number(elB.style.zIndex || 0);
   fA.classList.add("pose-corrida");
-  const ida = fA.animate(
-    [
-      { transform: "translate(0px, 0px) scale(1)" },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 22}px) scale(${(1 + escala) / 2})`, offset: 0.5 },
-      { transform: longe },
-    ],
-    { duration: golpe.empurra ? 360 : 460, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" }
-  );
+  const ida = fA.animate(arco(0, 0, 1, dx, dy, escala, golpe.empurra ? 10 : 20), {
+    duration: golpe.empurra ? 360 : 460, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards",
+  });
   const pararRastro = rastro(atk, golpe);
   await ida.finished;
   pararRastro();
@@ -728,8 +746,8 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
   }
 
   fA.classList.add("pose-corrida");
-  const volta = fA.animate([{ transform: longe }, { transform: "translate(0px, 0px) scale(1)" }], {
-    duration: 420, easing: "cubic-bezier(.3,0,.3,1)", fill: "forwards",
+  const volta = fA.animate(arco(dx, dy, escala, 0, 0, 1, 12), {
+    duration: 440, easing: "cubic-bezier(.35,0,.25,1)", fill: "forwards",
   });
   await volta.finished;
   ida.cancel();
@@ -888,6 +906,26 @@ function esquiva(atk, alvo, dir, golpe) {
     (atk.zonzoAgora ? " (estava zonzo)" : ""), atk.lado);
 }
 
+// "hit-stop": tudo congela por um instante no impacto, o que dá peso ao golpe
+function pausaImpacto(ms) {
+  const anims = $("#lutadores").getAnimations({ subtree: true })
+    .filter(a => a.playState === "running" && !(window.CSSAnimation && a instanceof CSSAnimation));
+  anims.forEach(a => (a.playbackRate = 0.03));
+  setTimeout(() => anims.forEach(a => { if (a.playState !== "finished" && a.playState !== "idle") a.playbackRate = 1; }), ms);
+}
+
+// tremor de câmera que começa forte e vai acalmando
+function tremerTela(forca) {
+  const quadros = [];
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const f = forca * Math.pow(1 - i / n, 1.6);
+    quadros.push({ transform: `translate3d(${((Math.random() * 2 - 1) * f).toFixed(1)}px, ${((Math.random() * 2 - 1) * f * 0.7).toFixed(1)}px, 0) rotate(${((Math.random() * 2 - 1) * f * 0.04).toFixed(2)}deg)` });
+  }
+  quadros.push({ transform: "translate3d(0, 0, 0) rotate(0deg)" });
+  $("#palco").animate(quadros, { duration: 120 + forca * 28, easing: "linear" });
+}
+
 function impacto(fB, dir, forte, golpe) {
   fB.classList.remove("pose-dano");
   void fB.offsetWidth;
@@ -896,12 +934,8 @@ function impacto(fB, dir, forte, golpe) {
   const forca = golpe && golpe.empurra ? 1.9 : forte ? 1 : 0.6;
   animarPartes(fB, trilhasDano(dir, forca), golpe && golpe.empurra ? 640 : forte ? 460 : 300);
 
-  if (forte) {
-    $("#palco").animate(
-      [{ transform: "translate(0,0)" }, { transform: "translate(-5px,3px)" }, { transform: "translate(4px,-3px)" }, { transform: "translate(-2px,1px)" }, { transform: "translate(0,0)" }],
-      { duration: 260 }
-    );
-  }
+  pausaImpacto(golpe && golpe.ultimate ? 150 : forte ? 85 : 40);
+  if (forte) tremerTela(golpe && golpe.ultimate ? 9 : golpe && golpe.empurra ? 7 : 4.5);
 
   const visual = golpe && VISUAIS[golpe.id];
   // golpes do meio de um combo: só o "POW!"; o golpe final mostra o poder de verdade
@@ -1114,7 +1148,7 @@ function lutadorHTML(p) {
   const escala = 0.8 + prof * 0.3;
   return `
     <div class="lutador ${p.lado}" data-id="${p.id}"
-         style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--prof:${prof.toFixed(2)};--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
+         style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--prof:${prof.toFixed(2)};--resp:${(1.9 + Math.random() * 0.9).toFixed(2)}s;--resp-atraso:-${(Math.random() * 2.5).toFixed(2)}s;--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
       <div class="anel"></div>
       <div class="seta">▼</div>
       <div class="figura${p.grande ? " grande" : ""}"><div class="fx-gosma"></div><div class="boneco">${bonecoSVG(p)}${overlaysStatusHTML()}</div><div class="estrelas">💫</div></div>
