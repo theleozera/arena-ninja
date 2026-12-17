@@ -5,8 +5,27 @@
 const Som = (() => {
   const CHAVE = "arena-som";
   let ligado = localStorage.getItem(CHAVE) !== "off";
-  let ctx = null, saida = null, ruidoBuf = null;
+  let ctx = null, saida = null, envio = null, ruidoBuf = null, rosaBuf = null;
   const ultimoToque = {};
+  let panAtual = 0;          // de -1 (esquerda) a 1 (direita): de onde vem o som
+  let ambienteQuer = false;  // a luta pediu o som ambiente
+  let ambiente = null;       // nós do som ambiente tocando agora
+
+  // resposta de uma sala grande e aberta (eco curto + cauda longa), gerada na hora
+  function salaGrande(seg = 2.6) {
+    const n = Math.floor(ctx.sampleRate * seg);
+    const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < n; i++) {
+        const t = i / ctx.sampleRate;
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (t < 0.012 ? 0 : 1);
+      }
+      // primeiras reflexões (paredes dos prédios)
+      [0.031, 0.047, 0.071, 0.093].forEach((t, k) => { d[Math.floor((t + c * 0.004) * ctx.sampleRate)] += 0.6 - k * 0.12; });
+    }
+    return buf;
+  }
 
   // o navegador só libera o áudio depois de um clique/toque
   function iniciar() {
@@ -15,29 +34,79 @@ const Som = (() => {
     if (!AC) return;
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 6;
+    comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18;
+    const mestre = ctx.createGain();
+    mestre.gain.value = 0.62;
     saida = ctx.createGain();
-    saida.gain.value = 0.55;
-    saida.connect(comp).connect(ctx.destination);
+    saida.connect(comp);
+    // eco do ambiente: tudo que toca manda um pouco para cá
+    envio = ctx.createGain();
+    envio.gain.value = 0.28;
+    const eco = ctx.createConvolver();
+    eco.buffer = salaGrande();
+    const ecoFiltro = ctx.createBiquadFilter();
+    ecoFiltro.type = "lowpass"; ecoFiltro.frequency.value = 5200;
+    envio.connect(eco).connect(ecoFiltro).connect(comp);
+    comp.connect(mestre).connect(ctx.destination);
+
     ruidoBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = ruidoBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // ruído "rosa" (mais grave e natural), usado na torcida e no vento
+    rosaBuf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+    const r = rosaBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < r.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
+      r[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+    }
+    if (ambienteQuer) ligarAmbiente();
   }
   ["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, iniciar, { capture: true }));
 
   const pronto = () => ligado && ctx && ctx.state === "running";
   const agora = (atraso = 0) => ctx.currentTime + atraso;
+  const varia = (v, quanto) => v * (1 + (Math.random() * 2 - 1) * quanto); // nenhum som sai igual ao outro
+
+  // destino de cada som: posicionado na tela (esquerda/direita) e com um pouco de eco
+  function destino(ecoExtra = 1) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, panAtual + (Math.random() - 0.5) * 0.08));
+    p.connect(saida);
+    if (ecoExtra > 0) {
+      const e = ctx.createGain();
+      e.gain.value = ecoExtra;
+      p.connect(e).connect(envio);
+    }
+    return p;
+  }
+
+  // distorção leve: deixa as pancadas mais "gordas"
+  let curvaSat = null;
+  function saturar(no, drive = 3) {
+    if (!curvaSat) {
+      curvaSat = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curvaSat[i] = Math.tanh(x * drive); }
+    }
+    const ws = ctx.createWaveShaper();
+    ws.curve = curvaSat; ws.oversample = "2x";
+    no.connect(ws);
+    return ws;
+  }
 
   // envelope: sobe rápido e cai até quase zero
   function envelope(g, t, vol, ataque, dur) {
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + ataque);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + ataque);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   }
 
   // nota simples: frequência que pode deslizar (f → fFim)
-  function tom({ f = 440, fFim, dur = 0.2, tipo = "sine", vol = 0.3, ataque = 0.005, atraso = 0, vibrato = 0 }) {
+  function tom({ f = 440, fFim, dur = 0.2, tipo = "sine", vol = 0.3, ataque = 0.005, atraso = 0, vibrato = 0, sat = 0, eco = 1 }) {
     const t = agora(atraso);
+    const k = varia(1, 0.035);
+    f *= k; if (fFim) fFim *= k;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = tipo;
     o.frequency.setValueAtTime(f, t);
@@ -48,22 +117,24 @@ const Som = (() => {
       lfo.connect(lg).connect(o.frequency);
       lfo.start(t); lfo.stop(t + dur);
     }
-    envelope(g, t, vol, ataque, dur);
-    o.connect(g).connect(saida);
+    envelope(g, t, varia(vol, 0.12), ataque, dur);
+    const fonte = sat ? saturar(o, sat) : o;
+    fonte.connect(g).connect(destino(eco));
     o.start(t); o.stop(t + dur + 0.05);
   }
 
   // ruído filtrado (ar, fogo, explosão, respingo)
-  function ruido({ dur = 0.2, filtro = "lowpass", f = 1000, fFim, q = 1, vol = 0.3, ataque = 0.005, atraso = 0, tremolo = 0 }) {
+  function ruido({ dur = 0.2, filtro = "lowpass", f = 1000, fFim, q = 1, vol = 0.3, ataque = 0.005, atraso = 0, tremolo = 0, rosa = false, eco = 1 }) {
     const t = agora(atraso);
+    const k = varia(1, 0.08);
     const s = ctx.createBufferSource();
-    s.buffer = ruidoBuf;
+    s.buffer = rosa ? rosaBuf : ruidoBuf;
     const fl = ctx.createBiquadFilter();
     fl.type = filtro; fl.Q.value = q;
-    fl.frequency.setValueAtTime(f, t);
-    if (fFim) fl.frequency.exponentialRampToValueAtTime(Math.max(30, fFim), t + dur);
+    fl.frequency.setValueAtTime(f * k, t);
+    if (fFim) fl.frequency.exponentialRampToValueAtTime(Math.max(30, fFim * k), t + dur);
     const g = ctx.createGain();
-    envelope(g, t, vol, ataque, dur);
+    envelope(g, t, varia(vol, 0.12), ataque, dur);
     let ultimo = g;
     if (tremolo) {
       const tr = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
@@ -73,8 +144,56 @@ const Som = (() => {
       g.connect(tr); ultimo = tr;
     }
     s.connect(fl).connect(g);
-    ultimo.connect(saida);
-    s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    ultimo.connect(destino(eco));
+    s.start(t, Math.random() * (s.buffer.duration - dur - 0.1 > 0 ? s.buffer.duration - dur - 0.1 : 0)); s.stop(t + dur + 0.05);
+  }
+
+  // pancada no corpo: grave que "empurra o peito" + estalo + abafado da roupa
+  function pancada(forca = 1, atraso = 0) {
+    tom({ f: 95 + 30 * forca, fFim: 38, dur: 0.16 + 0.12 * forca, vol: 0.55 + 0.25 * forca, atraso, sat: 2.5 + forca * 2, eco: 0.6 });
+    ruido({ dur: 0.018, filtro: "highpass", f: 2600, vol: 0.38 + 0.15 * forca, atraso, eco: 0.5 });
+    ruido({ dur: 0.07 + 0.05 * forca, filtro: "bandpass", f: 520, q: 0.8, vol: 0.42 + 0.2 * forca, atraso, eco: 0.8 });
+  }
+
+  // som ambiente da luta: torcida murmurando ao longe + vento entre os prédios
+  function ligarAmbiente() {
+    if (ambiente || !pronto()) return;
+    const t = agora();
+    const geral = ctx.createGain();
+    geral.gain.setValueAtTime(0.0001, t);
+    geral.gain.exponentialRampToValueAtTime(1, t + 2.5);
+    geral.connect(saida);
+    const nos = [];
+    const camada = (freq, q, vol, lfoHz, pan) => {
+      const s = ctx.createBufferSource();
+      s.buffer = rosaBuf; s.loop = true;
+      const fl = ctx.createBiquadFilter();
+      fl.type = "bandpass"; fl.frequency.value = freq; fl.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = vol;
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = lfoHz; lg.gain.value = vol * 0.45;
+      lfo.connect(lg).connect(g.gain);
+      const p = ctx.createStereoPanner(); p.pan.value = pan;
+      s.connect(fl).connect(g).connect(p).connect(geral);
+      g.connect(envio);
+      s.start(t, Math.random() * 3); lfo.start(t);
+      nos.push(s, lfo);
+    };
+    camada(420, 0.7, 0.05, 0.11, -0.6);   // murmúrio grave (lado esquerdo)
+    camada(980, 0.9, 0.035, 0.17, 0.6);   // vozes (lado direito)
+    camada(1700, 1.2, 0.014, 0.23, 0);    // vozes mais agudas
+    camada(180, 0.5, 0.045, 0.07, 0);     // vento passando
+    ambiente = { geral, nos };
+  }
+  function desligarAmbiente() {
+    if (!ambiente) return;
+    const { geral, nos } = ambiente;
+    ambiente = null;
+    const t = agora();
+    geral.gain.cancelScheduledValues(t);
+    geral.gain.setValueAtTime(geral.gain.value, t);
+    geral.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    nos.forEach(n => n.stop(t + 0.9));
   }
 
   const vezes = (n, f) => { for (let i = 0; i < n; i++) f(i); };
@@ -83,11 +202,11 @@ const Som = (() => {
   // ---------- Biblioteca de sons ----------
   const SONS = {
     clique: () => tom({ f: 900, fFim: 600, dur: 0.05, tipo: "triangle", vol: 0.12 }),
-    soco: () => { tom({ f: 160, fFim: 50, dur: 0.14, vol: 0.55 }); ruido({ dur: 0.06, f: 1400, vol: 0.35 }); },
-    jab: () => { tom({ f: 200, fFim: 70, dur: 0.1, vol: 0.4 }); ruido({ dur: 0.04, f: 1800, vol: 0.25 }); },
-    socoForte: () => { tom({ f: 120, fFim: 35, dur: 0.25, vol: 0.7 }); ruido({ dur: 0.12, f: 900, fFim: 200, vol: 0.45 }); },
+    soco: () => { pancada(0.7); ruido({ dur: 0.12, filtro: "bandpass", f: 1400, fFim: 600, q: 0.7, vol: 0.12 }); },
+    jab: () => pancada(0.4),
+    socoForte: () => { pancada(1.3); tom({ f: 55, fFim: 30, dur: 0.45, vol: 0.5, sat: 4, eco: 1.4 }); ruido({ dur: 0.2, f: 900, fFim: 150, vol: 0.35, eco: 1.3 }); },
     vento: () => ruido({ dur: 0.22, filtro: "bandpass", f: 500, fFim: 2200, q: 1.2, vol: 0.35, ataque: 0.06 }),
-    chute: () => { SONS.vento(); tom({ f: 140, fFim: 45, dur: 0.2, vol: 0.6, atraso: 0.08 }); ruido({ dur: 0.08, f: 1200, vol: 0.35, atraso: 0.08 }); },
+    chute: () => { SONS.vento(); pancada(1, 0.08); },
     esquiva: () => ruido({ dur: 0.28, filtro: "bandpass", f: 2400, fFim: 500, q: 1.5, vol: 0.3, ataque: 0.04 }),
     corte: () => { ruido({ dur: 0.16, filtro: "highpass", f: 2500, fFim: 7000, vol: 0.35, ataque: 0.01 }); tom({ f: 2200, fFim: 900, dur: 0.18, tipo: "triangle", vol: 0.12 }); },
     fogo: () => {
@@ -101,8 +220,9 @@ const Som = (() => {
       vezes(10, () => ruido({ dur: 0.02, filtro: "highpass", f: 3500, vol: 0.15, atraso: sorte(0.1, 1) }));
     },
     explosao: () => {
-      ruido({ dur: 1.1, filtro: "lowpass", f: 1400, fFim: 80, vol: 0.75, ataque: 0.005 });
-      tom({ f: 90, fFim: 28, dur: 0.8, vol: 0.7 });
+      ruido({ dur: 1.3, filtro: "lowpass", f: 1600, fFim: 70, vol: 0.75, ataque: 0.004, eco: 1.6 });
+      ruido({ dur: 2.2, filtro: "lowpass", f: 400, fFim: 60, vol: 0.3, ataque: 0.05, rosa: true, eco: 2 });
+      tom({ f: 90, fFim: 26, dur: 0.9, vol: 0.75, sat: 5 });
       vezes(5, () => ruido({ dur: 0.04, filtro: "bandpass", f: sorte(800, 2500), q: 2, vol: 0.2, atraso: sorte(0.08, 0.5) }));
     },
     respingo: () => {
@@ -150,7 +270,7 @@ const Som = (() => {
     // com tremido na voz, subida forte no começo e uma falha rouca no fim
     grito: () => {
       const t = agora(), dur = 1.35;
-      const mix = ctx.createGain();
+      const mix = ctx.createGain(), dest = destino(1.2);
       mix.gain.setValueAtTime(0.0001, t);
       mix.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
       mix.gain.setValueAtTime(0.5, t + dur * 0.7);
@@ -160,7 +280,7 @@ const Som = (() => {
         const bp = ctx.createBiquadFilter();
         bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q;
         const g = ctx.createGain(); g.gain.value = ganho;
-        mix.connect(bp).connect(g).connect(saida);
+        mix.connect(bp).connect(g).connect(dest);
       });
       // duas vozes levemente desafinadas (grito mais "cheio")
       [0, 9].forEach(desafino => {
@@ -190,7 +310,18 @@ const Som = (() => {
     sangramento: () => tom({ f: 900, fFim: 250, dur: 0.12, vol: 0.18 }),
     veneno: () => SONS.bolhas(),
     queimadura: () => { ruido({ dur: 0.35, filtro: "lowpass", f: 900, vol: 0.3, tremolo: 25 }); vezes(4, () => ruido({ dur: 0.02, filtro: "highpass", f: 3000, vol: 0.15, atraso: sorte(0, 0.3) })); },
-    ko: () => { tom({ f: 420, fFim: 70, dur: 0.7, tipo: "sawtooth", vol: 0.18 }); tom({ f: 90, fFim: 40, dur: 0.4, vol: 0.5, atraso: 0.5 }); },
+    // torcida: um "uhhh" crescendo, palmas e assobios
+    torcida: () => {
+      ruido({ dur: 2.4, filtro: "bandpass", f: 750, q: 0.6, vol: 0.32, ataque: 0.35, rosa: true, eco: 1.5 });
+      ruido({ dur: 2, filtro: "bandpass", f: 1500, q: 1, vol: 0.14, ataque: 0.4, rosa: true, eco: 1.5 });
+      vezes(26, () => ruido({ dur: 0.025, filtro: "bandpass", f: sorte(1200, 2400), q: 1.5, vol: 0.09, atraso: sorte(0.25, 2), eco: 1.2 }));
+      vezes(3, i => tom({ f: sorte(1900, 2300), fFim: sorte(2600, 3100), dur: 0.35, vol: 0.05, atraso: 0.4 + i * sorte(0.25, 0.5), eco: 1.5 }));
+    },
+    oooh: () => {
+      ruido({ dur: 1.6, filtro: "bandpass", f: 380, fFim: 520, q: 1.4, vol: 0.3, ataque: 0.25, rosa: true, eco: 1.6 });
+      ruido({ dur: 1.4, filtro: "bandpass", f: 900, q: 2, vol: 0.1, ataque: 0.3, rosa: true, eco: 1.6 });
+    },
+    ko: () => { tom({ f: 420, fFim: 70, dur: 0.7, tipo: "sawtooth", vol: 0.12 }); pancada(1.4, 0.45); ruido({ dur: 0.4, filtro: "lowpass", f: 600, fFim: 120, vol: 0.3, atraso: 0.47 }); setTimeout(() => tocar("torcida"), 650); },
     vitoria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tom({ f, dur: i === 5 ? 0.8 : 0.18, tipo: "square", vol: 0.1, atraso: i * 0.15 })),
     derrota: () => [392, 370, 349, 262].forEach((f, i) => tom({ f, dur: i === 3 ? 0.9 : 0.3, tipo: "triangle", vol: 0.16, atraso: i * 0.3 })),
   };
@@ -257,7 +388,8 @@ const Som = (() => {
     localStorage.setItem(CHAVE, ligado ? "on" : "off");
     desenharBotao();
     iniciar();
-    if (ligado) setTimeout(() => tocar("clique"), 30);
+    if (ligado) { setTimeout(() => tocar("clique"), 30); if (ambienteQuer) setTimeout(ligarAmbiente, 60); }
+    else desligarAmbiente();
   });
   document.body.appendChild(botao);
 
@@ -267,8 +399,18 @@ const Som = (() => {
     if (e.target.closest(".btn, .carta-sel, .golpe, .opcao, .sel-aparencia")) tocar("clique");
   });
 
+  // de que lado da arena vem o próximo som (pelo elemento na tela)
+  function posicao(el) {
+    const palco = document.getElementById("palco");
+    if (!el || !palco) { panAtual = 0; return; }
+    const r = el.getBoundingClientRect(), p = palco.getBoundingClientRect();
+    panAtual = Math.max(-1, Math.min(1, ((r.left + r.width / 2 - p.left) / p.width) * 2 - 1)) * 0.7;
+  }
+
   return {
     tocar,
+    posicao,
+    ambiente: on => { ambienteQuer = on; on ? ligarAmbiente() : desligarAmbiente(); },
     movimento: mov => tocar(MOV[mov] || "soco"),
     impacto: golpe => (IMPACTO[golpe.id] || ["soco"]).forEach(tocar),
     lancar: golpe => tocar(LANCAR[golpe.id] || "vento"),

@@ -18,6 +18,7 @@ let rivalSorteado = null; // o time rival: 5 sorteados entre os que sobraram
 function mostrarTela(nome) {
   document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === `tela-${nome}`));
   $("#fundo-menu").classList.toggle("escondido", nome === "jogo");
+  if (nome !== "jogo" && typeof Som !== "undefined") Som.ambiente(false);
   $("#fim").classList.add("escondido");
   window.scrollTo(0, 0);
 }

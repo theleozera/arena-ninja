@@ -541,7 +541,7 @@ function spriteSVG(n) {
     ${s.cobre ? `<clipPath id="${id}-cobre">${s.cobre.map(p => `<polygon points="${p}"/>`).join("")}</clipPath>` : ""}
     <clipPath id="${id}-corpo"><path clip-rule="evenodd" d="M-5 -5 H${s.w + 5} V${s.h + 5} H-5 Z M${s.rabo.replace(/ /g, " L")} Z"/></clipPath>
   </defs>
-  <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
+  <g class="sombra"><ellipse cx="50" cy="126" rx="31" ry="6.5" fill="rgba(0,0,0,.3)"/><ellipse cx="50" cy="126" rx="18" ry="3.2" fill="rgba(0,0,0,.62)"/></g>
   <g class="corpo">
     <g class="sprite-flex">
       <g transform="translate(${s.x} ${s.y}) scale(${s.escala})">
@@ -781,7 +781,7 @@ function bonecoSVG(n) {
 
   return `
 <svg class="ninja" viewBox="0 0 100 132" aria-hidden="true">
-  <ellipse class="sombra" cx="50" cy="126" rx="25" ry="4" fill="rgba(0,0,0,.5)"/>
+  <g class="sombra"><ellipse cx="50" cy="126" rx="31" ry="6.5" fill="rgba(0,0,0,.3)"/><ellipse cx="50" cy="126" rx="18" ry="3.2" fill="rgba(0,0,0,.62)"/></g>
   <g class="corpo"${n.contorno ? ' stroke="#140b0b" stroke-width="1.1" stroke-linejoin="round"' : ""}>
     ${n.capa ? `<path d="M41 55 Q31 58 27 74 Q22 94 19 120 Q27 116 32 121 Q38 116 45 121 Q47 100 48 80 L58 57 Z" fill="${n.capa}"/>
     <path d="M35 66 Q29 88 27 116 M41 72 Q37 93 37.5 117" stroke="${tom(n.capa, -0.35)}" stroke-width="1.2" fill="none"/>

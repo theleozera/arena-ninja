@@ -35,65 +35,170 @@ const embaralhar = lista => {
 
 // ---------- Cenário (desenhado uma vez) ----------
 
+// Cenário: telhado de prédio à noite, com céu estrelado, três camadas de cidade
+// (as mais distantes mais apagadas pela névoa), postes com cone de luz e chão de
+// concreto molhado que reflete as luzes.
 function montarCenario() {
-  let predios = "", janelas = "";
-  let x = -20;
   let semente = 7;
   const aleatorio = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
-  while (x < 1620) {
-    const w = 70 + aleatorio() * 110;
-    const h = 120 + aleatorio() * 220;
-    const topo = 400 - h;
-    predios += `<rect x="${x}" y="${topo}" width="${w}" height="${h}" fill="#0c0e18"/>`;
-    for (let jy = topo + 14; jy < 390; jy += 18) {
-      for (let jx = x + 10; jx < x + w - 10; jx += 16) {
-        if (aleatorio() < 0.28) janelas += `<rect x="${jx}" y="${jy}" width="7" height="9" fill="${aleatorio() < 0.7 ? "#f5c45a" : "#7dd3fc"}" opacity="${(0.35 + aleatorio() * 0.5).toFixed(2)}"/>`;
-      }
-    }
-    x += w + 6;
+  const entre = (a, b) => a + aleatorio() * (b - a);
+
+  // estrelas (algumas piscam)
+  let estrelas = "";
+  for (let i = 0; i < 140; i++) {
+    const x = entre(0, 1600), y = entre(0, 300), r = entre(0.5, 1.6);
+    estrelas += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" fill="#fff" opacity="${entre(0.25, 0.9).toFixed(2)}"${aleatorio() < 0.2 ? ` class="cintila" style="animation-delay:-${entre(0, 4).toFixed(1)}s"` : ""}/>`;
   }
 
-  let linhasChao = "";
-  for (let i = -12; i <= 12; i++) {
-    linhasChao += `<line x1="800" y1="300" x2="${800 + i * 170}" y2="900" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/>`;
+  // uma camada de prédios: quanto mais longe, mais baixa, mais clara e com janelas mais fracas
+  const camada = ({ base, hMin, hMax, wMin, wMax, cor, brilhoJanela, chanceJanela, detalhes }) => {
+    let corpo = "", luzes = "", topo = "";
+    let x = entre(-60, -10);
+    while (x < 1640) {
+      const w = entre(wMin, wMax), h = entre(hMin, hMax), y = base - h;
+      corpo += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(h + 4).toFixed(0)}" fill="${cor}"/>`;
+      if (detalhes) {
+        // borda iluminada pela lua no lado direito e coisas no telhado
+        corpo += `<rect x="${(x + w - 3).toFixed(0)}" y="${y.toFixed(0)}" width="3" height="${h.toFixed(0)}" fill="#c7d2fe" opacity=".06"/>`;
+        const sorte = aleatorio();
+        if (sorte < 0.25) {
+          const ax = x + entre(10, w - 10);
+          topo += `<rect x="${ax.toFixed(0)}" y="${(y - 46).toFixed(0)}" width="2.5" height="46" fill="${cor}"/><circle class="pisca" cx="${(ax + 1.2).toFixed(0)}" cy="${(y - 48).toFixed(0)}" r="3" fill="#ff3b3b" style="animation-delay:-${entre(0, 2).toFixed(1)}s"/>`;
+        } else if (sorte < 0.45) {
+          const tx = x + entre(8, w - 40);
+          topo += `<rect x="${tx.toFixed(0)}" y="${(y - 22).toFixed(0)}" width="26" height="18" rx="3" fill="${cor}"/><path d="M${(tx + 3).toFixed(0)} ${(y - 4).toFixed(0)} v4 M${(tx + 23).toFixed(0)} ${(y - 4).toFixed(0)} v4" stroke="${cor}" stroke-width="2.5"/>`;
+        }
+      }
+      for (let jy = y + 12; jy < base - 8; jy += 16) {
+        for (let jx = x + 8; jx < x + w - 10; jx += 13) {
+          if (aleatorio() < chanceJanela) {
+            const quente = aleatorio() < 0.72;
+            luzes += `<rect x="${jx.toFixed(0)}" y="${jy.toFixed(0)}" width="6" height="8" fill="${quente ? "#ffcf7a" : "#9ad8ff"}" opacity="${(brilhoJanela * entre(0.45, 1)).toFixed(2)}"/>`;
+          }
+        }
+      }
+      x += w + entre(2, 10);
+    }
+    return topo + corpo + luzes;
+  };
+
+  const longe = camada({ base: 400, hMin: 70, hMax: 170, wMin: 40, wMax: 90, cor: "#1d1d3a", brilhoJanela: 0.35, chanceJanela: 0.18 });
+  const meio = camada({ base: 400, hMin: 110, hMax: 250, wMin: 60, wMax: 120, cor: "#121226", brilhoJanela: 0.6, chanceJanela: 0.22 });
+  const perto = camada({ base: 404, hMin: 140, hMax: 320, wMin: 80, wMax: 170, cor: "#080810", brilhoJanela: 0.95, chanceJanela: 0.26, detalhes: true });
+
+  // reflexos das luzes no chão molhado (faixas verticais desfocadas)
+  let reflexos = "";
+  for (let i = 0; i < 26; i++) {
+    const x = entre(0, 1600);
+    reflexos += `<rect x="${x.toFixed(0)}" y="452" width="${entre(3, 9).toFixed(1)}" height="${entre(40, 120).toFixed(0)}" fill="${aleatorio() < 0.7 ? "#ffcf7a" : "#9ad8ff"}" opacity="${entre(0.05, 0.16).toFixed(2)}"/>`;
   }
-  [470, 520, 590, 680, 800].forEach(y => {
-    linhasChao += `<line x1="0" y1="${y}" x2="1600" y2="${y}" stroke="#ffffff" stroke-opacity=".05" stroke-width="2"/>`;
-  });
+
+  // poste com lâmpada, cone de luz e poça de luz no chão
+  const poste = (x, lado) => `
+    <g>
+      <polygon class="cone" points="${x - 14},228 ${x + 14},228 ${x + 230 * lado + 170},900 ${x + 230 * lado - 310},900" fill="url(#cone)"/>
+      <ellipse cx="${x + 120 * lado}" cy="640" rx="330" ry="120" fill="url(#poca-luz)"/>
+      <rect x="${x - 4}" y="214" width="8" height="240" fill="#16141d"/>
+      <rect x="${x - 2}" y="214" width="2" height="240" fill="#4b4358" opacity=".6"/>
+      <rect x="${x - 20}" y="206" width="40" height="12" rx="4" fill="#24212d"/>
+      <rect class="lampada" x="${x - 15}" y="216" width="30" height="5" rx="2" fill="#fff4d6"/>
+      <circle class="lampada" cx="${x}" cy="222" r="95" fill="url(#luz)"/>
+    </g>`;
 
   $("#cenario").innerHTML = `
   <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#070914"/><stop offset=".55" stop-color="#1a1236"/><stop offset="1" stop-color="#4a1d3d"/>
+        <stop offset="0" stop-color="#03040c"/><stop offset=".35" stop-color="#0b0e28"/>
+        <stop offset=".62" stop-color="#22173d"/><stop offset="1" stop-color="#5b2742"/>
       </linearGradient>
+      <linearGradient id="brilho-cidade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff9a5c" stop-opacity="0"/><stop offset="1" stop-color="#ff9a5c" stop-opacity=".28"/>
+      </linearGradient>
+      <linearGradient id="nevoa" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7c6aa8" stop-opacity="0"/><stop offset=".7" stop-color="#7c6aa8" stop-opacity=".22"/><stop offset="1" stop-color="#7c6aa8" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="lua" cx=".42" cy=".4" r=".6">
+        <stop offset="0" stop-color="#fffdf0"/><stop offset=".7" stop-color="#ebe3c6"/><stop offset="1" stop-color="#cfc4a0"/>
+      </radialGradient>
+      <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#f5efd9" stop-opacity=".22"/><stop offset=".4" stop-color="#c7c3ff" stop-opacity=".07"/><stop offset="1" stop-color="#c7c3ff" stop-opacity="0"/>
+      </radialGradient>
       <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#2b2733"/><stop offset="1" stop-color="#121117"/>
+        <stop offset="0" stop-color="#25212e"/><stop offset=".35" stop-color="#1b1922"/><stop offset="1" stop-color="#0b0b10"/>
       </linearGradient>
       <radialGradient id="luz" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#ffd58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+        <stop offset="0" stop-color="#ffe2a8" stop-opacity=".75"/><stop offset=".25" stop-color="#ffcf7a" stop-opacity=".25"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffdca0" stop-opacity=".2"/><stop offset=".7" stop-color="#ffdca0" stop-opacity=".04"/><stop offset="1" stop-color="#ffdca0" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="poca-luz" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffcf7a" stop-opacity=".2"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="holofote" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#ffffff" stop-opacity=".09"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="0" stop-color="#e8e4ff" stop-opacity=".13"/><stop offset="1" stop-color="#e8e4ff" stop-opacity="0"/>
       </radialGradient>
-      <clipPath id="recorteChao"><rect x="0" y="440" width="1600" height="460"/></clipPath>
+      <linearGradient id="reflexo-lua" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f5efd9" stop-opacity=".22"/><stop offset="1" stop-color="#f5efd9" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="desfoque-grande" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="desfoque-reflexo" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="3 10"/></filter>
+      <filter id="concreto" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4" result="ruido"/>
+        <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .6  0 0 0 .55 -.18"/>
+      </filter>
+      <filter id="manchas" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="2" seed="9" result="ruido"/>
+        <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.6 -.75"/>
+      </filter>
+      <clipPath id="recorteChao"><rect x="0" y="444" width="1600" height="456"/></clipPath>
     </defs>
+
     <rect width="1600" height="900" fill="url(#ceu)"/>
-    <circle cx="1270" cy="110" r="46" fill="#f5efd9" opacity=".9"/>
-    <circle cx="1270" cy="110" r="110" fill="#f5efd9" opacity=".06"/>
-    ${predios}${janelas}
-    <rect x="0" y="396" width="1600" height="48" fill="#17151f"/>
-    <path d="M0 404 H1600 M0 420 H1600" stroke="#3a3446" stroke-width="3"/>
-    ${Array.from({ length: 41 }, (_, i) => `<line x1="${i * 40}" y1="404" x2="${i * 40}" y2="444" stroke="#3a3446" stroke-width="3"/>`).join("")}
-    <rect x="0" y="440" width="1600" height="460" fill="url(#chao)"/>
-    <g clip-path="url(#recorteChao)">${linhasChao}</g>
-    <ellipse cx="800" cy="670" rx="560" ry="150" fill="url(#holofote)"/>
-    <ellipse cx="800" cy="670" rx="300" ry="80" fill="none" stroke="#f97316" stroke-opacity=".12" stroke-width="4"/>
-    <g>
-      <rect x="96" y="210" width="8" height="240" fill="#1f1d27"/><rect x="80" y="200" width="40" height="12" rx="4" fill="#2a2734"/>
-      <circle cx="100" cy="214" r="90" fill="url(#luz)"/>
-      <rect x="1496" y="210" width="8" height="240" fill="#1f1d27"/><rect x="1480" y="200" width="40" height="12" rx="4" fill="#2a2734"/>
-      <circle cx="1500" cy="214" r="90" fill="url(#luz)"/>
+    ${estrelas}
+    <circle cx="1270" cy="118" r="190" fill="url(#halo)"/>
+    <circle cx="1270" cy="118" r="44" fill="url(#lua)"/>
+    <g fill="#bdb393" opacity=".35"><circle cx="1258" cy="104" r="7"/><circle cx="1284" cy="128" r="5"/><circle cx="1262" cy="136" r="3.5"/><circle cx="1290" cy="102" r="3"/></g>
+    <g class="nuvens" filter="url(#desfoque-grande)" opacity=".55">
+      <ellipse cx="380" cy="150" rx="260" ry="22" fill="#3a3560"/>
+      <ellipse cx="1150" cy="190" rx="300" ry="18" fill="#4a4370"/>
+      <ellipse cx="760" cy="90" rx="200" ry="14" fill="#2c2850"/>
+    </g>
+
+    <rect x="0" y="220" width="1600" height="190" fill="url(#brilho-cidade)"/>
+    ${longe}
+    <rect x="0" y="250" width="1600" height="160" fill="url(#nevoa)"/>
+    ${meio}
+    <rect x="0" y="300" width="1600" height="110" fill="url(#nevoa)" opacity=".7"/>
+    ${perto}
+
+    <rect x="0" y="398" width="1600" height="50" fill="#14121b"/>
+    <rect x="0" y="398" width="1600" height="3" fill="#5a5068" opacity=".55"/>
+    <path d="M0 410 H1600 M0 424 H1600" stroke="#3a3446" stroke-width="3"/>
+    ${Array.from({ length: 41 }, (_, i) => `<line x1="${i * 40}" y1="404" x2="${i * 40}" y2="446" stroke="#3a3446" stroke-width="3"/>`).join("")}
+
+    <rect x="0" y="444" width="1600" height="456" fill="url(#chao)"/>
+    <g clip-path="url(#recorteChao)">
+      <rect x="0" y="444" width="1600" height="456" filter="url(#concreto)" opacity=".5"/>
+      <rect x="0" y="444" width="1600" height="456" filter="url(#manchas)" opacity=".35"/>
+      <g filter="url(#desfoque-reflexo)">${reflexos}</g>
+      <rect x="1252" y="452" width="36" height="300" fill="url(#reflexo-lua)" filter="url(#desfoque-reflexo)"/>
+      ${Array.from({ length: 13 }, (_, i) => `<line x1="${120 + i * 112}" y1="446" x2="${-380 + i * 196}" y2="900" stroke="#000" stroke-opacity=".22" stroke-width="2"/>`).join("")}
+      <path d="M0 520 H1600 M0 610 H1600 M0 730 H1600" stroke="#000" stroke-opacity=".2" stroke-width="2"/>
+      <ellipse cx="520" cy="770" rx="120" ry="18" fill="#05050a" opacity=".28"/>
+      <ellipse cx="520" cy="768" rx="90" ry="9" fill="#ffcf7a" opacity=".06"/>
+      <ellipse cx="1180" cy="560" rx="80" ry="10" fill="#05050a" opacity=".25"/>
+      <ellipse cx="800" cy="670" rx="600" ry="160" fill="url(#holofote)"/>
+      <ellipse cx="800" cy="670" rx="300" ry="80" fill="none" stroke="#f97316" stroke-opacity=".16" stroke-width="5"/>
+      <ellipse cx="800" cy="670" rx="292" ry="76" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/>
+    </g>
+
+    ${poste(100, 1)}${poste(1500, -1)}
+
+    <g class="neblina" filter="url(#desfoque-grande)" opacity=".5">
+      <ellipse cx="300" cy="470" rx="420" ry="26" fill="#6b5f8f"/>
+      <ellipse cx="1250" cy="480" rx="460" ry="22" fill="#6b5f8f"/>
     </g>
   </svg>`;
 }
@@ -129,6 +234,7 @@ function novaLuta(timeAzul, timeRival) {
   $("#fim").classList.add("escondido");
   montar();
   Particulas.ambiente(true);
+  Som.ambiente(true);
   registrar("Times prontos! A luta começou.", "sistema");
   proximoTurno();
 }
@@ -613,6 +719,7 @@ async function golpeCorpo(atk, alvo, golpe, acertou) {
     if (!acertou) {
       if (ultimo) esquiva(atk, alvo, dir, golpe);
     } else {
+      Som.posicao(fB);
       Som.movimento(golpe.seq[i]);
       impacto(fB, dir, ultimo || golpe.ultimate, ultimo ? golpe : null);
       if (ultimo) aplicarGolpeNoAlvo(atk, alvo, golpe, 1);
@@ -642,6 +749,7 @@ async function golpeDistancia(atk, alvo, golpe, acertou) {
   const mov = MOVIMENTOS.arremesso;
   const fim = animarPartes(fA, mov.trilhas(dir), mov.duracao);
   await esperar(mov.duracao * mov.acerto);
+  Som.posicao(fA);
   Som.lancar(golpe);
 
   await Promise.all(alvos.map(async (p, i) => {
@@ -674,6 +782,7 @@ async function golpeSuporte(atk, alvo, golpe) {
   await esperar(mov.duracao * mov.acerto);
   if (alvo !== atk) await lancar(fA, fB, v.proj || { cor: golpe.cura ? "#4ade80" : "#60a5fa", qtd: 3, tam: 0.9 }, dir, 0);
 
+  Som.posicao(fB);
   Som.suporte(golpe);
   Particulas.suporte(fB, elementoAtual, !!golpe.cura);
   if (v.suporte) v.suporte(fA, fB, dir);
@@ -763,7 +872,9 @@ function brilho(fig, cor) {
 function esquiva(atk, alvo, dir, golpe) {
   animarPartes(figuraDe(alvo), trilhasEsquiva(dir), 520);
   Particulas.errou(figuraDe(alvo), dir);
+  Som.posicao(figuraDe(alvo));
   Som.tocar("esquiva");
+  if (Math.random() < 0.5) setTimeout(() => Som.tocar("oooh"), 150);
   if (alvo.instintoAgora) {
     alvo.instintoAgora = false;
     const pas = PASSIVAS[alvo.nome];
@@ -802,7 +913,9 @@ function impacto(fB, dir, forte, golpe) {
     $("#lutadores").appendChild(boom);
     setTimeout(() => boom.remove(), 600);
   }
+  Som.posicao(fB);
   if (golpe) Som.impacto(golpe);
+  if (golpe && golpe.ultimate) setTimeout(() => Som.tocar("torcida"), 300);
   Particulas.impacto(fB, elementoAtual, dir, golpe && golpe.ultimate ? 1.6 : forte ? 1 : 0.5);
   if (visual && visual.impacto) visual.impacto(fB, dir);
 }
@@ -969,7 +1082,11 @@ function verificarFim() {
   estado.atual = null;
   atualizar();
   const venceu = azuis > 0;
+  const idLutaFim = estado.id;
+  Som.posicao(null);
   setTimeout(() => Som.tocar(venceu ? "vitoria" : "derrota"), 300);
+  if (venceu) setTimeout(() => Som.tocar("torcida"), 700);
+  setTimeout(() => idLutaFim === estado.id && Som.ambiente(false), 4000);
   avisar(venceu ? "Vitória!" : "Derrota...");
   registrar(venceu ? "Seu time venceu a luta!" : "O time rival venceu a luta.", "sistema");
   const titulo = $("#fim-titulo");
@@ -993,10 +1110,11 @@ function retratoSVG(p) {
 function lutadorHTML(p) {
   const pos = POSICOES[p.pos];
   const x = p.lado === "azul" ? pos.x : 100 - pos.x;
-  const escala = 0.8 + ((pos.y - 56) / 31) * 0.3;
+  const prof = (pos.y - 56) / 31; // 0 = fundo da arena, 1 = frente
+  const escala = 0.8 + prof * 0.3;
   return `
     <div class="lutador ${p.lado}" data-id="${p.id}"
-         style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
+         style="left:${x}%;top:${pos.y}%;z-index:${pos.y};--esc:${escala.toFixed(3)};--prof:${prof.toFixed(2)};--cor:${p.cor};--dir:${p.lado === "azul" ? 1 : -1}">
       <div class="anel"></div>
       <div class="seta">▼</div>
       <div class="figura${p.grande ? " grande" : ""}"><div class="fx-gosma"></div><div class="boneco">${bonecoSVG(p)}${overlaysStatusHTML()}</div><div class="estrelas">💫</div></div>
